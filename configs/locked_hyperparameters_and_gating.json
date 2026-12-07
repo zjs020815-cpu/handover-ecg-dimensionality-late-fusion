@@ -1,0 +1,64 @@
+{
+  "study": "Calibration-Gated Electro-Hemodynamic Fusion Prevents Embedding Dilution and Stratifies Normotensive Post-Handover Organ Injury",
+  "cohorts": {
+    "VitalDB": {
+      "irb": "Seoul National University Hospital IRB H-1408-101-605",
+      "primary_n": 5149,
+      "allcomers_n": 5167,
+      "split": "60/20/20 patient-isolated stratified (3088/1031/1030)"
+    },
+    "MIMIC-IV": {
+      "version": "MIMIC-IV v3.1 + MIMIC-IV-ECG v1.0 (PhysioNet credentialed CITI access)",
+      "primary_n": 5617,
+      "split": "60/20/20 era+outcome stratified (3369/1124/1124)"
+    }
+  },
+  "stage_0_to_2_base_ensemble": {
+    "cv": "5-fold GroupKFold by biological patient",
+    "blend": {
+      "L2_LogisticRegression": 0.3,
+      "XGBoost_3seed_mean": 0.7
+    },
+    "xgboost_hyperparameters": {
+      "max_depth": 3,
+      "n_estimators": 260,
+      "learning_rate": 0.035,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 3.0,
+      "reg_alpha": 0.5,
+      "min_child_weight": 5,
+      "scale_pos_weight": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    },
+    "calibration": "Training-only Platt logistic calibration"
+  },
+  "stage_3_calibration_gated_fusion": {
+    "waveform_encoder": "Frozen 1D-ResNet ECGFounder (1,024-dim -> training-only 8-PC + auxiliary features -> inner 4-fold L2 probe -> scalar s_waveform)",
+    "gamma_grid": [
+      0.0,
+      0.15,
+      0.3,
+      0.5,
+      0.75,
+      1.0,
+      1.25
+    ],
+    "locked_mimic_iv": {
+      "gamma": 1.25,
+      "base_beta_wave": 0.0384,
+      "effective_weight": 0.048
+    },
+    "locked_vitaldb": {
+      "gamma": 0.0,
+      "base_beta_wave": 0.0,
+      "effective_weight": 0.0,
+      "max_abs_diff_vs_stage2": 0.0
+    },
+    "fallback_rule": "Deterministic verbatim Stage 2 probability pass-through whenever gamma == 0 or live ECG fails QC"
+  }
+}

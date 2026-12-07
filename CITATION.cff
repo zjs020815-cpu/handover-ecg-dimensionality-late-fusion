@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this code or locked benchmarking protocol, please cite the accompanying study."
+title: "ECG Embedding Dimensionality and Late Fusion in Surgical Handover Risk Prediction: A Dual-Cohort Benchmark"
+type: software
+version: 2.0.0
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/zjs020815-cpu/handover-ecg-dimensionality-late-fusion"
+authors:
+  - family-names: Shan
+    given-names: Zhijie
+    orcid: "https://orcid.org/0009-0000-1058-196X"
+    affiliation: "Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
+  - family-names: Hu
+    given-names: Xiaoyu
+    affiliation: "Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
+  - family-names: Wu
+    given-names: Jiabei
+    affiliation: "Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
+  - family-names: Hu
+    given-names: Jiuxiu
+    affiliation: "Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
+  - family-names: Chen
+    given-names: Leilei
+    orcid: "https://orcid.org/0009-0002-7196-7895"
+    affiliation: "Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
+keywords:
+  - perioperative medicine
+  - clinical handover
+  - electrocardiogram foundation models
+  - acute kidney injury
+  - multimodal fusion
+  - dimensionality reduction
+  - Firth penalized likelihood

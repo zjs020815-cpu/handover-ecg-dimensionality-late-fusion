@@ -1,0 +1,15 @@
+Characteristic,VitalDB_Dev,VitalDB_Test,MIMIC_Dev,MIMIC_Test
+"Unique patients (1 handover/patient), n","4,119","1,030","4,493","1,124"
+"Age, yr, median (IQR)",60.0 (49.0–68.0),58.0 (49.0–68.0),68.0 (61.0–76.0),68.0 (60.0–76.0)
+"Male sex, n (%)","2,007 (48.7%)",532 (51.7%),"3,168 (70.5%)",792 (70.5%)
+"Prior hospitalization record (MIMIC comorbidity source), n (%)",N/A (preop chart),N/A (preop chart),"1,195 (26.6%)",313 (27.8%)
+"Hypertension, n (%)*","1,254 (30.4%)",291 (28.3%),903 (20.1%),247 (22.0%)
+"Diabetes mellitus, n (%)*",420 (10.2%),126 (12.2%),472 (10.5%),114 (10.1%)
+"ASA class III–IV / Emergency surgery (VitalDB), n (%)",373 (9.1%) / 370 (9.0%),86 (8.3%) / 92 (8.9%),—,—
+"Isolated CABG / Valve or combined (MIMIC-IV), n (%)",—,—,"2,285 (50.9%) / 2,208 (49.1%)",554 (49.3%) / 570 (50.7%)
+Handover landmark window,120.0 (70.0–195.0) min,120.0 (70.0–190.0) min,24.0 h ICU,24.0 h ICU
+"Pre-T0 creatinine, mg/dL",0.77 (0.66–0.92),0.78 (0.65–0.92),0.90 (0.70–1.10),0.90 (0.70–1.00)
+"7-day post-T0 SCr surveillance, n (%)","2,928 (71.1%)",732 (71.1%),"4,490 (99.9%)","1,124 (100.0%)"
+"Pre-T0 MAP mean, mmHg",83.2 (77.3–89.7),84.0 (77.3–90.8),73.9 (70.3–77.4),73.8 (70.3–77.2)
+"Pre-T0 TWA-MAP < 65 mmHg, mmHg",0.12 (0.00–0.43),0.09 (0.00–0.40),0.45 (0.10–1.21),0.45 (0.10–1.16)
+"Primary post-T0 organ-injury outcome, n (%)",254 (6.2%),63 (6.1%),233 (5.2%),58 (5.2%)

@@ -1,0 +1,30 @@
+cohort,domain,feature,label,type,high_score,low_score,signed_smd,spearman_rho,p_value,p_spearman
+VitalDB,Hemodynamics,end15m_hr,Terminal 15-min HR (bpm),cont,81.97 (71.35–91.19),66.66 (59.47–74.57),1.047,0.422,8.064886589122382e-55,8.08001041968766e-70
+VitalDB,Hemodynamics,hr_mean,Pre-T0 mean HR (bpm),cont,79.76 (69.60–89.78),67.67 (61.75–74.37),0.918,0.363,1.3909588539939501e-42,7.353870614307184e-51
+VitalDB,Hemodynamics,end15m_shock_index,Terminal 15-min shock index,cont,0.65 (0.54–0.78),0.56 (0.48–0.64),0.712,0.252,8.662413973603505e-26,1.4028036288791468e-24
+VitalDB,Hemodynamics,end15m_map,Terminal 15-min MAP (mmHg),cont,87.75 (80.12–98.35),86.14 (78.71–94.95),0.168,0.105,0.013356062544861096,2.871041605704446e-05
+VitalDB,Hemodynamics,twa_map_lt65,TWA-MAP < 65 mmHg,cont,0.07 (0.00–0.20),0.03 (0.00–0.15),0.22,0.086,7.869379476365184e-05,0.0005634387860093879
+VitalDB,External HRV (not in score),hrv_mean_rr,Mean NN interval (ms),cont,729.35 (655.39–828.20),867.51 (796.72–932.70),-0.975,-0.415,5.422854452928607e-53,2.4348939018549433e-65
+VitalDB,External HRV (not in score),crmssd,HR-corrected cRMSSD (ms/s²),cont,25.62 (14.61–44.40),17.28 (11.78–26.12),0.619,0.294,4.9626551550995475e-18,4.008637512383461e-32
+VitalDB,External HRV (not in score),sd1_sd2_ratio,Poincaré SD1/SD2 ratio,cont,0.09 (0.05–0.16),0.08 (0.06–0.12),0.211,0.048,0.04891472147078939,0.05767146823521766
+VitalDB,External HRV (not in score),hrv_rmssd,RMSSD (ms),cont,14.98 (7.76–26.85),12.91 (8.39–19.54),0.371,0.123,0.006484560650659928,1.2530626237713793e-06
+VitalDB,External HRV (not in score),hrv_sd1,Poincaré SD1 (ms),cont,10.56 (5.51–19.16),9.17 (5.94–13.79),0.367,0.122,0.006969925647131198,1.4944240669974227e-06
+VitalDB,External HRV (not in score),hrv_sd2,Poincaré SD2 (ms),cont,123.95 (81.30–172.49),111.80 (81.47–147.40),0.199,0.137,0.011735563187665029,5.76608425256337e-08
+VitalDB,External HRV (not in score),hrv_sdnn,SDNN (ms),cont,92.38 (59.30–130.03),83.30 (59.79–112.62),0.193,0.141,0.00930575197340531,2.4980960119720266e-08
+VitalDB,External HRV (not in score),hrv_pnn50,pNN50 (%),cont,1.73 (0.00–6.61),0.91 (0.00–2.85),0.482,0.223,5.764767627461206e-10,7.857354637857857e-19
+VitalDB,External ECG Drift,ecg_window_dispersion,ECG window dispersion,cont,0.20 (0.16–0.24),0.17 (0.13–0.22),0.344,0.256,1.1930122168236866e-08,3.3748321723653712e-25
+VitalDB,External ECG Drift,ecg_intraop_cosine_drift,Intraop ECG cosine drift,cont,0.29 (0.20–0.38),0.21 (0.14–0.30),0.453,0.295,3.424827961264014e-16,1.9311887410078457e-33
+VitalDB,Clinical,age,Age (yr),cont,60.00 (50.00–70.00),58.00 (49.00–67.00),0.112,0.138,0.012088998958889612,3.027833961154024e-08
+VitalDB,Clinical,sex_male,Male sex,binary,187 (52.7%),640 (51.6%),0.021,-0.042,0.7633190958770232,0.09714504757696711
+VitalDB,Clinical,asa,ASA physical status,cont,2.00 (1.50–2.00),2.00 (1.00–2.00),0.332,0.169,1.8464108532857772e-07,1.1013533418936295e-11
+VitalDB,Clinical,t0_egfr,Preop eGFR (mL/min/1.73m²),cont,96.04 (82.48–105.76),98.23 (88.26–105.95),-0.11,-0.07,0.07936609583640723,0.005074938039282623
+VitalDB,Clinical,t0_hb,Preop hemoglobin (g/dL),cont,13.00 (11.55–14.30),13.30 (12.20–14.30),-0.155,-0.127,0.00860875570399012,4.0420094682152653e-07
+VitalDB,Clinical,operation_duration_min,Operation duration (min),cont,120.00 (70.00–196.36),120.00 (75.00–187.22),0.093,0.014,0.8208472515531002,0.5723503083144375
+VitalDB,Embedding PC,ecg_pc1,ECGFounder PC1,cont,5.61 (-0.70–13.66),-2.52 (-6.52–2.55),1.021,0.574,1.6964868948075608e-53,2.8013078165193203e-140
+VitalDB,Embedding PC,ecg_pc2,ECGFounder PC2,cont,-3.04 (-7.39–2.11),-0.80 (-4.67–5.44),-0.377,-0.219,1.4303895708307067e-09,8.898907696549876e-19
+VitalDB,Embedding PC,ecg_pc3,ECGFounder PC3,cont,3.01 (-2.53–7.59),-1.09 (-5.41–2.75),0.551,0.116,5.503178005621416e-19,3.733904801557475e-06
+VitalDB,Embedding PC,ecg_pc4,ECGFounder PC4,cont,0.47 (-3.01–3.74),0.25 (-3.03–3.67),0.055,0.05,0.5285229210950386,0.04388149007113266
+VitalDB,Embedding PC,ecg_pc5,ECGFounder PC5,cont,-1.18 (-6.16–2.70),1.29 (-2.35–4.18),-0.454,-0.335,1.1518875700218888e-12,4.313013418148526e-43
+VitalDB,Embedding PC,ecg_pc6,ECGFounder PC6,cont,2.63 (0.97–4.47),-0.95 (-2.06–0.31),1.344,0.669,4.710044795640435e-104,3.503669500832653e-207
+VitalDB,Embedding PC,ecg_pc7,ECGFounder PC7,cont,-0.63 (-4.32–2.51),0.40 (-2.85–4.11),-0.315,-0.21,3.5909737278620624e-06,2.4740521035960014e-17
+VitalDB,Embedding PC,ecg_pc8,ECGFounder PC8,cont,-2.32 (-5.81–1.72),1.15 (-1.41–3.69),-0.693,-0.408,1.6292797046162097e-28,5.1307392460076444e-65

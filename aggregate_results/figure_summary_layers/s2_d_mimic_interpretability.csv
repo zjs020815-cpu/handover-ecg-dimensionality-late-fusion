@@ -1,0 +1,26 @@
+cohort,domain,feature,label,type,high_score,low_score,signed_smd,spearman_rho,p_value,p_spearman
+MIMIC-IV,Procedure,proc_CABG,Isolated CABG,binary,97 (35.4%),539 (59.1%),-0.489,-0.229,5.55417167310669e-12,1.2467233324566859e-15
+MIMIC-IV,Procedure,proc_Valve,Valve surgery,binary,110 (40.1%),233 (25.5%),0.315,0.149,4.80110134640247e-06,2.3840572022835951e-07
+MIMIC-IV,Procedure,proc_CABG_Valve,Combined CABG + valve,binary,57 (20.8%),97 (10.6%),0.282,0.138,3.4039332222884745e-05,1.7848362229413693e-06
+MIMIC-IV,Clinical,age_at_admit,Age (yr),cont,71.00 (62.00–78.00),64.00 (57.00–71.00),0.435,0.224,8.643104954520115e-13,6.690373428292659e-15
+MIMIC-IV,Clinical,sex_male,Male sex,binary,189 (69.0%),695 (76.2%),-0.163,-0.105,0.01772777700683107,0.0002899360477710426
+MIMIC-IV,Laboratory,bicarb_min,Min pre-T0 bicarbonate (mmol/L),cont,22.00 (21.00–24.00),23.00 (22.00–24.00),-0.305,-0.117,8.726428800323497e-06,5.448725273130881e-05
+MIMIC-IV,Laboratory,hemoglobin_min,Min pre-T0 hemoglobin (g/dL),cont,9.10 (8.10–9.97),9.55 (8.50–10.50),-0.291,-0.176,1.329765407858211e-05,1.0992897017682244e-09
+MIMIC-IV,Laboratory,lactate_max,Max pre-T0 lactate (mmol/L),cont,2.50 (2.00–3.30),2.40 (1.90–3.10),0.21,0.098,0.03869658421670924,0.0008960610243262208
+MIMIC-IV,Laboratory,creatinine_last,Last pre-T0 creatinine (mg/dL),cont,0.90 (0.70–1.10),0.90 (0.70–1.00),0.244,0.067,0.006497843263347208,0.02169523776171757
+MIMIC-IV,Comorbidity,prior_af,Prior AF (prior-adm coded),binary,30 (10.9%),36 (3.9%),0.269,0.154,3.494455973332845e-05,9.67238856570877e-08
+MIMIC-IV,Comorbidity,chf,Prior CHF (prior-adm coded),binary,33 (12.0%),48 (5.3%),0.243,0.107,0.0003026973712734047,0.00021617620824175403
+MIMIC-IV,Comorbidity,has_prior_adm,Has prior hospitalization record,binary,84 (30.7%),228 (25.0%),0.126,0.06,0.07176182650891025,0.0382506691040458
+MIMIC-IV,Hemodynamics,end6h_hr_mean,Terminal 6-h HR (bpm),cont,83.49 (75.55–90.96),83.82 (77.19–92.43),-0.1,-0.071,0.21160182452462295,0.014791184260356704
+MIMIC-IV,Hemodynamics,hr_mean,24-h mean HR (bpm),cont,82.21 (76.54–87.86),82.72 (77.40–89.13),-0.087,-0.048,0.10457282481641406,0.09929958329686897
+MIMIC-IV,Hemodynamics,end6h_map_mean,Terminal 6-h MAP (mmHg),cont,74.60 (71.12–79.67),75.00 (71.49–79.20),-0.008,-0.005,0.6047833677391945,0.8690503828784317
+MIMIC-IV,Hemodynamics,end6h_shock_index,Terminal 6-h shock index,cont,0.71 (0.64–0.82),0.74 (0.66–0.83),-0.107,-0.105,0.03670137463885451,0.00028923198976799346
+MIMIC-IV,Hemodynamics,vaso_active_at_t0,Active vasopressor at T0,binary,58 (26.6%),124 (17.5%),0.222,0.086,0.004528511564510631,0.008520045389979441
+MIMIC-IV,Embedding PC,ecg_pc1,ECGFounder PC1,cont,7.07 (1.33–10.67),-3.53 (-6.61–0.84),1.487,0.644,1.0752150988253238e-68,5.153825264256358e-140
+MIMIC-IV,Embedding PC,ecg_pc2,ECGFounder PC2,cont,-1.85 (-6.95–4.25),0.99 (-2.68–4.40),-0.377,-0.188,1.7818770978715678e-06,7.40911253538106e-11
+MIMIC-IV,Embedding PC,ecg_pc3,ECGFounder PC3,cont,4.80 (0.58–7.51),-1.04 (-4.58–1.96),1.092,0.604,9.925438233065139e-45,1.1750681333310879e-118
+MIMIC-IV,Embedding PC,ecg_pc4,ECGFounder PC4,cont,-0.11 (-4.03–2.67),0.30 (-3.52–4.46),-0.26,-0.036,0.004774669951528577,0.22086869409445758
+MIMIC-IV,Embedding PC,ecg_pc5,ECGFounder PC5,cont,-1.39 (-4.12–1.58),-0.56 (-3.18–2.22),-0.204,-0.044,0.002512882491280781,0.1276157948789703
+MIMIC-IV,Embedding PC,ecg_pc6,ECGFounder PC6,cont,1.80 (-1.42–5.57),-0.32 (-2.97–2.04),0.52,0.193,3.786918959392044e-13,2.2872473178839845e-11
+MIMIC-IV,Embedding PC,ecg_pc7,ECGFounder PC7,cont,0.49 (-3.23–3.92),0.49 (-1.78–2.75),-0.099,-0.015,0.8180914010312639,0.6013837286098442
+MIMIC-IV,Embedding PC,ecg_pc8,ECGFounder PC8,cont,-1.24 (-4.44–1.16),0.13 (-2.19–2.42),-0.495,-0.319,1.096670309524361e-10,1.9043371690066758e-29

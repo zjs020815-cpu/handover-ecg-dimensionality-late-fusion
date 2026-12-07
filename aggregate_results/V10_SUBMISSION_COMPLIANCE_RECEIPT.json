@@ -1,0 +1,28 @@
+{
+  "version": "V10.2_CMPB_SUBMISSION_GATE_PASS",
+  "abstract_words": 246,
+  "abstract_cap_250_pass": true,
+  "main_prose_words_excl_tables": 5489,
+  "main_text_words_incl_tables": 6656,
+  "main_tables_count": 4,
+  "supp_tables_count": 6,
+  "references_count": 47,
+  "vancouver_sequential_order_pass": true,
+  "highlights_count": 5,
+  "highlights_char_lengths": [
+    85,
+    79,
+    69,
+    59,
+    69
+  ],
+  "highlights_all_le_85_pass": true,
+  "generative_ai_declaration_present": true,
+  "clean_room_macos_paths": 0,
+  "banned_overclaim_phrases": 0,
+  "rfc8259_json_errors": 0,
+  "figures_verified_count": 7,
+  "sha256_manifest_files": 114,
+  "en_pdf_generated": true,
+  "zh_pdf_generated": true
+}
