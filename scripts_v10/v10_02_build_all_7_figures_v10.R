@@ -183,7 +183,7 @@ ga_right <- ggplot(ga_firth, aes(x = or, y = short_lbl, color = cohort, shape = 
   scale_x_log10(limits = c(0.80, 7.6), breaks = c(1.0, 1.5, 2.0, 3.0)) +
   scale_y_discrete(expand = expansion(add = c(1.25, 0.50))) +
   annotate("label", x = 0.83, y = 0.05, hjust = 0, vjust = 0, size = 1.90, fill = "#F8FAFC", color = C_INK, linewidth = 0.25, lineheight = 1.15,
-           label = sprintf("Normotension × Score Interaction (Adj. M2):\nMIMIC-IV %s | VitalDB %s\nPure 8-PC (zero HRV); hypothesis-generating", fmt_p(m_int_p), fmt_p(v_int_p))) +
+           label = sprintf("Normotension × Score Interaction (Adj. Stage 2):\nMIMIC-IV %s | VitalDB %s\n8-PC probe (zero explicit HRV); exploratory", fmt_p(m_int_p), fmt_p(v_int_p))) +
   labs(title = "3. Exploratory Normotensive Morphology Signal",
        subtitle = "Out-of-train Firth aOR (retained joint covs + HR)",
        x = "Firth aOR per 1-SD score (log scale, 95% profile CI)", y = NULL) +
@@ -257,7 +257,7 @@ p1b <- ggplot() +
 
   annotate("rect", xmin = 5.15, xmax = 9.88, ymin = 5.15, ymax = 7.30, fill = "white", color = C_CRIM, linewidth = 0.45) +
   annotate("text", x = 7.51, y = 6.82, label = "Excl: 380 non-in-ICU / invalid ECG", size = 1.75, color = C_INK) +
-  annotate("text", x = 7.51, y = 6.22, label = "Excl: 126 pre-T0 RRT / Cr >= 4.0", size = 1.75, color = C_INK) +
+  annotate("text", x = 7.51, y = 6.22, label = "Excl: 126 pre-T0 RRT / Cr ≥ 4.0", size = 1.75, color = C_INK) +
   annotate("text", x = 7.51, y = 5.62, label = "1 stay/patient -> 5,617 (99.4% CVICU)", size = 1.72, fontface = "bold", color = C_CRIM) +
   annotate("segment", x = 7.51, xend = 7.51, y = 5.15, yend = 4.60, arrow = arrow(length = unit(1.4, "mm"), type = "closed"), linewidth = 0.4) +
 
@@ -277,7 +277,7 @@ p1c <- ggplot(df_lt, aes(x = margin_hr)) +
   annotate("text", x = 15.0, y = 1320, label = "12–18 h (21.3%)", size = 2.15, fontface = "bold", color = C_NAVY) +
   annotate("text", x = 21.2, y = 1320, label = "18–24 h (72.6%)", size = 2.15, fontface = "bold", color = C_CRIM) +
   annotate("label", x = 0.4, y = 1040, hjust = 0, vjust = 1, size = 1.95, fill = "white", color = C_SLATE, linewidth = 0.25,
-           label = "MIMIC-IV: 0/5,617 post-T0 leaks\n(median 19.3 h before T0)\nVitalDB: 0/5,149 post-opend samples\n(cutoff >= 1.0 s before opend)") +
+           label = "MIMIC-IV: 0/5,617 post-T0 leaks\n(median 19.3 h before T0)\nVitalDB: 0/5,149 post-opend samples\n(cutoff ≥ 1.0 s before opend)") +
   scale_x_continuous(breaks = seq(0, 24, 4), limits = c(0, 24.6)) +
   scale_y_continuous(limits = c(0, 1440), expand = c(0, 0)) +
   labs(title = "c   Pre-Handover ECG Lead-Time Distribution",
@@ -304,8 +304,8 @@ p1d <- ggplot(df_wd, aes(x = wave_z, y = group_lbl, fill = ev_lbl, color = ev_lb
   annotate("text", x = 3.45, y = 3.55, hjust = 1, size = 2.1, fontface = "bold", color = C_NAVY,
            label = sprintf("VitalDB Pure 8-PC\nMann–Whitney %s", fmt_p(p_mw_v))) +
   annotate("text", x = 3.45, y = 1.55, hjust = 1, size = 2.1, fontface = "bold", color = C_CRIM,
-           label = sprintf("MIMIC-IV Pure 8-PC\nMann–Whitney %s", fmt_p(p_mw_m))) +
-  labs(title = "d   Locked-Test Pure 8-PC Score Distributions",
+           label = sprintf("MIMIC-IV 8-PC\nMann–Whitney %s", fmt_p(p_mw_m))) +
+  labs(title = "d   Locked-Test 8-PC Score Distributions",
        x = "Training-standardized ECGFounder score (SD)", y = NULL) +
   theme_v10(7.3) +
   theme(legend.position = "top", legend.margin = margin(b = -4))
@@ -453,7 +453,7 @@ build_plane <- function(coh_k, panel_title) {
              label = "Shaded: Normo +\nLow/Int M1 + High score") +
     scale_x_continuous(limits = c(-2.6, 3.2), breaks = -2:3, expand = c(0, 0)) +
     scale_y_continuous(limits = c(-2.6, 3.2), breaks = -2:3, expand = c(0, 0)) +
-    labs(title = panel_title, x = "Stage 1 clinical risk (SD)", y = "Pure 8-PC ECG score (SD)") +
+    labs(title = panel_title, x = "Stage 1 clinical risk (SD)", y = "8-PC ECG score (SD)") +
     theme_v10(7.1)
 }
 
@@ -486,11 +486,11 @@ p3d <- ggplot(dr_dt, aes(x = wave_z, y = risk_pct, color = tier_label, fill = ti
   scale_fill_manual(values = c("Normotensive" = C_BLUE, "Non-normotensive" = C_CRIM), guide = "none") +
   scale_linetype_manual(values = c("VitalDB" = "solid", "MIMIC-IV" = "dashed"), name = NULL) +
   annotate("label", x = -1.92, y = max(dr_dt$ci_hi_pct) * 0.96, hjust = 0, vjust = 1, size = 1.90, fill = "white", color = C_INK, linewidth = 0.25,
-           label = sprintf("Unadjusted stratified GLM\nAdj. M2 Interaction:\nMIMIC-IV: %s\nVitalDB:  %s", fmt_p(m_int_p), fmt_p(v_int_p))) +
+           label = sprintf("Unadjusted stratified GLM\nAdj. Stage 2 Interaction:\nMIMIC-IV: %s\nVitalDB:  %s", fmt_p(m_int_p), fmt_p(v_int_p))) +
   scale_x_continuous(breaks = -2:2, limits = c(-2.0, 2.5)) +
   scale_y_continuous(limits = c(0, max(dr_dt$ci_hi_pct) * 1.06), expand = c(0, 0)) +
-  labs(title = "d   Continuous Dose-Response & Interaction",
-       x = "Pure 8-PC ECG score (SD)", y = "Predicted event risk (%)") +
+  labs(title = "d   Continuous Risk Curve & Interaction",
+       x = "8-PC ECG score (SD)", y = "Predicted event risk (%)") +
   theme_v10(7.1) +
   theme(legend.position = "bottom", legend.box = "vertical", legend.key.width = unit(6, "mm"),
         legend.margin = margin(t = -3), legend.spacing.y = unit(1, "mm"))
@@ -820,13 +820,13 @@ plot_s2_prof <- function(csv_name, title_txt, xlims, extra_keep = character(0)) 
     scale_color_manual(values = c("Higher in high score" = C_CRIM, "Lower in high score" = C_NAVY), name = NULL) +
     scale_shape_manual(values = c("Higher in high score" = 16, "Lower in high score" = 21), name = NULL) +
     scale_x_continuous(limits = xlims) +
-    labs(title = title_txt, x = "Signed SMD (High vs low Pure 8-PC score)", y = NULL) +
+    labs(title = title_txt, x = "Signed SMD (High vs low 8-PC score)", y = NULL) +
     theme_v10(7.1) +
     theme(legend.position = "none")
 }
 
 ps2c <- plot_s2_prof("s2_c_vitaldb_pure8pc_interpretability.csv", "c   VitalDB Pure 8-PC Profile (n = 1,595)", c(-1.35, 1.38), extra_keep = c("hrv_sd2", "hrv_sdnn", "end15m_map"))
-ps2d <- plot_s2_prof("s2_d_mimic_interpretability.csv", "d   MIMIC-IV Pure 8-PC Profile (n = 1,186)", c(-0.75, 0.75), extra_keep = c("end6h_hr_mean", "end6h_map_mean"))
+ps2d <- plot_s2_prof("s2_d_mimic_interpretability.csv", "d   MIMIC-IV 8-PC Profile (n = 1,186)", c(-0.75, 0.75), extra_keep = c("end6h_hr_mean", "end6h_map_mean"))
 
 p_s2 <- (ps2a | ps2b) / (ps2c | ps2d)
 save_pub_figure(p_s2, "Supplementary_Figure_S2_Ablation_Fragmentation_and_Profiles", 222, 165)

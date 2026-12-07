@@ -553,11 +553,9 @@ def main() -> None:
             continue
         if f.suffix.lower() in (".md", ".json", ".py", ".r", ".txt", ".csv", ".bat"):
             txt = f.read_text(encoding="utf-8", errors="ignore")
-            # Ignore README Windows run example path if outside scripts_v10
-            if f.name != "00_READ_ME_FIRST_V10_CMPB_SUBMISSION.md":
-                for bp in banned_paths:
-                    if bp in txt:
-                        path_hits.append(f"{f.relative_to(V10_ROOT)}: {bp}")
+            for bp in banned_paths:
+                if bp in txt:
+                    path_hits.append(f"{f.relative_to(V10_ROOT)}: {bp}")
             if f.suffix.lower() in (".md", ".r", ".csv"):
                 for ph in banned_phrases:
                     if ph.lower() in txt.lower():
@@ -569,7 +567,7 @@ def main() -> None:
                     json_errs.append(f"{f.relative_to(V10_ROOT)}: {e}")
 
     # Zero-whitelist check across ALL 7 rendered DOCX files (including ZH!)
-    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|Study\s*43)\b|审阅版|附嵌", re.IGNORECASE)
+    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|Study\s*43)\b|审阅版|附嵌", re.IGNORECASE)
     for dp in [
         UPLOAD_DIR / "00_Study43_V10_Title_Page.docx",
         UPLOAD_DIR / "01_Study43_V10_Manuscript_EN_Monochrome.docx",
@@ -637,7 +635,7 @@ def main() -> None:
     expected_manifest_count = len(set(_collect_manifest_files()) | {receipt_path})
 
     receipt = {
-        "version": "V10.3_FORENSIC_6GATE_PASS",
+        "version": "V10.4_LANGUAGE_LOGIC_6GATE_PASS",
         "abstract_words": abs_wc,
         "abstract_cap_250_pass": abs_wc <= 250,
         "main_prose_words_excl_tables": prose_wc,
@@ -674,7 +672,7 @@ def main() -> None:
         manifest_lines.append(f"{h}  {f.relative_to(V10_ROOT).as_posix()}")
     manifest_path.write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
 
-    print("[ALL GATES PASS] V10.2 Submission Compliance Receipt & self-consistent SHA-256 manifest saved!")
+    print("[ALL GATES PASS] V10.4 Submission Compliance Receipt & self-consistent SHA-256 manifest saved!")
     print(json.dumps(receipt, indent=2))
 
 

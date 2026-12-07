@@ -10,7 +10,7 @@ Zhijie Shan† (ORCID: [0009-0000-1058-196X](https://orcid.org/0009-0000-1058-19
 Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital), No. 300 Guangzhou Road, Gulou District, Nanjing 210029, Jiangsu, China  
 *Corresponding author: Leilei Chen, MD, PhD (`leileichen@njmu.edu.cn`)*
 
-## Repository Contents (`v2.0.1`)
+## Repository Contents (`v2.0.2`)
 
 ### 1. Cohort Construction & Base Modeling (`scripts/`)
 - `scripts/01_build_clean_mimic_handover_cohort.py` — MIMIC-IV v3.1 + MIMIC-IV-ECG v1.0 open cardiac-surgery 24-h ICU handover cohort purification (`N = 5,617` unique patients; 44-code ICD-9 open allowlist + ICD-10-PCS `02*` open-approach `'0'`; strict `charttime <= T0` & `storetime <= T0`; strictly in-ICU `[intime, T0]` ECGs).
@@ -48,4 +48,4 @@ In strict compliance with the PhysioNet Credentialed Health Data Use Agreement (
 
 ## Archival Release
 
-Tagged release `v2.0.1` aligns the public repository verbatim with the finalized submission package and is configured with `CITATION.cff` for archival DOI minting.
+Tagged release `v2.0.2` aligns the public repository verbatim with the finalized submission package and is configured with `CITATION.cff` for archival DOI minting.
