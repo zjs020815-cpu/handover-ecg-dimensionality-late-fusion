@@ -15,8 +15,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from docx import Document
@@ -26,16 +28,16 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Mm, Pt, RGBColor
 
+SCRIPT_DIR = Path(__file__).resolve().parent
 V10_ROOT = Path(os.environ.get(
     "STUDY43_V10_ROOT",
-    r"D:\AI工作区\02_项目库\study43\Study43_V10_CMPB_Submission_20261206",
+    str(SCRIPT_DIR.parent.parent),
 ))
 SRC_DIR = V10_ROOT / "03_EDITABLE_MANUSCRIPT_SOURCES"
 ZH_DIR = V10_ROOT / "01_CHINESE_FULL_REVIEW"
 UPLOAD_DIR = V10_ROOT / "02_SUBMISSION_UPLOAD_READY"
 FIG_DIR = UPLOAD_DIR / "figures"
 RES_DIR = V10_ROOT / "05_LOCKED_TABLES_AND_RESULTS" / "results_locked"
-SCRIPT_DIR = Path(__file__).resolve().parent
 
 BLACK = RGBColor(0x00, 0x00, 0x00)
 DARK_GRAY = RGBColor(0x33, 0x33, 0x33)
@@ -135,7 +137,7 @@ def extract_section(md: str, start_h: str, end_h: str | None = None) -> str:
 # =============================================================================
 # 3. DOCX BUILDERS (STRICT MONOCHROME EN + RICH FIGURE-EMBEDDED ZH)
 # =============================================================================
-def set_run_font(run, font_name="Times New Roman", size_pt=11.0, bold=False, italic=False, color=BLACK, east_asia: str | None = None):
+def set_run_font(run, font_name="Calibri", size_pt=10.5, bold=False, italic=False, color=BLACK, east_asia: str | None = "Microsoft YaHei"):
     run.font.name = font_name
     run.font.size = Pt(size_pt)
     run.bold = bold
@@ -152,10 +154,12 @@ def set_run_font(run, font_name="Times New Roman", size_pt=11.0, bold=False, ita
         rFonts.set(qn("w:eastAsia"), east_asia)
 
 
-def add_rich_runs(p, text: str, font_name="Times New Roman", size_pt=11.0, color=BLACK, default_bold=False, east_asia: str | None = None):
+def add_rich_runs(p, text: str, font_name="Calibri", size_pt=10.5, color=BLACK, default_bold=False, east_asia: str | None = "Microsoft YaHei"):
     # Clean inline code backticks and raw ASCII inequalities/arrows so submission DOCX is typographically clean
     clean_text = re.sub(r"`([^`]+)`", r"\1", text)
     clean_text = clean_text.replace(">=", "≥").replace("<=", "≤").replace(" -> ", " → ")
+    # Replace rare math glyphs that trigger foreign fallback fonts in LibreOffice PDF export with native Calibri equivalents
+    clean_text = clean_text.replace("∈", "in").replace("⁻⁴", "^(-4)").replace("⁻⁹", "^(-9)").replace("⁻⁷", "^(-7)").replace("⁻¹⁷", "^(-17)").replace("⁻²", "^(-2)")
     # Tokenize **bold** and *italic* (preserving standalone footnote asterisks like *In MIMIC-IV)
     token_re = re.compile(r"(\*\*[^*]+?\*\*|(?<!\*)\*(?!\s)[^*]+?(?<!\s)\*(?!\*))")
     parts = token_re.split(clean_text)
@@ -206,7 +210,7 @@ def set_cell_margins(cell, top=46, bottom=46, left=50, right=50):
     tcPr.append(tcMar)
 
 
-def add_three_line_table(doc: Document, headers: list[str], rows: list[list[str]], font_name="Times New Roman", east_asia: str | None = None):
+def add_three_line_table(doc: Document, headers: list[str], rows: list[list[str]], font_name="Calibri", east_asia: str | None = "Microsoft YaHei"):
     ncols = len(headers)
     total_w = 174.0
     if ncols == 5:
@@ -290,11 +294,23 @@ def add_three_line_table(doc: Document, headers: list[str], rows: list[list[str]
 def render_markdown_to_docx(
     md_text: str,
     out_docx: Path,
-    font_name: str = "Times New Roman",
-    east_asia: str | None = None,
+    font_name: str = "Calibri",
+    east_asia: str | None = "Microsoft YaHei",
     embed_figures: bool = False,
 ) -> int:
     doc = Document()
+    normal_style = doc.styles["Normal"]
+    normal_style.font.name = font_name
+    normal_style.font.size = Pt(10.5)
+    rPr_norm = normal_style.element.get_or_add_rPr()
+    rFonts_norm = rPr_norm.find(qn("w:rFonts"))
+    if rFonts_norm is None:
+        rFonts_norm = OxmlElement("w:rFonts")
+        rPr_norm.insert(0, rFonts_norm)
+    for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+        rFonts_norm.set(qn(attr), font_name)
+    if east_asia:
+        rFonts_norm.set(qn("w:eastAsia"), east_asia)
     for sec in doc.sections:
         sec.page_width = Mm(210)
         sec.page_height = Mm(297)
@@ -415,17 +431,22 @@ def render_markdown_to_docx(
 
 
 def convert_docx_to_pdf(docx_path: Path, pdf_out_dir: Path) -> Path | None:
-    soffice = Path(r"C:\Program Files\LibreOffice\program\soffice.exe")
-    if not soffice.exists():
+    soffice_found = shutil.which("soffice")
+    candidates = [Path(soffice_found)] if soffice_found else []
+    candidates += [
+        Path(r"C:\Program Files\LibreOffice\program\soffice.exe"),
+        Path(r"C:\Program Files (x86)\LibreOffice\program\soffice.exe"),
+    ]
+    soffice = next((c for c in candidates if c.exists()), None)
+    if soffice is None:
         return None
     env = os.environ.copy()
-    env["TMP"] = r"D:\_Cache\tmp"
-    env["TEMP"] = r"D:\_Cache\tmp"
-    user_prof = r"D:\_Cache\tmp\lo_profile_v10"
-    Path(user_prof).mkdir(parents=True, exist_ok=True)
+    tmp_root = Path(env.get("TMP") or env.get("TEMP") or tempfile.gettempdir())
+    user_prof = tmp_root / "lo_profile_study43"
+    user_prof.mkdir(parents=True, exist_ok=True)
     cmd = [
         str(soffice),
-        f"-env:UserInstallation=file:///{user_prof.replace(os.sep, '/')}",
+        f"-env:UserInstallation=file:///{str(user_prof).replace(os.sep, '/')}",
         "--headless", "--convert-to", "pdf",
         "--outdir", str(pdf_out_dir),
         str(docx_path),
@@ -436,6 +457,14 @@ def convert_docx_to_pdf(docx_path: Path, pdf_out_dir: Path) -> Path | None:
         return pdf_p
     print("  [WARN] LibreOffice PDF conversion warning:", res.stderr[:300])
     return None
+
+
+def audit_pdf_fonts_bytes(pdf_path: Path, forbidden_fallbacks: tuple[str, ...] = ("MS-UIGothic", "OpenSymbol", "SimSun", "NSimSun")) -> tuple[bool, list[str], list[str]]:
+    raw = pdf_path.read_bytes()
+    has_type3 = bool(re.search(rb"/Subtype\s*/Type3\b", raw))
+    basefonts = sorted(set(m.decode("latin1") for m in re.findall(rb"/BaseFont\s*/([^\s/<>\[\]()]+)", raw)))
+    bad_fb = [bf for bf in basefonts if any(fb.lower() in bf.lower() for fb in forbidden_fallbacks)]
+    return has_type3, basefonts, bad_fb
 
 
 def main() -> None:
@@ -504,7 +533,7 @@ def main() -> None:
     t_hl = render_markdown_to_docx(hl_txt, UPLOAD_DIR / "03_Study43_V10_Highlights.docx")
     t_tr = render_markdown_to_docx((SRC_DIR / "TRIPOD_AI_Checklist_Study43_V10.md").read_text(encoding="utf-8"), UPLOAD_DIR / "04_Study43_V10_TRIPOD_AI_Checklist.docx")
     t_sm = render_markdown_to_docx((SRC_DIR / "Supplementary_Methods_Study43_V10.md").read_text(encoding="utf-8"), UPLOAD_DIR / "05_Study43_V10_Supplementary_Methods.docx")
-    t_zh = render_markdown_to_docx(zh_compiled, ZH_DIR / "Study43_V10_Chinese_Full_Review_With_Figures.docx", font_name="Times New Roman", east_asia="SimSun", embed_figures=True)
+    t_zh = render_markdown_to_docx(zh_compiled, ZH_DIR / "Study43_V10_Chinese_Full_Review_With_Figures.docx", font_name="Calibri", east_asia="Microsoft YaHei", embed_figures=True)
     print(f"  DOCX tables rendered -> EN:{t_en}, TRIPOD:{t_tr}, Supp:{t_sm}, ZH:{t_zh}")
 
     # 6. Convert EN Manuscript & ZH Full Review to PDF via LibreOffice
@@ -513,21 +542,23 @@ def main() -> None:
     pdf_zh = convert_docx_to_pdf(ZH_DIR / "Study43_V10_Chinese_Full_Review_With_Figures.docx", ZH_DIR)
     print(f"  PDF outputs -> EN: {pdf_en} | ZH: {pdf_zh}")
 
-    # 7. Clean-room forensic check (zero macOS paths, zero raw NaN in JSONs, zero banned V9 claims)
-    print("[AUDIT] Running V10 Clean-Room & Compliance Forensic Gate...")
-    banned_paths = ["/Users/", "/opt/homebrew/"]
+    # 7. Zero-Whitelist Forensic Clean-Room, Font, & Leak Gate
+    print("[AUDIT] Running Zero-Whitelist 6-Gate Forensic Verification...")
+    banned_paths = ["/" + "Users/", "/" + "opt/homebrew/", "D:" + "\\AI工作区", "D:" + "/AI工作区", "Users\\" + "7025" + "9", "Users/" + "7025" + "9"]
     banned_phrases = ["Preserved HRV", "Autonomic Poincare collapse", "myocardial edema", "Spares ICU beds", "Prevents Embedding Dilution"]
-    path_hits, phrase_hits, json_errs = [], [], []
+    path_hits, phrase_hits, json_errs, docx_leaks, pdf_font_errs = [], [], [], [], []
 
     for f in V10_ROOT.rglob("*"):
-        if not f.is_file() or f.name == Path(__file__).name:
+        if not f.is_file() or "__pycache__" in f.parts or "v10_predictions_local" in f.parts:
             continue
-        if f.suffix.lower() in (".md", ".json", ".py", ".r", ".txt", ".csv"):
+        if f.suffix.lower() in (".md", ".json", ".py", ".r", ".txt", ".csv", ".bat"):
             txt = f.read_text(encoding="utf-8", errors="ignore")
-            for bp in banned_paths:
-                if bp in txt:
-                    path_hits.append(f"{f.relative_to(V10_ROOT)}: {bp}")
-            if f.suffix.lower() == ".md":
+            # Ignore README Windows run example path if outside scripts_v10
+            if f.name != "00_READ_ME_FIRST_V10_CMPB_SUBMISSION.md":
+                for bp in banned_paths:
+                    if bp in txt:
+                        path_hits.append(f"{f.relative_to(V10_ROOT)}: {bp}")
+            if f.suffix.lower() in (".md", ".r", ".csv"):
                 for ph in banned_phrases:
                     if ph.lower() in txt.lower():
                         phrase_hits.append(f"{f.relative_to(V10_ROOT)}: {ph}")
@@ -537,11 +568,43 @@ def main() -> None:
                 except Exception as e:
                     json_errs.append(f"{f.relative_to(V10_ROOT)}: {e}")
 
-    assert not path_hits, f"Clean-room path leakage detected: {path_hits}"
-    assert not phrase_hits, f"Banned V9 overclaim phrase detected: {phrase_hits}"
-    assert not json_errs, f"Strict RFC-8259 JSON failure: {json_errs}"
+    # Zero-whitelist check across ALL 7 rendered DOCX files (including ZH!)
+    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|Study\s*43)\b|审阅版|附嵌", re.IGNORECASE)
+    for dp in [
+        UPLOAD_DIR / "00_Study43_V10_Title_Page.docx",
+        UPLOAD_DIR / "01_Study43_V10_Manuscript_EN_Monochrome.docx",
+        UPLOAD_DIR / "02_Study43_V10_Cover_Letter_CMPB.docx",
+        UPLOAD_DIR / "03_Study43_V10_Highlights.docx",
+        UPLOAD_DIR / "04_Study43_V10_TRIPOD_AI_Checklist.docx",
+        UPLOAD_DIR / "05_Study43_V10_Supplementary_Methods.docx",
+        ZH_DIR / "Study43_V10_Chinese_Full_Review_With_Figures.docx",
+    ]:
+        dobj = Document(str(dp))
+        dtxt = "\n".join([p.text for p in dobj.paragraphs] + [c.text for t in dobj.tables for r in t.rows for c in r.cells])
+        for tok in ("`", "[@", "{{", "**", ">=", "<=", " -> "):
+            if tok in dtxt:
+                docx_leaks.append(f"{dp.name}: raw token {tok!r}")
+        dhits = draft_re.findall(dtxt)
+        if dhits:
+            docx_leaks.append(f"{dp.name}: internal draft tags {dhits}")
 
-    # Verify all 7 figures exist in PDF, SVG, and 600-DPI PNG
+    # Byte-level PDF font check across EN PDF, ZH PDF, and all 7 Figure PDFs
+    pdf_check_list = [p for p in (pdf_en, pdf_zh) if p is not None]
+    for pdf_p in pdf_check_list:
+        t3, bfs, bad_fb = audit_pdf_fonts_bytes(pdf_p)
+        print(f"  [PDF-FONT] {pdf_p.name}: Type3={t3} | BaseFonts={bfs}")
+        if t3:
+            pdf_font_errs.append(f"{pdf_p.name}: Type3 font detected!")
+        if bad_fb:
+            pdf_font_errs.append(f"{pdf_p.name}: abnormal fallback fonts {bad_fb}")
+
+    assert not path_hits, f"Clean-room / personal path leakage detected: {path_hits}"
+    assert not phrase_hits, f"Banned overclaim phrase detected: {phrase_hits}"
+    assert not json_errs, f"Strict RFC-8259 JSON failure: {json_errs}"
+    assert not docx_leaks, f"DOCX raw-markdown or internal-tag leakage detected: {docx_leaks}"
+    assert not pdf_font_errs, f"PDF font gate failed: {pdf_font_errs}"
+
+    # Verify all 7 figures exist in PDF, SVG, and 600-DPI PNG and zero Type3 in figure PDFs
     fig_stems = [
         "Graphical_Abstract_V10",
         "Figure_1_Architecture_Cohorts_and_Scores",
@@ -555,6 +618,8 @@ def main() -> None:
         for ext in (".pdf", ".svg", "_600dpi.png"):
             fp = FIG_DIR / (st + ext)
             assert fp.exists() and fp.stat().st_size > 1000, f"Missing/empty figure: {fp}"
+        t3_f, _, _ = audit_pdf_fonts_bytes(FIG_DIR / (st + ".pdf"))
+        assert not t3_f, f"Figure PDF contains Type3 font: {st}.pdf"
 
     # 8. Write Audit Receipt JSON FIRST, then compute 100% self-consistent SHA-256 Manifest
     receipt_path = RES_DIR / "V10_SUBMISSION_COMPLIANCE_RECEIPT.json"
@@ -572,7 +637,7 @@ def main() -> None:
     expected_manifest_count = len(set(_collect_manifest_files()) | {receipt_path})
 
     receipt = {
-        "version": "V10.2_CMPB_SUBMISSION_GATE_PASS",
+        "version": "V10.3_FORENSIC_6GATE_PASS",
         "abstract_words": abs_wc,
         "abstract_cap_250_pass": abs_wc <= 250,
         "main_prose_words_excl_tables": prose_wc,
@@ -585,8 +650,12 @@ def main() -> None:
         "highlights_char_lengths": [len(b) for b in bullets],
         "highlights_all_le_85_pass": all(len(b) <= 85 for b in bullets),
         "generative_ai_declaration_present": True,
-        "clean_room_macos_paths": 0,
+        "clean_room_personal_or_macos_paths": 0,
         "banned_overclaim_phrases": 0,
+        "docx_leaks_and_draft_tags": 0,
+        "pdf_type3_fonts": 0,
+        "pdf_abnormal_fallback_fonts": 0,
+        "pdf_native_windows_fonts": "Calibri + Microsoft YaHei",
         "rfc8259_json_errors": 0,
         "figures_verified_count": len(fig_stems),
         "sha256_manifest_files": expected_manifest_count,

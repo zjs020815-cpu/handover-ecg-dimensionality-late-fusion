@@ -9,7 +9,17 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 
-v10_root <- Sys.getenv("STUDY43_V10_ROOT", "D:/AI工作区/02_项目库/study43/Study43_V10_CMPB_Submission_20261206")
+get_script_dir <- function() {
+  args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- grep("^--file=", args, value = TRUE)
+  if (length(file_arg) > 0) {
+    return(dirname(normalizePath(sub("^--file=", "", file_arg[1]), winslash = "/", mustWork = FALSE)))
+  }
+  return(normalizePath(getwd(), winslash = "/", mustWork = FALSE))
+}
+default_root <- normalizePath(file.path(get_script_dir(), "..", ".."), winslash = "/", mustWork = FALSE)
+v10_root <- Sys.getenv("STUDY43_V10_ROOT", unset = "")
+if (!nzchar(v10_root)) v10_root <- default_root
 in_dir   <- file.path(v10_root, "05_LOCKED_TABLES_AND_RESULTS", "r_hc3_verify_v10")
 out_json <- file.path(v10_root, "05_LOCKED_TABLES_AND_RESULTS", "results_locked", "V10_R_SANDWICH_HC3_CROSSCHECK.json")
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
-# v10_02_build_all_7_figures_v10.R (Polished Pass 2 — Zero Collisions, Zero Clipping)
-# Builds ALL 7 complete multi-panel publication figures for Study 43 V10 (CMPB/JBI):
+# v10_02_build_all_7_figures_v10.R
+# Builds all 7 multi-panel publication figures (PDF + SVG + 600-DPI PNG):
 #   - Graphical_Abstract_V10.{pdf,svg,_600dpi.png}
 #   - Figure_1_Architecture_Cohorts_and_Scores.{pdf,svg,_600dpi.png}
 #   - Figure_2_Discrimination_Calibration_and_Dimensionality.{pdf,svg,_600dpi.png}
@@ -24,7 +24,17 @@ suppressPackageStartupMessages({
   library(grid)
 })
 
-v10_root <- Sys.getenv("STUDY43_V10_ROOT", "D:/AI工作区/02_项目库/study43/Study43_V10_CMPB_Submission_20261206")
+get_script_dir <- function() {
+  args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- grep("^--file=", args, value = TRUE)
+  if (length(file_arg) > 0) {
+    return(dirname(normalizePath(sub("^--file=", "", file_arg[1]), winslash = "/", mustWork = FALSE)))
+  }
+  return(normalizePath(getwd(), winslash = "/", mustWork = FALSE))
+}
+default_root <- normalizePath(file.path(get_script_dir(), "..", ".."), winslash = "/", mustWork = FALSE)
+v10_root <- Sys.getenv("STUDY43_V10_ROOT", unset = "")
+if (!nzchar(v10_root)) v10_root <- default_root
 dl_dir   <- file.path(v10_root, "05_LOCKED_TABLES_AND_RESULTS", "data_layers_csv")
 res_dir  <- file.path(v10_root, "05_LOCKED_TABLES_AND_RESULTS", "results_locked")
 fig_pub  <- file.path(v10_root, "02_SUBMISSION_UPLOAD_READY", "figures")
@@ -751,7 +761,7 @@ ps2a <- ggplot(abl_long, aes(x = or, y = short, color = stratum, shape = stratum
   geom_vline(xintercept = 1.0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
   geom_errorbar(aes(xmin = lo, xmax = hi), orientation = "y", width = 0.22, linewidth = 0.58, position = position_dodge(width = 0.48)) +
   geom_point(size = 2.1, fill = "white", stroke = 0.72, position = position_dodge(width = 0.48)) +
-  geom_text(aes(x = hi * 1.05, label = sprintf("%.2f (P=%.3f)", or, p)), hjust = 0, size = 1.95,
+  geom_text(aes(x = hi * 1.05, label = sprintf("%.2f (P=%.3f)", or, round(p + 1e-9, 3))), hjust = 0, size = 1.95,
             position = position_dodge(width = 0.48), show.legend = FALSE) +
   scale_color_manual(values = c("All Normo (+end15m_hr)" = C_NAVY, "Strict Low M1 (+end15m_hr)" = C_CRIM), name = NULL) +
   scale_shape_manual(values = c("All Normo (+end15m_hr)" = 16, "Strict Low M1 (+end15m_hr)" = 18), name = NULL) +

@@ -6,13 +6,26 @@ import json
 import os
 from pathlib import Path
 
-V10_ROOT = Path(os.environ.get(
-    "STUDY43_V10_ROOT",
-    r"D:\AI工作区\02_项目库\study43\Study43_V10_CMPB_Submission_20261206",
-))
-m = json.loads((V10_ROOT / "05_LOCKED_TABLES_AND_RESULTS/results_locked/MASTER_V10_PURE8PC_LOCKED.json").read_text(encoding="utf-8"))
-rchk_p = V10_ROOT / "05_LOCKED_TABLES_AND_RESULTS/results_locked/V10_R_SANDWICH_HC3_CROSSCHECK.json"
-rchk = json.loads(rchk_p.read_text(encoding="utf-8")) if rchk_p.exists() else {}
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_DEFAULT_ROOT = _SCRIPT_DIR.parent.parent
+V10_ROOT = Path(os.environ.get("STUDY43_V10_ROOT", str(_DEFAULT_ROOT)))
+
+def _resolve_locked(fname: str) -> Path:
+    candidates = [
+        V10_ROOT / "05_LOCKED_TABLES_AND_RESULTS" / "results_locked" / fname,
+        _SCRIPT_DIR.parent / "aggregate_results" / fname,
+        V10_ROOT / "aggregate_results" / fname,
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    raise FileNotFoundError(f"Could not locate {fname} in {[str(c) for c in candidates]}")
+
+m = json.loads(_resolve_locked("MASTER_V10_PURE8PC_LOCKED.json").read_text(encoding="utf-8"))
+try:
+    rchk = json.loads(_resolve_locked("V10_R_SANDWICH_HC3_CROSSCHECK.json").read_text(encoding="utf-8"))
+except FileNotFoundError:
+    rchk = {}
 
 print("=== 1. PRIMARY STAGE METRICS (LOCKED TEST) & COEFFICIENTS ===")
 for key, lbl in [

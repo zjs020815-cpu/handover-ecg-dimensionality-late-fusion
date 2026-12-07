@@ -62,18 +62,16 @@ from v10_stats_helpers import (  # noqa: E402
     sanitize_json,
 )
 
-# Read-only source directories (configurable via env for portability)
+# Read-only source directories (auto-resolved relative to script location; override via env)
+_DEFAULT_ROOT = SCRIPT_DIR.parent.parent
+V10_ROOT = Path(os.environ.get("STUDY43_V10_ROOT", str(_DEFAULT_ROOT)))
 ADDON_DIR = Path(os.environ.get(
     "STUDY43_ADDON_DIR",
-    r"D:\AI工作区\02_项目库\study43\Study43_Local_Recompute_Data_Addon",
+    str(V10_ROOT.parent / "Study43_Local_Recompute_Data_Addon"),
 ))
 V9_HANDOFF_DIR = Path(os.environ.get(
     "STUDY43_V9_HANDOFF_DIR",
-    r"D:\AI工作区\02_项目库\study43\Study43_Windows_Handoff_20261205",
-))
-V10_ROOT = Path(os.environ.get(
-    "STUDY43_V10_ROOT",
-    r"D:\AI工作区\02_项目库\study43\Study43_V10_CMPB_Submission_20261206",
+    str(V10_ROOT.parent / "Study43_Windows_Handoff_20261205"),
 ))
 
 RES_OUT = V10_ROOT / "05_LOCKED_TABLES_AND_RESULTS" / "results_locked"

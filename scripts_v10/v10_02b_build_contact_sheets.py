@@ -8,13 +8,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 V10_ROOT = Path(os.environ.get(
     "STUDY43_V10_ROOT",
-    r"D:\AI工作区\02_项目库\study43\Study43_V10_CMPB_Submission_20261206",
+    str(Path(__file__).resolve().parents[2]),
 ))
 FIG_DIR = V10_ROOT / "02_SUBMISSION_UPLOAD_READY" / "figures"
 OUT_DIR = V10_ROOT / "04_FIGURES_MASTER_EDITABLE"
 
 FIG_SPECS = [
-    ("Graphical_Abstract_V10_600dpi.png", "Graphical Abstract (V10)"),
+    ("Graphical_Abstract_V10_600dpi.png", "Graphical Abstract"),
     ("Figure_1_Architecture_Cohorts_and_Scores_600dpi.png", "Figure 1 (Architecture, Flow, Timing & Scores)"),
     ("Figure_2_Discrimination_Calibration_and_Dimensionality_600dpi.png", "Figure 2 (ROC, Calibration, Contrasts & PCA Sweep)"),
     ("Figure_3_Normotensive_Dissection_and_Firth_Stress_600dpi.png", "Figure 3 (Normotensive Dissection & Firth Stress)"),
