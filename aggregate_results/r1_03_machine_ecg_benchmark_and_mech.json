@@ -1,0 +1,600 @@
+{
+  "elapsed_sec": 56.73,
+  "match_coverage": {
+    "total_n": 5617,
+    "matched_n": 5464,
+    "matched_pct": 97.28,
+    "test_matched_n": 1089,
+    "test_total_n": 1124
+  },
+  "probe_only_matched_test_aurocs": {
+    "ECGFounder_8PC_probe_only_matched_test": 0.6228,
+    "MM_Intervals_probe_only_matched_test": 0.5576,
+    "MM_Rhythm_probe_only_matched_test": 0.5837,
+    "MM_Full_probe_only_matched_test": 0.5675,
+    "MM_plus_8PC_probe_only_matched_test": 0.5853
+  },
+  "paired_bootstraps_all_with_fallback": {
+    "MM_Full_Offset_vs_Stage2": {
+      "delta_auroc": {
+        "est": 0.0004,
+        "ci_lo": -0.00033,
+        "ci_hi": 0.00119,
+        "p_boot": 0.274
+      },
+      "delta_logloss_pos_better": {
+        "est": 1e-05,
+        "ci_lo": -7e-05,
+        "ci_hi": 9e-05,
+        "p_boot": 0.812
+      }
+    },
+    "MM_Full_Concat_vs_Stage2": {
+      "delta_auroc": {
+        "est": -0.01014,
+        "ci_lo": -0.0284,
+        "ci_hi": 0.00639,
+        "p_boot": 0.252
+      },
+      "delta_logloss_pos_better": {
+        "est": -0.00117,
+        "ci_lo": -0.00429,
+        "ci_hi": 0.00189,
+        "p_boot": 0.459
+      }
+    },
+    "MM_Full_Offset_vs_Stage3_8PC": {
+      "delta_auroc": {
+        "est": -0.00039,
+        "ci_lo": -0.00158,
+        "ci_hi": 0.0008,
+        "p_boot": 0.554
+      },
+      "delta_logloss_pos_better": {
+        "est": -5e-05,
+        "ci_lo": -0.00026,
+        "ci_hi": 0.00016,
+        "p_boot": 0.622
+      }
+    },
+    "MM_and_8PC_vs_MM_Full": {
+      "delta_auroc": {
+        "est": 5e-05,
+        "ci_lo": -0.00044,
+        "ci_hi": 0.00059,
+        "p_boot": 0.854
+      },
+      "delta_logloss_pos_better": {
+        "est": 1e-05,
+        "ci_lo": -4e-05,
+        "ci_hi": 5e-05,
+        "p_boot": 0.725
+      }
+    },
+    "MM_and_8PC_vs_Stage2": {
+      "delta_auroc": {
+        "est": 0.00045,
+        "ci_lo": -0.00044,
+        "ci_hi": 0.00143,
+        "p_boot": 0.335
+      },
+      "delta_logloss_pos_better": {
+        "est": 2e-05,
+        "ci_lo": -8e-05,
+        "ci_hi": 0.00011,
+        "p_boot": 0.722
+      }
+    }
+  },
+  "paired_bootstraps_matched_complete_cases": {
+    "MM_Full_Offset_vs_Stage2": {
+      "delta_auroc": {
+        "est": 0.00042,
+        "ci_lo": -0.00032,
+        "ci_hi": 0.00122,
+        "p_boot": 0.286
+      },
+      "delta_logloss_pos_better": {
+        "est": 1e-05,
+        "ci_lo": -7e-05,
+        "ci_hi": 9e-05,
+        "p_boot": 0.844
+      }
+    },
+    "MM_Full_Concat_vs_Stage2": {
+      "delta_auroc": {
+        "est": -0.01051,
+        "ci_lo": -0.03007,
+        "ci_hi": 0.00618,
+        "p_boot": 0.235
+      },
+      "delta_logloss_pos_better": {
+        "est": -0.00121,
+        "ci_lo": -0.00455,
+        "ci_hi": 0.00183,
+        "p_boot": 0.44
+      }
+    },
+    "MM_Full_Offset_vs_Stage3_8PC": {
+      "delta_auroc": {
+        "est": -0.00034,
+        "ci_lo": -0.00168,
+        "ci_hi": 0.00093,
+        "p_boot": 0.603
+      },
+      "delta_logloss_pos_better": {
+        "est": -6e-05,
+        "ci_lo": -0.00027,
+        "ci_hi": 0.00015,
+        "p_boot": 0.619
+      }
+    },
+    "MM_and_8PC_vs_MM_Full": {
+      "delta_auroc": {
+        "est": 5e-05,
+        "ci_lo": -0.00049,
+        "ci_hi": 0.00062,
+        "p_boot": 0.886
+      },
+      "delta_logloss_pos_better": {
+        "est": 1e-05,
+        "ci_lo": -3e-05,
+        "ci_hi": 5e-05,
+        "p_boot": 0.765
+      }
+    },
+    "MM_and_8PC_vs_Stage2": {
+      "delta_auroc": {
+        "est": 0.00048,
+        "ci_lo": -0.00049,
+        "ci_hi": 0.00143,
+        "p_boot": 0.343
+      },
+      "delta_logloss_pos_better": {
+        "est": 2e-05,
+        "ci_lo": -9e-05,
+        "ci_hi": 0.00012,
+        "p_boot": 0.783
+      }
+    }
+  },
+  "normotensive_profile": [
+    {
+      "metric": "mm_af_afl",
+      "type": "binary",
+      "high_8pc": "17.3% (45/260)",
+      "low_8pc": "0.9% (8/887)",
+      "signed_smd": 0.595,
+      "p_val": 0.0
+    },
+    {
+      "metric": "mm_paced",
+      "type": "binary",
+      "high_8pc": "22.7% (59/260)",
+      "low_8pc": "2.3% (20/887)",
+      "signed_smd": 0.65,
+      "p_val": 0.0
+    },
+    {
+      "metric": "mm_lbbb",
+      "type": "binary",
+      "high_8pc": "6.5% (17/260)",
+      "low_8pc": "3.9% (35/887)",
+      "signed_smd": 0.117,
+      "p_val": 0.08938
+    },
+    {
+      "metric": "mm_rbbb",
+      "type": "binary",
+      "high_8pc": "13.1% (34/260)",
+      "low_8pc": "11.8% (105/887)",
+      "signed_smd": 0.038,
+      "p_val": 0.58981
+    },
+    {
+      "metric": "mm_bbb_ivcd",
+      "type": "binary",
+      "high_8pc": "26.2% (68/260)",
+      "low_8pc": "21.0% (186/887)",
+      "signed_smd": 0.122,
+      "p_val": 0.08914
+    },
+    {
+      "metric": "mm_stt_abn",
+      "type": "binary",
+      "high_8pc": "68.1% (177/260)",
+      "low_8pc": "61.3% (544/887)",
+      "signed_smd": 0.142,
+      "p_val": 0.04905
+    },
+    {
+      "metric": "mm_sinus",
+      "type": "binary",
+      "high_8pc": "46.5% (121/260)",
+      "low_8pc": "94.4% (837/887)",
+      "signed_smd": -1.231,
+      "p_val": 0.0
+    },
+    {
+      "metric": "mm_qrs_wide_ge120",
+      "type": "binary",
+      "high_8pc": "28.8% (75/260)",
+      "low_8pc": "16.0% (142/887)",
+      "signed_smd": 0.311,
+      "p_val": 1e-05
+    },
+    {
+      "metric": "mm_qtcf_prolonged_ge480",
+      "type": "binary",
+      "high_8pc": "18.1% (47/260)",
+      "low_8pc": "9.4% (83/887)",
+      "signed_smd": 0.256,
+      "p_val": 0.00021
+    },
+    {
+      "metric": "mm_hr_bpm",
+      "type": "cont",
+      "high_8pc": "74.1 (60.0-85.0)",
+      "low_8pc": "73.1 (64.0-82.1)",
+      "signed_smd": -0.016,
+      "spearman_rho": 0.0223,
+      "p_val": 0.84327
+    },
+    {
+      "metric": "mm_pr_ms",
+      "type": "cont",
+      "high_8pc": "174.0 (146.0-200.5)",
+      "low_8pc": "162.0 (142.0-186.0)",
+      "signed_smd": 0.359,
+      "spearman_rho": 0.0598,
+      "p_val": 0.00292
+    },
+    {
+      "metric": "mm_qrs_ms",
+      "type": "cont",
+      "high_8pc": "102.0 (92.0-123.8)",
+      "low_8pc": "92.0 (84.0-106.0)",
+      "signed_smd": 0.457,
+      "spearman_rho": 0.2173,
+      "p_val": 0.0
+    },
+    {
+      "metric": "mm_qtcf_ms",
+      "type": "cont",
+      "high_8pc": "451.3 (426.5-473.5)",
+      "low_8pc": "438.9 (420.5-460.8)",
+      "signed_smd": 0.324,
+      "spearman_rho": 0.1955,
+      "p_val": 0.0
+    }
+  ],
+  "normotensive_firth_attenuation": {
+    "OOT_All_Normo_Matched": {
+      "M0_Stage2_only": {
+        "n": 1147,
+        "events": 46,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.593,
+        "ci_lo": 1.18,
+        "ci_hi": 2.148,
+        "p_plrt": 0.00245
+      },
+      "M1_Stage2_plus_AF_Paced": {
+        "n": 1147,
+        "events": 46,
+        "n_covs_retained": 3,
+        "dropped": [],
+        "or": 1.477,
+        "ci_lo": 1.03,
+        "ci_hi": 2.128,
+        "p_plrt": 0.03387
+      },
+      "M2_Stage2_plus_AF_Paced_QRS_QTcF_BBB_STT": {
+        "n": 1147,
+        "events": 46,
+        "n_covs_retained": 7,
+        "dropped": [],
+        "or": 1.516,
+        "ci_lo": 1.042,
+        "ci_hi": 2.223,
+        "p_plrt": 0.02953
+      },
+      "M3_M2_plus_LeadTime_and_HR": {
+        "n": 1147,
+        "events": 46,
+        "n_covs_retained": 9,
+        "dropped": [],
+        "or": 1.51,
+        "ci_lo": 1.033,
+        "ci_hi": 2.22,
+        "p_plrt": 0.0333
+      },
+      "M4_RetainedJointHR_only": {
+        "n": 1147,
+        "events": 46,
+        "n_covs_retained": 27,
+        "dropped": [],
+        "or": 1.618,
+        "ci_lo": 1.142,
+        "ci_hi": 2.297,
+        "p_plrt": 0.00686
+      },
+      "M5_RetainedJointHR_plus_AF_Paced_QRS_QTcF": {
+        "n": 1147,
+        "events": 46,
+        "n_covs_retained": 31,
+        "dropped": [],
+        "or": 1.462,
+        "ci_lo": 0.966,
+        "ci_hi": 2.226,
+        "p_plrt": 0.07253
+      },
+      "M6_Restrict_NoAF_NoPaced_Stage2Adj": {
+        "n": 1024,
+        "events": 31,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.624,
+        "ci_lo": 1.042,
+        "ci_hi": 2.52,
+        "p_plrt": 0.03243
+      },
+      "M7_Restrict_NoAF_NoPaced_Plus_QRS_QTcF": {
+        "n": 1024,
+        "events": 31,
+        "n_covs_retained": 4,
+        "dropped": [],
+        "or": 1.717,
+        "ci_lo": 1.086,
+        "ci_hi": 2.711,
+        "p_plrt": 0.02092
+      },
+      "M8_Restrict_NoAF_NoPaced_RetainedJointHR": {
+        "n": 1024,
+        "events": 31,
+        "n_covs_retained": 26,
+        "dropped": [
+          "prior_af(zero_event_sep)"
+        ],
+        "or": 1.474,
+        "ci_lo": 0.91,
+        "ci_hi": 2.389,
+        "p_plrt": 0.11477
+      },
+      "M9_Restrict_NoAF_NoPaced_NarrowQRS_Stage2Adj": {
+        "n": 844,
+        "events": 22,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.554,
+        "ci_lo": 0.904,
+        "ci_hi": 2.644,
+        "p_plrt": 0.1094
+      }
+    },
+    "OOT_Strict_LowM1_Matched": {
+      "M0_Stage2_only": {
+        "n": 964,
+        "events": 19,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.735,
+        "ci_lo": 1.105,
+        "ci_hi": 2.723,
+        "p_plrt": 0.01697
+      },
+      "M1_Stage2_plus_AF_Paced": {
+        "n": 964,
+        "events": 19,
+        "n_covs_retained": 3,
+        "dropped": [],
+        "or": 1.63,
+        "ci_lo": 0.963,
+        "ci_hi": 2.763,
+        "p_plrt": 0.06861
+      },
+      "M2_Stage2_plus_AF_Paced_QRS_QTcF_BBB_STT": {
+        "n": 964,
+        "events": 19,
+        "n_covs_retained": 7,
+        "dropped": [],
+        "or": 1.589,
+        "ci_lo": 0.926,
+        "ci_hi": 2.743,
+        "p_plrt": 0.09292
+      },
+      "M3_M2_plus_LeadTime_and_HR": {
+        "n": 964,
+        "events": 19,
+        "n_covs_retained": 9,
+        "dropped": [],
+        "or": 1.551,
+        "ci_lo": 0.892,
+        "ci_hi": 2.694,
+        "p_plrt": 0.11971
+      },
+      "M4_RetainedJointHR_only": {
+        "n": 964,
+        "events": 19,
+        "n_covs_retained": 25,
+        "dropped": [
+          "prior_af(zero_event_sep)",
+          "proc_Aortic(zero_event_sep)"
+        ],
+        "or": 1.63,
+        "ci_lo": 0.979,
+        "ci_hi": 2.719,
+        "p_plrt": 0.06015
+      },
+      "M5_RetainedJointHR_plus_AF_Paced_QRS_QTcF": {
+        "n": 964,
+        "events": 19,
+        "n_covs_retained": 29,
+        "dropped": [
+          "prior_af(zero_event_sep)",
+          "proc_Aortic(zero_event_sep)"
+        ],
+        "or": 1.504,
+        "ci_lo": 0.855,
+        "ci_hi": 2.655,
+        "p_plrt": 0.15566
+      },
+      "M6_Restrict_NoAF_NoPaced_Stage2Adj": {
+        "n": 878,
+        "events": 14,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 2.092,
+        "ci_lo": 1.153,
+        "ci_hi": 3.798,
+        "p_plrt": 0.01546
+      },
+      "M7_Restrict_NoAF_NoPaced_Plus_QRS_QTcF": {
+        "n": 878,
+        "events": 14,
+        "n_covs_retained": 4,
+        "dropped": [],
+        "or": 2.108,
+        "ci_lo": 1.129,
+        "ci_hi": 3.959,
+        "p_plrt": 0.01947
+      },
+      "M8_Restrict_NoAF_NoPaced_RetainedJointHR": {
+        "n": 878,
+        "events": 14,
+        "n_covs_retained": 25,
+        "dropped": [
+          "prior_af(zero_event_sep)",
+          "proc_Aortic(zero_event_sep)"
+        ],
+        "or": 2.097,
+        "ci_lo": 1.064,
+        "ci_hi": 4.141,
+        "p_plrt": 0.0323
+      },
+      "M9_Restrict_NoAF_NoPaced_NarrowQRS_Stage2Adj": {
+        "n": 740,
+        "events": 10,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 2.616,
+        "ci_lo": 1.277,
+        "ci_hi": 5.38,
+        "p_plrt": 0.00898
+      }
+    },
+    "Test_Only_Normo_Matched": {
+      "M0_Stage2_only": {
+        "n": 560,
+        "events": 25,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.737,
+        "ci_lo": 1.174,
+        "ci_hi": 2.575,
+        "p_plrt": 0.00602
+      },
+      "M1_Stage2_plus_AF_Paced": {
+        "n": 560,
+        "events": 25,
+        "n_covs_retained": 3,
+        "dropped": [],
+        "or": 1.561,
+        "ci_lo": 0.983,
+        "ci_hi": 2.514,
+        "p_plrt": 0.05888
+      },
+      "M2_Stage2_plus_AF_Paced_QRS_QTcF_BBB_STT": {
+        "n": 560,
+        "events": 25,
+        "n_covs_retained": 7,
+        "dropped": [],
+        "or": 1.506,
+        "ci_lo": 0.946,
+        "ci_hi": 2.423,
+        "p_plrt": 0.08428
+      },
+      "M3_M2_plus_LeadTime_and_HR": {
+        "n": 560,
+        "events": 25,
+        "n_covs_retained": 9,
+        "dropped": [],
+        "or": 1.493,
+        "ci_lo": 0.929,
+        "ci_hi": 2.416,
+        "p_plrt": 0.09774
+      },
+      "M4_RetainedJointHR_only": {
+        "n": 560,
+        "events": 25,
+        "n_covs_retained": 26,
+        "dropped": [
+          "proc_Aortic(zero_event_sep)"
+        ],
+        "or": 1.689,
+        "ci_lo": 1.05,
+        "ci_hi": 2.747,
+        "p_plrt": 0.03089
+      },
+      "M5_RetainedJointHR_plus_AF_Paced_QRS_QTcF": {
+        "n": 560,
+        "events": 25,
+        "n_covs_retained": 30,
+        "dropped": [
+          "proc_Aortic(zero_event_sep)"
+        ],
+        "or": 1.454,
+        "ci_lo": 0.867,
+        "ci_hi": 2.473,
+        "p_plrt": 0.15577
+      },
+      "M6_Restrict_NoAF_NoPaced_Stage2Adj": {
+        "n": 495,
+        "events": 15,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.708,
+        "ci_lo": 0.918,
+        "ci_hi": 3.155,
+        "p_plrt": 0.09025
+      },
+      "M7_Restrict_NoAF_NoPaced_Plus_QRS_QTcF": {
+        "n": 495,
+        "events": 15,
+        "n_covs_retained": 4,
+        "dropped": [],
+        "or": 1.641,
+        "ci_lo": 0.874,
+        "ci_hi": 3.055,
+        "p_plrt": 0.12162
+      },
+      "M8_Restrict_NoAF_NoPaced_RetainedJointHR": {
+        "n": 495,
+        "events": 15,
+        "n_covs_retained": 22,
+        "dropped": [
+          "ckd(zero_event_sep)",
+          "copd(zero_event_sep)",
+          "chf(zero_event_sep)",
+          "prior_af(zero_event_sep)",
+          "proc_Aortic(zero_event_sep)"
+        ],
+        "or": 1.312,
+        "ci_lo": 0.683,
+        "ci_hi": 2.612,
+        "p_plrt": 0.41784
+      },
+      "M9_Restrict_NoAF_NoPaced_NarrowQRS_Stage2Adj": {
+        "n": 406,
+        "events": 10,
+        "n_covs_retained": 1,
+        "dropped": [],
+        "or": 1.932,
+        "ci_lo": 0.885,
+        "ci_hi": 4.15,
+        "p_plrt": 0.09666
+      }
+    }
+  }
+}

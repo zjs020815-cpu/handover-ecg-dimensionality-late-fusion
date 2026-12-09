@@ -1,0 +1,138 @@
+"""Strict pytest -W error unit & property test suite for handover_dim_audit."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from handover_dim_audit import (
+    audit_dimensionality_and_shuffle,
+    audit_gated_late_fusion_and_fallback,
+    audit_split_isolation,
+    audit_subgroup_fairness,
+    audit_temporal_recalibration_roi,
+    paired_cluster_bootstrap,
+)
+from handover_dim_audit.cli import main as cli_main
+from handover_dim_audit.demo import generate_synthetic_handover_cohort
+
+
+def test_gate1_detects_patient_and_timestamp_leakage() -> None:
+    splits = np.array(["train", "train", "cal", "test"])
+    ok_groups = np.array([1, 2, 3, 4])
+    t_idx = pd.to_datetime(["2025-01-01 10:00"] * 4)
+    t_ok = pd.to_datetime(["2025-01-01 09:00"] * 4)
+    r_pass = audit_split_isolation(splits, ok_groups, feature_times=t_ok, index_times=t_idx)
+    assert r_pass["status"] == "PASS"
+
+    # Inject cross-split patient overlap
+    leak_groups = np.array([1, 2, 2, 4])
+    r_leak_g = audit_split_isolation(splits, leak_groups, feature_times=t_ok, index_times=t_idx)
+    assert r_leak_g["status"] == "FAIL"
+    assert r_leak_g["cross_split_group_overlaps"]["train_cal"] == 1
+
+    # Inject post-index feature timestamp leak
+    t_bad = pd.to_datetime(["2025-01-01 09:00", "2025-01-01 11:00", "2025-01-01 09:00", "2025-01-01 09:00"])
+    r_leak_t = audit_split_isolation(splits, ok_groups, feature_times=t_bad, index_times=t_idx)
+    assert r_leak_t["status"] == "FAIL"
+    assert r_leak_t["post_index_timestamp_violations"] == 1
+
+
+def test_gate2_separates_null_complexity_tax_from_strong_signal() -> None:
+    df_n, Xt_n, Em_n, _ = generate_synthetic_handover_cohort(
+        n_train=700, n_cal=200, n_test=350, d_tab=10, d_emb=96,
+        modality_signal_strength=0.0, test_intercept_shift=0.0, seed=11,
+    )
+    sp = df_n["split"].to_numpy()
+    tr, ca, te = sp == "train", sp == "cal", sp == "test"
+    r_null = audit_dimensionality_and_shuffle(
+        Xt_n[tr], Em_n[tr], df_n["y"].to_numpy()[tr], df_n["group_id"].to_numpy()[tr],
+        Xt_n[ca], Em_n[ca], Xt_n[te], Em_n[te], df_n["y"].to_numpy()[te],
+        k_grid=(0, 8, 32, 64), n_splits=4, shuffle_seeds=(1, 2),
+    )
+    # High-dimensional pure noise under fixed L2 must degrade performance
+    assert r_null["worst_fixed_delta_auroc"] < -0.01
+
+    df_s, Xt_s, Em_s, _ = generate_synthetic_handover_cohort(
+        n_train=700, n_cal=200, n_test=350, d_tab=10, d_emb=64,
+        modality_signal_strength=1.5, test_intercept_shift=0.0, seed=12,
+    )
+    sp2 = df_s["split"].to_numpy()
+    tr2, ca2, te2 = sp2 == "train", sp2 == "cal", sp2 == "test"
+    r_sig = audit_dimensionality_and_shuffle(
+        Xt_s[tr2], Em_s[tr2], df_s["y"].to_numpy()[tr2], df_s["group_id"].to_numpy()[tr2],
+        Xt_s[ca2], Em_s[ca2], Xt_s[te2], Em_s[te2], df_s["y"].to_numpy()[te2],
+        k_grid=(0, 8, 32), n_splits=4, shuffle_seeds=(1, 2),
+    )
+    # Strong true modality signal must beat within-stratum shuffled negative control
+    assert r_sig["max_real_minus_shuffle_tuned_auroc"] > 0.03
+
+
+def test_gate3_exact_fallback_identity_and_signal_activation() -> None:
+    df, _, Em, pb = generate_synthetic_handover_cohort(
+        n_train=700, n_cal=250, n_test=350, d_emb=64,
+        modality_signal_strength=1.4, test_intercept_shift=0.0, qc_fail_rate=0.15, seed=21,
+    )
+    sp = df["split"].to_numpy()
+    tr, ca, te = sp == "train", sp == "cal", sp == "test"
+    y = df["y"].to_numpy()
+    g = df["group_id"].to_numpy()
+    qc = df["modality_qc"].to_numpy()
+
+    r = audit_gated_late_fusion_and_fallback(
+        pb[tr], Em[tr], qc[tr], y[tr], g[tr],
+        pb[ca], Em[ca], qc[ca], y[ca],
+        pb[te], Em[te], qc[te], y[te],
+        n_pcs=8, n_splits=4,
+    )
+    assert r["status"] == "PASS"
+    assert r["fallback_identity_exact"] is True
+    assert r["fallback_max_abs_diff"] == 0.0
+    assert r["fallback_n_test_qc0"] > 10
+    assert r["cal_gate_activated"] is True
+    assert r["test_metrics_cal_gated"]["auroc"] > r["test_metrics_base"]["auroc"] + 0.02
+
+
+def test_gate4_prospective_recalibration_rescues_temporal_drift() -> None:
+    rng = np.random.default_rng(7)
+    n_adapt, n_eval = 500, 500
+    lp_a = rng.normal(-1.8, 1.0, size=n_adapt)
+    lp_e = rng.normal(-1.8, 1.0, size=n_eval)
+    from scipy.special import expit
+
+    # True incidence dropped markedly (-0.8 logit) in new temporal era
+    ya = rng.binomial(1, expit(lp_a - 0.8))
+    ye = rng.binomial(1, expit(lp_e - 0.8))
+    pb_a = expit(lp_a)
+    pb_e = expit(lp_e)
+    # Uncalibrated noisy fused model (no recalibration)
+    pf_e = expit(lp_e + rng.normal(0.0, 0.15, size=n_eval))
+
+    r = audit_temporal_recalibration_roi(pb_a, ya, pb_e, pf_e, ye)
+    assert r["status"] == "RECAL_PRIORITY"
+    assert r["delta_ll_recal_vs_base"] > 0.005
+    assert abs(r["eval_recal_tabular_only"]["citl"]) < abs(r["eval_base"]["citl"])
+
+
+def test_gate5_low_event_suppression_and_paired_bootstrap() -> None:
+    rng = np.random.default_rng(9)
+    n = 300
+    y = rng.binomial(1, 0.2, size=n)
+    p1 = np.clip(0.15 + 0.25 * y + rng.normal(0, 0.08, size=n), 0.01, 0.99)
+    p0 = np.clip(0.20 + 0.05 * y + rng.normal(0, 0.08, size=n), 0.01, 0.99)
+    race = np.array(["Majority"] * 285 + ["TinyMinority"] * 15)
+
+    r5 = audit_subgroup_fairness(y, p1, {"race": race}, min_events=10)
+    tiny = [row for row in r5["rows"] if row["stratum"] == "TinyMinority"][0]
+    assert tiny["status"] == "NE (<10 ev)"
+    assert tiny["auroc"] is None
+
+    boot = paired_cluster_bootstrap(y, np.arange(n), p1, p0, n_boot=200, seed=42)
+    assert boot["delta_auroc"] > 0.10
+    assert boot["delta_auroc_p"] < 0.05
+
+
+def test_cli_demo_end_to_end(tmp_path) -> None:
+    rc = cli_main(["--demo", "--out-dir", str(tmp_path)])
+    assert rc == 0
+    assert (tmp_path / "demo_null_signal_audit.json").exists()
+    assert (tmp_path / "demo_strong_signal_audit.md").exists()

@@ -1,0 +1,201 @@
+cohort,split,dimension,subgroup,model,n,events,event_rate_pct,oe_ratio,auroc,brier,citl,cal_slope,top15_flagged_pct,top15_sens_pct,top20_flagged_pct,top20_sens_pct,has_postop_cr_7d_pct
+MIMIC-IV,locked_test,Sex,Male,M1,792,43,5.43,1.053,0.7951,0.0449,0.067,0.824,14.52,58.1,19.07,60.5,
+MIMIC-IV,locked_test,Sex,Male,M2,792,43,5.43,1.044,0.8048,0.0444,0.056,0.879,14.65,53.5,19.82,60.5,
+MIMIC-IV,locked_test,Sex,Male,M3,792,43,5.43,1.044,0.8065,0.0444,0.056,0.878,14.77,53.5,19.82,60.5,
+MIMIC-IV,locked_test,Sex,Male,M_naive64,792,43,5.43,1.049,0.7377,0.0447,0.06,0.841,15.66,48.8,19.95,53.5,
+MIMIC-IV,locked_test,Sex,Female,M1,332,15,4.52,0.899,0.7628,0.0412,-0.129,0.78,16.27,40.0,22.29,53.3,
+MIMIC-IV,locked_test,Sex,Female,M2,332,15,4.52,0.921,0.7703,0.0417,-0.099,0.768,15.96,40.0,20.48,46.7,
+MIMIC-IV,locked_test,Sex,Female,M3,332,15,4.52,0.92,0.7701,0.0418,-0.101,0.76,15.66,40.0,20.48,46.7,
+MIMIC-IV,locked_test,Sex,Female,M_naive64,332,15,4.52,0.913,0.6967,0.0427,-0.108,0.63,13.55,13.3,20.18,40.0,
+MIMIC-IV,locked_test,Age,<65 yr,M1,430,15,3.49,0.831,0.8707,0.0255,-0.25,1.028,9.53,60.0,14.19,73.3,
+MIMIC-IV,locked_test,Age,<65 yr,M2,430,15,3.49,0.811,0.8678,0.0265,-0.28,1.022,9.77,60.0,12.79,66.7,
+MIMIC-IV,locked_test,Age,<65 yr,M3,430,15,3.49,0.814,0.8681,0.0264,-0.274,1.021,9.53,60.0,12.56,66.7,
+MIMIC-IV,locked_test,Age,<65 yr,M_naive64,430,15,3.49,0.808,0.8061,0.0268,-0.27,1.023,10.7,53.3,12.56,53.3,
+MIMIC-IV,locked_test,Age,65-74 yr,M1,366,18,4.92,0.906,0.7339,0.0452,-0.131,0.659,14.75,50.0,18.58,55.6,
+MIMIC-IV,locked_test,Age,65-74 yr,M2,366,18,4.92,0.905,0.7534,0.044,-0.131,0.719,15.57,55.6,19.67,55.6,
+MIMIC-IV,locked_test,Age,65-74 yr,M3,366,18,4.92,0.903,0.7534,0.0441,-0.134,0.714,15.57,55.6,19.95,55.6,
+MIMIC-IV,locked_test,Age,65-74 yr,M_naive64,366,18,4.92,0.925,0.6743,0.0432,-0.098,0.693,14.48,44.4,18.85,50.0,
+MIMIC-IV,locked_test,Age,>=75 yr,M1,328,25,7.62,1.274,0.7122,0.0662,0.287,0.763,22.56,52.0,29.27,52.0,
+MIMIC-IV,locked_test,Age,>=75 yr,M2,328,25,7.62,1.31,0.7236,0.0657,0.317,0.833,21.34,40.0,29.88,52.0,
+MIMIC-IV,locked_test,Age,>=75 yr,M3,328,25,7.62,1.306,0.7248,0.0657,0.314,0.832,21.65,40.0,29.88,52.0,
+MIMIC-IV,locked_test,Age,>=75 yr,M_naive64,328,25,7.62,1.291,0.6444,0.0677,0.301,0.607,21.34,28.0,31.1,48.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Other/Unknown/Declined,M1,181,7,3.87,0.731,0.8949,0.0236,-0.41,NE (<10 ev),14.92,85.7,20.99,85.7,
+MIMIC-IV,locked_test,Reported_Race_Social,Other/Unknown/Declined,M2,181,7,3.87,0.732,0.8949,0.0244,-0.404,NE (<10 ev),14.92,71.4,22.65,71.4,
+MIMIC-IV,locked_test,Reported_Race_Social,Other/Unknown/Declined,M3,181,7,3.87,0.732,0.8933,0.0244,-0.404,NE (<10 ev),14.92,71.4,21.55,71.4,
+MIMIC-IV,locked_test,Reported_Race_Social,Other/Unknown/Declined,M_naive64,181,7,3.87,0.731,0.8678,0.0256,-0.381,NE (<10 ev),17.13,71.4,21.55,71.4,
+MIMIC-IV,locked_test,Reported_Race_Social,White,M1,854,48,5.62,1.113,0.7703,0.0494,0.138,0.744,14.75,47.9,19.79,54.2,
+MIMIC-IV,locked_test,Reported_Race_Social,White,M2,854,48,5.62,1.115,0.7786,0.049,0.138,0.789,14.75,45.8,19.44,54.2,
+MIMIC-IV,locked_test,Reported_Race_Social,White,M3,854,48,5.62,1.115,0.7796,0.049,0.137,0.786,14.75,45.8,19.56,54.2,
+MIMIC-IV,locked_test,Reported_Race_Social,White,M_naive64,854,48,5.62,1.115,0.7031,0.0493,0.134,0.708,14.17,33.3,19.32,45.8,
+MIMIC-IV,locked_test,Reported_Race_Social,Asian,M1,23,1,4.35,0.917,0.8636,0.0419,,NE (<10 ev),17.39,100.0,21.74,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Asian,M2,23,1,4.35,0.97,0.8182,0.0423,,NE (<10 ev),21.74,100.0,21.74,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Asian,M3,23,1,4.35,0.972,0.8182,0.0423,,NE (<10 ev),21.74,100.0,21.74,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Asian,M_naive64,23,1,4.35,1.01,0.8636,0.0393,,NE (<10 ev),17.39,100.0,21.74,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Hispanic/Latino,M1,29,1,3.45,0.909,0.6071,0.0361,,NE (<10 ev),20.69,0.0,24.14,0.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Hispanic/Latino,M2,29,1,3.45,0.926,0.6429,0.0351,,NE (<10 ev),17.24,0.0,24.14,0.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Hispanic/Latino,M3,29,1,3.45,0.927,0.6786,0.0351,,NE (<10 ev),17.24,0.0,27.59,0.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Hispanic/Latino,M_naive64,29,1,3.45,0.815,0.4286,0.0366,,NE (<10 ev),24.14,0.0,31.03,0.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Black/African American,M1,37,1,2.7,0.375,1.0,0.0204,,NE (<10 ev),16.22,100.0,16.22,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Black/African American,M2,37,1,2.7,0.364,1.0,0.0221,,NE (<10 ev),16.22,100.0,16.22,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Black/African American,M3,37,1,2.7,0.364,1.0,0.0218,,NE (<10 ev),16.22,100.0,16.22,100.0,
+MIMIC-IV,locked_test,Reported_Race_Social,Black/African American,M_naive64,37,1,2.7,0.39,0.9722,0.0227,,NE (<10 ev),16.22,100.0,18.92,100.0,
+MIMIC-IV,locked_test,Procedure_Clinical,Valve/Combined/Other,M1,570,39,6.84,1.055,0.7896,0.0578,0.071,0.798,20.7,61.5,27.54,66.7,
+MIMIC-IV,locked_test,Procedure_Clinical,Valve/Combined/Other,M2,570,39,6.84,1.064,0.7988,0.0576,0.082,0.823,20.53,56.4,25.96,61.5,
+MIMIC-IV,locked_test,Procedure_Clinical,Valve/Combined/Other,M3,570,39,6.84,1.06,0.7999,0.0577,0.077,0.82,20.7,56.4,26.32,61.5,
+MIMIC-IV,locked_test,Procedure_Clinical,Valve/Combined/Other,M_naive64,570,39,6.84,1.098,0.7192,0.0579,0.119,0.74,19.12,43.6,25.44,56.4,
+MIMIC-IV,locked_test,Procedure_Clinical,Isolated CABG,M1,554,19,3.43,0.924,0.7421,0.0294,-0.097,0.804,9.21,36.8,12.27,42.1,
+MIMIC-IV,locked_test,Procedure_Clinical,Isolated CABG,M2,554,19,3.43,0.912,0.752,0.0293,-0.109,0.865,9.39,36.8,13.9,47.4,
+MIMIC-IV,locked_test,Procedure_Clinical,Isolated CABG,M3,554,19,3.43,0.918,0.7528,0.0292,-0.102,0.865,9.21,36.8,13.54,47.4,
+MIMIC-IV,locked_test,Procedure_Clinical,Isolated CABG,M_naive64,554,19,3.43,0.868,0.6992,0.0298,-0.164,0.829,10.83,31.6,14.44,36.8,
+MIMIC-IV,locked_test,Anchor_Era,2008 - 2010,M1,313,18,5.75,0.974,0.8115,0.0415,-0.036,0.911,15.65,61.1,19.81,66.7,
+MIMIC-IV,locked_test,Anchor_Era,2008 - 2010,M2,313,18,5.75,0.999,0.8217,0.041,-0.002,0.961,15.02,55.6,19.17,66.7,
+MIMIC-IV,locked_test,Anchor_Era,2008 - 2010,M3,313,18,5.75,0.997,0.8243,0.0409,-0.004,0.963,15.02,55.6,19.17,66.7,
+MIMIC-IV,locked_test,Anchor_Era,2008 - 2010,M_naive64,313,18,5.75,0.986,0.8166,0.0411,-0.019,1.041,15.65,55.6,21.41,66.7,
+MIMIC-IV,locked_test,Anchor_Era,2011 - 2013,M1,297,18,6.06,1.359,0.7867,0.0532,0.371,0.853,13.8,50.0,16.84,50.0,
+MIMIC-IV,locked_test,Anchor_Era,2011 - 2013,M2,297,18,6.06,1.392,0.7913,0.0526,0.393,0.914,13.13,44.4,16.84,50.0,
+MIMIC-IV,locked_test,Anchor_Era,2011 - 2013,M3,297,18,6.06,1.388,0.7923,0.0527,0.39,0.905,12.79,44.4,16.84,50.0,
+MIMIC-IV,locked_test,Anchor_Era,2011 - 2013,M_naive64,297,18,6.06,1.416,0.6953,0.0561,0.404,0.673,11.78,27.8,14.81,44.4,
+MIMIC-IV,locked_test,Anchor_Era,2014 - 2016,M1,333,15,4.5,0.946,0.7709,0.0377,-0.069,0.847,15.62,53.3,22.52,60.0,
+MIMIC-IV,locked_test,Anchor_Era,2014 - 2016,M2,333,15,4.5,0.935,0.7788,0.0376,-0.082,0.91,15.92,46.7,21.92,53.3,
+MIMIC-IV,locked_test,Anchor_Era,2014 - 2016,M3,333,15,4.5,0.938,0.7788,0.0375,-0.079,0.907,15.92,46.7,22.22,53.3,
+MIMIC-IV,locked_test,Anchor_Era,2014 - 2016,M_naive64,333,15,4.5,0.916,0.6893,0.0371,-0.105,0.8,16.82,33.3,21.92,33.3,
+MIMIC-IV,locked_test,Anchor_Era,2017 - 2019,M1,181,7,3.87,0.703,0.7791,0.0436,-0.444,NE (<10 ev),14.92,42.9,20.99,57.1,
+MIMIC-IV,locked_test,Anchor_Era,2017 - 2019,M2,181,7,3.87,0.668,0.8021,0.0448,-0.513,NE (<10 ev),16.57,57.1,23.2,57.1,
+MIMIC-IV,locked_test,Anchor_Era,2017 - 2019,M3,181,7,3.87,0.668,0.7989,0.0448,-0.514,NE (<10 ev),17.13,57.1,22.65,57.1,
+MIMIC-IV,locked_test,Anchor_Era,2017 - 2019,M_naive64,181,7,3.87,0.696,0.665,0.0423,-0.437,NE (<10 ev),16.02,42.9,22.65,57.1,
+MIMIC-IV,out_of_train,Sex,Male,M1,1595,81,5.08,1.022,0.8093,0.0411,0.028,0.908,13.42,55.6,18.06,64.2,
+MIMIC-IV,out_of_train,Sex,Male,M2,1595,81,5.08,1.019,0.8096,0.0409,0.024,0.953,13.54,51.9,18.37,64.2,
+MIMIC-IV,out_of_train,Sex,Male,M3,1595,81,5.08,1.019,0.8109,0.0409,0.024,0.95,13.48,51.9,18.37,64.2,
+MIMIC-IV,out_of_train,Sex,Male,M_naive64,1595,81,5.08,1.022,0.7703,0.0413,0.026,0.931,14.23,50.6,18.31,56.8,
+MIMIC-IV,out_of_train,Sex,Female,M1,653,36,5.51,0.963,0.7945,0.0451,-0.046,0.979,18.84,58.3,24.81,63.9,
+MIMIC-IV,out_of_train,Sex,Female,M2,653,36,5.51,0.99,0.7911,0.0457,-0.012,0.959,18.53,55.6,24.04,66.7,
+MIMIC-IV,out_of_train,Sex,Female,M3,653,36,5.51,0.988,0.7913,0.0457,-0.015,0.954,18.68,58.3,24.04,66.7,
+MIMIC-IV,out_of_train,Sex,Female,M_naive64,653,36,5.51,0.994,0.7397,0.0469,-0.007,0.889,16.85,38.9,24.2,52.8,
+MIMIC-IV,out_of_train,Age,<65 yr,M1,831,25,3.01,0.763,0.8053,0.0248,-0.347,0.917,9.15,56.0,12.27,60.0,
+MIMIC-IV,out_of_train,Age,<65 yr,M2,831,25,3.01,0.753,0.7986,0.0253,-0.36,0.916,8.9,48.0,11.79,60.0,
+MIMIC-IV,out_of_train,Age,<65 yr,M3,831,25,3.01,0.757,0.7992,0.0253,-0.354,0.915,8.66,48.0,11.67,60.0,
+MIMIC-IV,out_of_train,Age,<65 yr,M_naive64,831,25,3.01,0.732,0.7417,0.0255,-0.378,0.911,10.23,48.0,12.76,52.0,
+MIMIC-IV,out_of_train,Age,>=75 yr,M1,676,58,8.58,1.215,0.7889,0.0663,0.25,0.984,24.26,63.8,31.51,70.7,
+MIMIC-IV,out_of_train,Age,>=75 yr,M2,676,58,8.58,1.249,0.7938,0.0662,0.282,1.029,23.37,55.2,32.4,72.4,
+MIMIC-IV,out_of_train,Age,>=75 yr,M3,676,58,8.58,1.243,0.794,0.0662,0.276,1.026,23.67,56.9,32.54,72.4,
+MIMIC-IV,out_of_train,Age,>=75 yr,M_naive64,676,58,8.58,1.255,0.7534,0.0682,0.286,0.919,23.52,48.3,31.36,62.1,
+MIMIC-IV,out_of_train,Age,65-74 yr,M1,741,34,4.59,0.941,0.7592,0.0401,-0.076,0.808,13.09,44.1,18.22,55.9,
+MIMIC-IV,out_of_train,Age,65-74 yr,M2,741,34,4.59,0.94,0.7543,0.0395,-0.077,0.848,14.17,52.9,17.95,55.9,
+MIMIC-IV,out_of_train,Age,65-74 yr,M3,741,34,4.59,0.939,0.7554,0.0396,-0.078,0.844,14.17,52.9,17.95,55.9,
+MIMIC-IV,out_of_train,Age,65-74 yr,M_naive64,741,34,4.59,0.968,0.7074,0.0395,-0.038,0.844,12.55,44.1,17.81,47.1,
+MIMIC-IV,out_of_train,Reported_Race_Social,White,M1,1718,90,5.24,1.014,0.8032,0.0438,0.018,0.881,14.9,53.3,20.14,63.3,
+MIMIC-IV,out_of_train,Reported_Race_Social,White,M2,1718,90,5.24,1.019,0.8061,0.0436,0.023,0.918,15.08,51.1,20.02,64.4,
+MIMIC-IV,out_of_train,Reported_Race_Social,White,M3,1718,90,5.24,1.017,0.8069,0.0436,0.022,0.915,15.13,52.2,20.08,64.4,
+MIMIC-IV,out_of_train,Reported_Race_Social,White,M_naive64,1718,90,5.24,1.026,0.7603,0.0442,0.031,0.877,14.55,43.3,19.73,54.4,
+MIMIC-IV,out_of_train,Reported_Race_Social,Other/Unknown/Declined,M1,343,18,5.25,1.084,0.8427,0.0366,0.103,1.257,13.12,66.7,16.91,66.7,
+MIMIC-IV,out_of_train,Reported_Race_Social,Other/Unknown/Declined,M2,343,18,5.25,1.098,0.8289,0.0375,0.117,1.227,11.95,61.1,18.08,66.7,
+MIMIC-IV,out_of_train,Reported_Race_Social,Other/Unknown/Declined,M3,343,18,5.25,1.099,0.8296,0.0375,0.118,1.223,11.66,61.1,17.78,66.7,
+MIMIC-IV,out_of_train,Reported_Race_Social,Other/Unknown/Declined,M_naive64,343,18,5.25,1.062,0.7942,0.038,0.073,1.188,14.58,55.6,19.24,55.6,
+MIMIC-IV,out_of_train,Reported_Race_Social,Hispanic/Latino,M1,63,2,3.17,0.785,0.4426,0.0348,,NE (<10 ev),17.46,0.0,22.22,0.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Hispanic/Latino,M2,63,2,3.17,0.81,0.4918,0.0339,,NE (<10 ev),15.87,0.0,20.63,0.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Hispanic/Latino,M3,63,2,3.17,0.814,0.5,0.0339,,NE (<10 ev),15.87,0.0,20.63,0.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Hispanic/Latino,M_naive64,63,2,3.17,0.803,0.2787,0.0342,,NE (<10 ev),14.29,0.0,19.05,0.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Asian,M1,43,2,4.65,0.852,0.9146,0.0387,,NE (<10 ev),20.93,100.0,30.23,100.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Asian,M2,43,2,4.65,0.866,0.8537,0.0408,,NE (<10 ev),23.26,50.0,32.56,100.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Asian,M3,43,2,4.65,0.867,0.8537,0.0405,,NE (<10 ev),23.26,50.0,32.56,100.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Asian,M_naive64,43,2,4.65,0.829,0.9024,0.0387,,NE (<10 ev),23.26,100.0,25.58,100.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Black/African American,M1,81,5,6.17,0.784,0.8184,0.0419,-0.331,NE (<10 ev),19.75,80.0,23.46,80.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Black/African American,M2,81,5,6.17,0.795,0.7974,0.0419,-0.313,NE (<10 ev),20.99,80.0,20.99,80.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Black/African American,M3,81,5,6.17,0.794,0.7974,0.0415,-0.315,NE (<10 ev),20.99,80.0,20.99,80.0,
+MIMIC-IV,out_of_train,Reported_Race_Social,Black/African American,M_naive64,81,5,6.17,0.849,0.8289,0.0462,-0.213,NE (<10 ev),22.22,80.0,27.16,80.0,
+MIMIC-IV,out_of_train,Procedure_Clinical,Isolated CABG,M1,1139,40,3.51,0.921,0.7707,0.0296,-0.099,0.913,9.39,45.0,13.26,52.5,
+MIMIC-IV,out_of_train,Procedure_Clinical,Isolated CABG,M2,1139,40,3.51,0.907,0.762,0.0296,-0.116,0.938,9.48,40.0,13.08,55.0,
+MIMIC-IV,out_of_train,Procedure_Clinical,Isolated CABG,M3,1139,40,3.51,0.911,0.7636,0.0296,-0.111,0.937,9.48,40.0,13.08,55.0,
+MIMIC-IV,out_of_train,Procedure_Clinical,Isolated CABG,M_naive64,1139,40,3.51,0.888,0.7315,0.0303,-0.138,0.907,9.75,35.0,13.96,45.0,
+MIMIC-IV,out_of_train,Procedure_Clinical,Valve/Combined/Other,M1,1109,77,6.94,1.052,0.8071,0.0553,0.066,0.91,20.74,62.3,26.96,70.1,
+MIMIC-IV,out_of_train,Procedure_Clinical,Valve/Combined/Other,M2,1109,77,6.94,1.074,0.8113,0.0554,0.093,0.938,20.65,59.7,27.14,70.1,
+MIMIC-IV,out_of_train,Procedure_Clinical,Valve/Combined/Other,M3,1109,77,6.94,1.069,0.8119,0.0554,0.087,0.935,20.65,61.0,27.14,70.1,
+MIMIC-IV,out_of_train,Procedure_Clinical,Valve/Combined/Other,M_naive64,1109,77,6.94,1.093,0.7627,0.056,0.112,0.895,20.38,53.2,26.24,61.0,
+MIMIC-IV,out_of_train,Anchor_Era,2014 - 2016,M1,667,31,4.65,1.03,0.7845,0.0384,0.036,0.976,13.94,51.6,20.39,67.7,
+MIMIC-IV,out_of_train,Anchor_Era,2014 - 2016,M2,667,31,4.65,1.026,0.7842,0.0387,0.031,1.01,14.54,45.2,19.94,64.5,
+MIMIC-IV,out_of_train,Anchor_Era,2014 - 2016,M3,667,31,4.65,1.027,0.785,0.0386,0.032,1.007,14.54,45.2,19.94,64.5,
+MIMIC-IV,out_of_train,Anchor_Era,2014 - 2016,M_naive64,667,31,4.65,1.019,0.7111,0.0392,0.022,0.865,14.84,35.5,20.09,45.2,
+MIMIC-IV,out_of_train,Anchor_Era,2017 - 2019,M1,362,14,3.87,0.743,0.7525,0.038,-0.366,0.698,14.64,42.9,19.61,50.0,
+MIMIC-IV,out_of_train,Anchor_Era,2017 - 2019,M2,362,14,3.87,0.727,0.7424,0.038,-0.394,0.706,14.92,42.9,19.61,50.0,
+MIMIC-IV,out_of_train,Anchor_Era,2017 - 2019,M3,362,14,3.87,0.727,0.7424,0.038,-0.393,0.704,14.64,42.9,19.89,50.0,
+MIMIC-IV,out_of_train,Anchor_Era,2017 - 2019,M_naive64,362,14,3.87,0.767,0.6952,0.0375,-0.315,0.678,13.54,42.9,19.34,42.9,
+MIMIC-IV,out_of_train,Anchor_Era,2008 - 2010,M1,625,36,5.76,0.944,0.8407,0.0426,-0.079,0.972,17.44,66.7,21.12,66.7,
+MIMIC-IV,out_of_train,Anchor_Era,2008 - 2010,M2,625,36,5.76,0.958,0.8435,0.0425,-0.057,1.006,16.8,61.1,21.76,75.0,
+MIMIC-IV,out_of_train,Anchor_Era,2008 - 2010,M3,625,36,5.76,0.956,0.845,0.0425,-0.06,1.006,17.12,63.9,21.6,75.0,
+MIMIC-IV,out_of_train,Anchor_Era,2008 - 2010,M_naive64,625,36,5.76,0.967,0.8349,0.0425,-0.043,1.099,17.12,61.1,22.88,72.2,
+MIMIC-IV,out_of_train,Anchor_Era,2011 - 2013,M1,594,36,6.06,1.218,0.8092,0.0489,0.25,0.968,13.8,55.6,18.69,63.9,
+MIMIC-IV,out_of_train,Anchor_Era,2011 - 2013,M2,594,36,6.06,1.251,0.8094,0.0487,0.278,1.01,13.64,55.6,18.52,61.1,
+MIMIC-IV,out_of_train,Anchor_Era,2011 - 2013,M3,594,36,6.06,1.248,0.8093,0.0488,0.276,1.002,13.47,55.6,18.52,61.1,
+MIMIC-IV,out_of_train,Anchor_Era,2011 - 2013,M_naive64,594,36,6.06,1.217,0.7591,0.051,0.24,0.884,13.8,44.4,17.34,52.8,
+VitalDB,locked_test,Sex,Female,M1,498,17,3.41,0.804,0.7955,0.0251,-0.282,1.004,8.43,64.7,12.85,64.7,58.03
+VitalDB,locked_test,Sex,Female,M2,498,17,3.41,0.846,0.786,0.0249,-0.211,1.043,7.83,64.7,11.04,64.7,58.03
+VitalDB,locked_test,Sex,Female,M3,498,17,3.41,0.847,0.7862,0.0248,-0.21,1.04,7.83,64.7,11.04,64.7,58.03
+VitalDB,locked_test,Sex,Female,M_naive64,498,17,3.41,0.839,0.7806,0.0255,-0.209,1.134,8.84,64.7,11.85,64.7,58.03
+VitalDB,locked_test,Sex,Male,M1,532,46,8.65,1.106,0.7618,0.0721,0.133,0.765,21.05,58.7,26.69,60.9,83.27
+VitalDB,locked_test,Sex,Male,M2,532,46,8.65,1.106,0.7563,0.0738,0.136,0.714,21.62,56.5,28.38,60.9,83.27
+VitalDB,locked_test,Sex,Male,M3,532,46,8.65,1.105,0.7564,0.0739,0.136,0.712,21.62,56.5,28.38,60.9,83.27
+VitalDB,locked_test,Sex,Male,M_naive64,532,46,8.65,1.141,0.74,0.0759,0.175,0.67,20.68,56.5,27.63,65.2,83.27
+VitalDB,locked_test,Age,>=65 yr,M1,340,24,7.06,1.069,0.7143,0.0615,0.084,0.664,17.94,45.8,24.71,45.8,82.06
+VitalDB,locked_test,Age,>=65 yr,M2,340,24,7.06,1.106,0.7147,0.0625,0.127,0.65,18.82,45.8,24.12,45.8,82.06
+VitalDB,locked_test,Age,>=65 yr,M3,340,24,7.06,1.105,0.7145,0.0625,0.126,0.648,18.82,45.8,24.12,45.8,82.06
+VitalDB,locked_test,Age,>=65 yr,M_naive64,340,24,7.06,1.095,0.6911,0.0631,0.114,0.614,17.65,41.7,25.0,50.0,82.06
+VitalDB,locked_test,Age,<65 yr,M1,690,39,5.65,0.968,0.8447,0.0434,-0.044,0.979,13.48,69.2,17.68,71.8,65.65
+VitalDB,locked_test,Age,<65 yr,M2,690,39,5.65,0.976,0.8361,0.0441,-0.033,0.945,13.04,66.7,17.97,71.8,65.65
+VitalDB,locked_test,Age,<65 yr,M3,690,39,5.65,0.976,0.8362,0.0441,-0.034,0.942,13.04,66.7,17.97,71.8,65.65
+VitalDB,locked_test,Age,<65 yr,M_naive64,690,39,5.65,1.008,0.8257,0.0459,0.01,0.957,13.62,69.2,17.54,74.4,65.65
+VitalDB,locked_test,ASA_Clinical,ASA I-II,M1,944,53,5.61,1.131,0.7976,0.0443,0.149,1.04,11.97,54.7,17.06,56.6,69.6
+VitalDB,locked_test,ASA_Clinical,ASA I-II,M2,944,53,5.61,1.16,0.7913,0.0452,0.179,1.012,12.08,52.8,16.74,56.6,69.6
+VitalDB,locked_test,ASA_Clinical,ASA I-II,M3,944,53,5.61,1.161,0.7915,0.0452,0.18,1.009,12.08,52.8,16.74,56.6,69.6
+VitalDB,locked_test,ASA_Clinical,ASA I-II,M_naive64,944,53,5.61,1.165,0.7717,0.0465,0.179,0.996,12.29,52.8,17.16,60.4,69.6
+VitalDB,locked_test,ASA_Clinical,ASA III-IV,M1,86,10,11.63,0.629,0.8105,0.1058,-0.788,0.668,47.67,90.0,52.33,90.0,87.21
+VitalDB,locked_test,ASA_Clinical,ASA III-IV,M2,86,10,11.63,0.625,0.8211,0.1044,-0.825,0.689,46.51,90.0,55.81,90.0,87.21
+VitalDB,locked_test,ASA_Clinical,ASA III-IV,M3,86,10,11.63,0.623,0.8211,0.1046,-0.833,0.687,46.51,90.0,55.81,90.0,87.21
+VitalDB,locked_test,ASA_Clinical,ASA III-IV,M_naive64,86,10,11.63,0.663,0.7921,0.1076,-0.685,0.646,44.19,90.0,51.16,90.0,87.21
+VitalDB,locked_test,Service_Clinical,General surgery,M1,771,48,6.23,1.001,0.8106,0.05,0.001,0.865,14.4,64.6,19.46,64.6,65.89
+VitalDB,locked_test,Service_Clinical,General surgery,M2,771,48,6.23,1.014,0.7963,0.0507,0.019,0.826,15.43,64.6,19.97,64.6,65.89
+VitalDB,locked_test,Service_Clinical,General surgery,M3,771,48,6.23,1.014,0.7965,0.0507,0.019,0.823,15.43,64.6,19.97,64.6,65.89
+VitalDB,locked_test,Service_Clinical,General surgery,M_naive64,771,48,6.23,1.038,0.7864,0.0524,0.049,0.82,15.56,60.4,19.71,64.6,65.89
+VitalDB,locked_test,Service_Clinical,Thoracic surgery,M1,203,13,6.4,1.034,0.7296,0.0535,0.041,0.78,18.23,38.5,22.66,46.2,96.55
+VitalDB,locked_test,Service_Clinical,Thoracic surgery,M2,203,13,6.4,1.062,0.7919,0.0534,0.077,0.872,13.79,38.5,20.69,46.2,96.55
+VitalDB,locked_test,Service_Clinical,Thoracic surgery,M3,203,13,6.4,1.062,0.7915,0.0534,0.077,0.869,13.79,38.5,20.69,46.2,96.55
+VitalDB,locked_test,Service_Clinical,Thoracic surgery,M_naive64,203,13,6.4,1.11,0.7417,0.0536,0.129,0.85,12.81,46.2,21.67,61.5,96.55
+VitalDB,locked_test,Service_Clinical,Gynecology/Urology,M1,56,2,3.57,0.9,0.9907,0.0268,,NE (<10 ev),10.71,100.0,17.86,100.0,50.0
+VitalDB,locked_test,Service_Clinical,Gynecology/Urology,M2,56,2,3.57,0.947,0.8981,0.0315,,NE (<10 ev),12.5,50.0,17.86,100.0,50.0
+VitalDB,locked_test,Service_Clinical,Gynecology/Urology,M3,56,2,3.57,0.95,0.8981,0.0315,,NE (<10 ev),12.5,50.0,17.86,100.0,50.0
+VitalDB,locked_test,Service_Clinical,Gynecology/Urology,M_naive64,56,2,3.57,0.75,0.8889,0.0328,,NE (<10 ev),14.29,100.0,17.86,100.0,50.0
+VitalDB,out_of_train,Sex,Female,M1,1023,30,2.93,0.772,0.845,0.023,-0.309,1.166,7.23,56.7,11.24,63.3,57.48
+VitalDB,out_of_train,Sex,Female,M2,1023,30,2.93,0.795,0.8283,0.0233,-0.272,1.156,7.53,63.3,10.56,66.7,57.48
+VitalDB,out_of_train,Sex,Female,M3,1023,30,2.93,0.796,0.8285,0.0233,-0.271,1.152,7.53,63.3,10.56,66.7,57.48
+VitalDB,out_of_train,Sex,Female,M_naive64,1023,30,2.93,0.767,0.8211,0.0243,-0.302,1.181,7.92,56.7,11.93,63.3,57.48
+VitalDB,out_of_train,Sex,Male,M1,1038,97,9.34,1.092,0.8169,0.0726,0.121,0.907,22.64,64.9,28.61,72.2,84.78
+VitalDB,out_of_train,Sex,Male,M2,1038,97,9.34,1.106,0.8141,0.0721,0.139,0.905,22.35,61.9,29.29,70.1,84.78
+VitalDB,out_of_train,Sex,Male,M3,1038,97,9.34,1.105,0.8144,0.0721,0.138,0.902,22.35,61.9,29.29,70.1,84.78
+VitalDB,out_of_train,Sex,Male,M_naive64,1038,97,9.34,1.15,0.7979,0.0746,0.187,0.874,21.97,61.9,27.94,71.1,84.78
+VitalDB,out_of_train,Age,>=65 yr,M1,705,52,7.38,1.103,0.7836,0.0623,0.126,0.807,17.73,48.1,24.11,55.8,82.98
+VitalDB,out_of_train,Age,>=65 yr,M2,705,52,7.38,1.135,0.7814,0.0622,0.161,0.815,18.87,50.0,24.54,57.7,82.98
+VitalDB,out_of_train,Age,>=65 yr,M3,705,52,7.38,1.134,0.7816,0.0623,0.161,0.812,18.87,50.0,24.4,57.7,82.98
+VitalDB,out_of_train,Age,>=65 yr,M_naive64,705,52,7.38,1.124,0.7648,0.0619,0.147,0.819,17.87,48.1,24.26,57.7,82.98
+VitalDB,out_of_train,Age,<65 yr,M1,1356,75,5.53,0.932,0.8867,0.0405,-0.094,1.144,13.57,73.3,17.85,80.0,65.12
+VitalDB,out_of_train,Age,<65 yr,M2,1356,75,5.53,0.942,0.8782,0.0404,-0.08,1.126,12.98,70.7,17.63,77.3,65.12
+VitalDB,out_of_train,Age,<65 yr,M3,1356,75,5.53,0.942,0.8782,0.0404,-0.08,1.122,12.98,70.7,17.7,77.3,65.12
+VitalDB,out_of_train,Age,<65 yr,M_naive64,1356,75,5.53,0.971,0.8665,0.0433,-0.037,1.108,13.5,69.3,17.77,77.3,65.12
+VitalDB,out_of_train,ASA_Clinical,ASA I-II,M1,1883,99,5.26,1.048,0.8446,0.0414,0.056,1.157,11.47,55.6,16.46,63.6,69.41
+VitalDB,out_of_train,ASA_Clinical,ASA I-II,M2,1883,99,5.26,1.055,0.8394,0.0417,0.065,1.132,11.84,56.6,16.57,64.6,69.41
+VitalDB,out_of_train,ASA_Clinical,ASA I-II,M3,1883,99,5.26,1.055,0.8397,0.0417,0.065,1.128,11.84,56.6,16.57,64.6,69.41
+VitalDB,out_of_train,ASA_Clinical,ASA I-II,M_naive64,1883,99,5.26,1.055,0.8221,0.0432,0.063,1.107,12.06,54.5,16.83,65.7,69.41
+VitalDB,out_of_train,ASA_Clinical,ASA III-IV,M1,178,28,15.73,0.845,0.8062,0.1177,-0.287,0.739,52.25,89.3,57.3,92.9,90.45
+VitalDB,out_of_train,ASA_Clinical,ASA III-IV,M2,178,28,15.73,0.886,0.8007,0.1133,-0.208,0.746,48.31,82.1,56.18,85.7,90.45
+VitalDB,out_of_train,ASA_Clinical,ASA III-IV,M3,178,28,15.73,0.884,0.801,0.1134,-0.213,0.743,48.31,82.1,56.18,85.7,90.45
+VitalDB,out_of_train,ASA_Clinical,ASA III-IV,M_naive64,178,28,15.73,0.945,0.7821,0.1183,-0.091,0.713,46.07,82.1,53.37,82.1,90.45
+VitalDB,out_of_train,Service_Clinical,General surgery,M1,1570,101,6.43,0.997,0.8566,0.0495,-0.004,0.998,15.16,65.3,20.32,72.3,67.01
+VitalDB,out_of_train,Service_Clinical,General surgery,M2,1570,101,6.43,1.011,0.845,0.0491,0.015,0.982,15.61,65.3,20.38,71.3,67.01
+VitalDB,out_of_train,Service_Clinical,General surgery,M3,1570,101,6.43,1.011,0.8452,0.0491,0.014,0.978,15.61,65.3,20.45,71.3,67.01
+VitalDB,out_of_train,Service_Clinical,General surgery,M_naive64,1570,101,6.43,1.043,0.8355,0.0512,0.055,0.985,15.48,62.4,20.06,69.3,67.01
+VitalDB,out_of_train,Service_Clinical,Thoracic surgery,M1,378,22,5.82,0.98,0.791,0.0481,-0.025,0.946,16.14,45.5,20.63,54.5,96.03
+VitalDB,out_of_train,Service_Clinical,Thoracic surgery,M2,378,22,5.82,1.013,0.8285,0.0483,0.016,1.037,14.02,45.5,19.84,54.5,96.03
+VitalDB,out_of_train,Service_Clinical,Thoracic surgery,M3,378,22,5.82,1.013,0.8285,0.0483,0.016,1.033,14.02,45.5,19.84,54.5,96.03
+VitalDB,out_of_train,Service_Clinical,Thoracic surgery,M_naive64,378,22,5.82,0.989,0.7864,0.0484,-0.013,0.982,14.55,54.5,21.96,68.2,96.03
+VitalDB,out_of_train,Service_Clinical,Gynecology/Urology,M1,113,4,3.54,1.037,0.9954,0.0264,0.04,NE (<10 ev),8.85,100.0,13.27,100.0,46.9
+VitalDB,out_of_train,Service_Clinical,Gynecology/Urology,M2,113,4,3.54,1.039,0.9587,0.0292,0.041,NE (<10 ev),9.73,75.0,15.04,100.0,46.9
+VitalDB,out_of_train,Service_Clinical,Gynecology/Urology,M3,113,4,3.54,1.042,0.9587,0.0292,0.045,NE (<10 ev),9.73,75.0,14.16,100.0,46.9
+VitalDB,out_of_train,Service_Clinical,Gynecology/Urology,M_naive64,113,4,3.54,0.904,0.9128,0.0319,-0.11,NE (<10 ev),9.73,50.0,12.39,75.0,46.9

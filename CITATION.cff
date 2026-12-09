@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use this code or locked benchmarking protocol, please cite the accompanying study."
-title: "ECG Embedding Dimensionality and Late Fusion in Surgical Handover Risk Prediction: A Dual-Cohort Benchmark"
+message: "If you use this code, locked benchmark protocol, or the handover_dim_audit five-gate toolkit, please cite the accompanying study."
+title: "Why High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance"
 type: software
-version: 2.0.2
-date-released: 2026-12-07
+version: 3.0.0
+date-released: 2026-12-09
 license: MIT
 repository-code: "https://github.com/zjs020815-cpu/handover-ecg-dimensionality-late-fusion"
 authors:
@@ -31,4 +31,5 @@ keywords:
   - acute kidney injury
   - multimodal fusion
   - dimensionality reduction
+  - model governance
   - Firth penalized likelihood

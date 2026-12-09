@@ -45,5 +45,10 @@
   "greenland2016": "Greenland S, Mansournia MA, Altman DG. Sparse data bias: a problem hiding in plain sight. BMJ. 2016;352:i1981. doi:10.1136/bmj.i1981 PMID:27121591.",
   "firth1993": "Firth D. Bias reduction of maximum likelihood estimates. Biometrika. 1993;80(1):27-38. doi:10.1093/biomet/80.1.27.",
   "heinze2002": "Heinze G, Schemper M. A solution to the problem of separation in logistic regression. Stat Med. 2002;21(16):2409-2419. doi:10.1002/sim.1047 PMID:12210625.",
-  "long2000": "Long JS, Ervin LH. Using heteroscedasticity consistent standard errors in the linear regression model. Am Stat. 2000;54(3):217-224. doi:10.1080/00031305.2000.10474549."
+  "long2000": "Long JS, Ervin LH. Using heteroscedasticity consistent standard errors in the linear regression model. Am Stat. 2000;54(3):217-224. doi:10.1080/00031305.2000.10474549.",
+  "lima2021_code_age": "Lima EM, Ribeiro AH, Paixão GMM, Ribeiro MH, Pinto-Filho MM, Gomes PR, et al. Deep neural network-estimated electrocardiographic age as a mortality predictor. Nat Commun. 2021;12(1):5117. doi:10.1038/s41467-021-25351-7 PMID:34433816.",
+  "coppola2024_hubert": "Coppola E, Savardi M, Massussi M, Adamo M, Metra M, Signoroni A. HuBERT-ECG as a self-supervised foundation model for broad and scalable cardiac applications. medRxiv. 2024. doi:10.1101/2024.11.14.24317328.",
+  "gow2026_mimicecho": "Gow B, Pollard T, Greenbaum N, Moody B, Han A, Waks JW, et al. MIMIC-IV-Echo: Echocardiogram Matched Subset (version 1.0.1). PhysioNet. 2026. doi:10.13026/307c-mr50.",
+  "chen2016_xgboost": "Chen T, Guestrin C. XGBoost: A Scalable Tree Boosting System. In: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '16). New York: ACM; 2016:785-794. doi:10.1145/2939672.2939785.",
+  "ke2017_lightgbm": "Ke G, Meng Q, Finley T, Wang T, Chen W, Ma W, et al. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). 2017:3146-3154."
 }

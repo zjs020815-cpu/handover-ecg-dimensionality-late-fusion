@@ -1,51 +1,56 @@
-# ECG Embedding Dimensionality and Late Fusion in Surgical Handover Risk Prediction
+# Why High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance
 
-Reproducible analysis code, harmonized pure 8-PC ECGFounder probe pipeline, locked hyperparameter/gating configurations, Firth penalized-likelihood & R `sandwich` HC3 verification scripts, extended calibration-gate (`gamma in [0, 5.0]`) boundary audits, dimensionality sensitivity sweeps (`k = 4–64`), 7-figure R publication pipeline, and strictly non-patient aggregate results accompanying:
+Reproducible analysis code, four-encoder multi-architecture benchmarking (`1-lead` and `native 12-lead ECGFounder`, Brazilian `CODE 12-lead ResNet1d`, `HuBERT-ECG-small` Transformer), equal-budget per-dimension retuning (`k = 0–256` & `1,024`-dim Ridge across `XGBoost`, `LightGBM`, `L2-LR`, `OptBlend`), events-vs-capacity scaling with within-stratum shuffled-ECG negative controls, empirical split-cannibalization proofs, same-ECG 12-lead machine summary and `MIMIC-IV-Echo` LVEF mechanism dissections, full-KDIGO (`SCr + UO`) sensitivity analyses, 8-figure R publication pipeline, strictly non-patient aggregate results, and the standalone MIT-licensed **`handover_dim_audit`** five-gate diagnostic toolkit accompanying:
 
-> **ECG Embedding Dimensionality and Late Fusion in Surgical Handover Risk Prediction: A Dual-Cohort Benchmark**
+> **Why High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance**
 
-## Authors & Affiliation
+## Authors, Affiliation & Funding
 
-Zhijie Shan† (ORCID: [0009-0000-1058-196X](https://orcid.org/0009-0000-1058-196X)), Xiaoyu Hu†, Jiabei Wu, Jiuxiu Hu, Leilei Chen* (ORCID: [0009-0002-7196-7895](https://orcid.org/0009-0002-7196-7895))  
+Zhijie Shan† (ORCID: [0009-0000-1058-196X](https://orcid.org/0009-0000-1058-196X)), Xiaoyu Hu†, Jiabei Wu, Jiuxiu Hu, Leilei Chen\* (ORCID: [0009-0002-7196-7895](https://orcid.org/0009-0002-7196-7895))  
 Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital), No. 300 Guangzhou Road, Gulou District, Nanjing 210029, Jiangsu, China  
-*Corresponding author: Leilei Chen, MD, PhD (`leileichen@njmu.edu.cn`)*
+*Corresponding author: Leilei Chen, MD, PhD (`leileichen@njmu.edu.cn`)*  
+*Funding: National Natural Science Foundation of China (Grant No. 82370341 to Leilei Chen).*
 
-## Repository Contents (`v2.0.2`)
+## Quickstart: `handover_dim_audit` Five-Gate Governance Toolkit (`v3.0.0`)
 
-### 1. Cohort Construction & Base Modeling (`scripts/`)
-- `scripts/01_build_clean_mimic_handover_cohort.py` — MIMIC-IV v3.1 + MIMIC-IV-ECG v1.0 open cardiac-surgery 24-h ICU handover cohort purification (`N = 5,617` unique patients; 44-code ICD-9 open allowlist + ICD-10-PCS `02*` open-approach `'0'`; strict `charttime <= T0` & `storetime <= T0`; strictly in-ICU `[intime, T0]` ECGs).
-- `scripts/02_build_clean_vitaldb_handover_cohort.py` — VitalDB noncardiac emergence cohort purification (`N = 5,149` primary 500-Hz ECG / `5,167` all-comers; complete ESRD/dialysis/kidney-transplant exclusion; strict `opend - 1.0 s` Lead-II ECG truncation).
-- `scripts/03_run_dual_cohort_handover_modeling.py` — Nested Stages 0–3, hyperparameter-matched comparators (`4–64 PC`, `64-PC XGB-only`, `Ungated 8-PC`), and late stacking.
-- `scripts/10_run_ab_strengthening_audits.py` — Locked 5-fold single-thread CPU latency replay (`46.66 ms` median across 200 raw MIMIC-IV WFDB strips, zero GPU, zero runtime errors), vasopressor stratification, and paired decision-curve net-benefit bootstraps.
-- `scripts/17_run_b1_b2_revisions.py` — Hyperparameter-matched PCA dimensionality sweep (`k in {4, 8, 16, 32, 64}`) and interpretability profiling.
+The installable, dependency-light (`numpy`, `pandas`, `scipy`, `scikit-learn`) Python package in [`handover_dim_audit/`](handover_dim_audit/) enforces five automated pre-deployment governance gates for multimodal clinical tabular + embedding models:
 
-### 2. Harmonized Pure 8-PC SSOT, Sparse-Data Verification & Figure Pipeline (`scripts_v10/`)
-- `scripts_v10/v10_01_recompute_pure8pc_ssot.py` — Harmonized pure 8-PC ECGFounder probe (zero explicit HRV/drift in VitalDB; outer 5-fold cross-fitting with nested inner 4-fold `C` tuning), unified-seed (`seed = 42`) 2,000-replicate cluster bootstraps with 4-contrast Holm–Bonferroni correction, extended `gamma in [0, 5.0]` 200-bootstrap gate audit, 4-arm VitalDB HR/HRV ablation, external HRV descriptor audit, and exact Firth penalized logistic regression (profile 95% CIs & chi-square PLRTs) with all-covariate sensitivity checks.
-- `scripts_v10/v10_stats_helpers.py` — Exact analytic Jeffreys-prior Firth solver (verified against finite differences to `< 6e-9`), profile penalized-likelihood CIs, MLE HC3 variance, and unified-seed paired cluster bootstrap routines.
-- `scripts_v10/v10_01b_verify_hc3_in_R.R` — Independent R 4.5.1 `sandwich::vcovHC(..., type="HC3")` cross-verification across all four pooled out-of-training normotensive strata (`±HR`; max CI discrepancy `< 1e-4`).
-- `scripts_v10/v10_01c_print_ssot_digest.py` — Compact SSOT digest verifier printing locked headline statistics.
-- `scripts_v10/v10_02_build_all_7_figures_v10.R` & `v10_02b_build_contact_sheets.py` — Reproducible R (`ggplot2`/`patchwork`/`ragg`/`svglite`) generation of Graphical Abstract, Figures 1–4, and Supplementary Figures S1–S2 (`.pdf`, `.svg`, `_600dpi.png`) plus color/grayscale contact sheets.
-- `scripts_v10/v10_04_build_docx_and_verify.py` & `v10_verified_references.json` — Automated sequential Vancouver citation compiler (`1..47`), clean-room compliance gate, and self-consistent SHA-256 manifest builder.
-- `run_v10_windows_recompute.bat` — Single-threaded (`OMP/OPENBLAS/MKL_NUM_THREADS=1`) Windows end-to-end reproduction runner.
+1. **Gate 1 — Split Isolation & Pre-T0 Leakage Audit** (`audit_split_isolation`)
+2. **Gate 2 — Fold-Internal Dimensionality Sweep & Within-Stratum Shuffled-Modality Negative Control** (`audit_dimensionality_and_shuffle`) — catches split cannibalization invisible to training CV
+3. **Gate 3 — Calibration-Gated Low-Dim Late Fusion & Bit-for-Bit QC-Fail Fallback Identity** (`audit_gated_late_fusion_and_fallback`)
+4. **Gate 4 — Prospective Temporal Recalibration ROI vs Uncalibrated Multimodal Addition** (`audit_temporal_recalibration_roi`)
+5. **Gate 5 — TRIPOD+AI 2024 Subgroup Calibration Fairness with `<10`-Event `NE` Suppression** (`audit_subgroup_fairness`)
 
-### 3. Locked Configurations & Non-Patient Aggregate Results
-- `configs/locked_hyperparameters_and_gating.json` — Frozen hyperparameters, CV protocol, and gating configuration.
-- `aggregate_results/` — Strictly non-patient aggregate tables, locked JSON SSOT (`MASTER_V10_PURE8PC_LOCKED.json`), R `sandwich` HC3 verification receipt (`V10_R_SANDWICH_HC3_CROSSCHECK.json`), compliance gate receipt (`V10_SUBMISSION_COMPLIANCE_RECEIPT.json`), and pure-aggregate figure summary CSV layers (`figure_summary_layers/`).
+```bash
+# Install locally or run directly from repository root
+pip install -e ./handover_dim_audit
 
-## Software Environment (Primary Recompute)
+# Run self-contained deterministic synthetic demo (weak-signal tax vs strong-signal pass)
+python -W error -m handover_dim_audit --demo
 
-- **Python 3.11.13**: `numpy 2.1.3`, `pandas 2.2.3`, `scipy 1.15.3`, `scikit-learn 1.6.1`, `statsmodels 0.14.6` (single-threaded BLAS)
-- **R 4.5.1**: `sandwich`, `lmtest`, `ggplot2`, `patchwork`, `ragg`, `svglite`, `scales`, `jsonlite`
-- **CPU Latency Replay**: arm64 CPU, `PyTorch 2.9.0`, zero GPU
+# Run full zero-warning verification test suite (6/6 tests pass under -W error)
+python -W error -m pytest -W error handover_dim_audit/tests
+```
 
-## Data Access & Governance (Zero Patient Data Included)
+## Repository Contents (`v3.0.0`)
+
+- `handover_dim_audit/` — Standalone MIT-licensed five-gate diagnostic package, CLI runner, and `pytest -W error` test suite (`6/6` passed, zero warnings).
+- `scripts/` — Core cohort construction (`VitalDB N = 5,149`, `MIMIC-IV N = 5,617`), strict pre-T0 boundary verification, CPU replay latency benchmark (`46.66 ms` median across 200 raw MIMIC-IV WFDB strips), and nested baseline modeling.
+- `scripts_v11/` — Final submission reproduction pipeline:
+  - `v11_02_build_all_8_figures_v11.R` & `v11_02b_build_contact_sheets.py` — Reproducible R (`ggplot2`/`patchwork`/`ragg`/`svglite`) generation of Graphical Abstract, Figures 1–5, and Supplementary Figures S1–S2 (`.pdf`, `.svg`, `_600dpi.png`).
+  - `v11_04_build_docx_and_verify.py` & `v11_verified_references.json` — Sequential Vancouver citation compiler (`1..52`, all 52 live-API verified via PubMed/CrossRef/DataCite), zero-whitelist 6-gate compliance engine, native-font PDF audit, and SHA-256 manifest generator.
+  - `v10_stats_helpers.py` & `v10_01b_verify_hc3_in_R.R` — Analytic Jeffreys-prior Firth penalized logistic regression, profile 95% CIs, PLRTs, and independent R `sandwich::vcovHC(..., type="HC3")` verification.
+- `configs/` — Frozen hyperparameter, CV, and gating configuration.
+- `aggregate_results/` — Strictly non-patient aggregate CSV tables and RFC-8259 JSON outputs covering equal-budget retuning, supervised projections, events-vs-capacity scaling, split-cannibalization diagnostics, four-encoder head-to-head benchmarks, 12-lead machine ECG & ECHO LVEF attenuation ladders, full-KDIGO (`SCr + UO`) sensitivities, prospective 2017–2019 recalibration rescue, TRIPOD+AI fairness audits, and the V11 6-gate compliance receipt.
+
+## Data Access & Governance (Zero Patient Data Distributed)
 
 In strict compliance with the PhysioNet Credentialed Health Data Use Agreement (DUA) and VitalDB terms of use, **zero individual-level patient records, per-patient feature matrices, or raw waveforms are distributed in this repository**:
 
-1. **MIMIC-IV v3.1 & MIMIC-IV-ECG v1.0**: Credentialed researchers with Collaborative Institutional Training Initiative (CITI) authorization and a signed PhysioNet DUA may obtain both datasets at <https://physionet.org> (DOIs `10.13026/kpb9-mt58` and `10.13026/4nqg-sb35`).
-2. **VitalDB**: De-identified surgical biosignal and clinical tables (Seoul National University Hospital IRB H-1408-101-605) are publicly accessible at <https://vitaldb.net>.
-3. **ECGFounder**: Frozen 1D-ResNet pretrained weights are obtained from the original authors (Li et al., *NEJM AI* 2025; doi:10.1056/aioa2401033).
+1. **MIMIC-IV v3.1, MIMIC-IV-ECG v1.0 & MIMIC-IV-Echo v1.0.1**: Accessible to CITI-credentialed investigators at <https://physionet.org> (DOIs `10.13026/kpb9-mt58`, `10.13026/4nqg-sb35`, and `10.13026/307c-mr50`).
+2. **VitalDB**: De-identified surgical biosignal and clinical registry (Seoul National University Hospital IRB H-1408-101-605) at <https://vitaldb.net>.
+3. **Pretrained Frozen ECG Encoders**: 1-lead & native 12-lead `ECGFounder` (Li et al., *NEJM AI* 2025), Brazilian `CODE 12-lead ResNet1d` (Lima et al., *Nat Commun* 2021; Zenodo `10.5281/zenodo.4892365`), and `HuBERT-ECG-small` (Coppola et al., *npj Digit Med* 2025; MIMIC-IV-ECG unlabeled SSL pretraining exposure transparently disclosed).
 
 ## Archival Release
 
-Tagged release `v2.0.2` aligns the public repository verbatim with the finalized submission package and is configured with `CITATION.cff` for archival DOI minting.
+Tagged release **`v3.0.0`** matches the finalized manuscript, figures, locked aggregate tables, and MIT-licensed `handover_dim_audit` toolkit verbatim, with `CITATION.cff` configured for archival DOI minting.
