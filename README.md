@@ -11,7 +11,7 @@ Department of Cardiology, The First Affiliated Hospital of Nanjing Medical Unive
 *Corresponding author: Leilei Chen, MD, PhD (`leileichen@njmu.edu.cn`)*  
 *Funding: National Natural Science Foundation of China (Grant No. 82370341 to Leilei Chen).*
 
-## Quickstart: `handover_dim_audit` Five-Gate Governance Toolkit (`v3.1.2`)
+## Quickstart: `handover_dim_audit` Five-Gate Governance Toolkit (`v3.1.3`)
 
 The installable, dependency-light (`numpy`, `pandas`, `scipy`, `scikit-learn`) Python package in [`handover_dim_audit/`](handover_dim_audit/) enforces five automated pre-deployment governance gates for multimodal clinical tabular + embedding models:
 
@@ -32,11 +32,11 @@ python -W error -m handover_dim_audit --demo
 python -W error -m pytest -W error handover_dim_audit/tests
 ```
 
-## Repository Contents (`v3.1.2`)
+## Repository Contents (`v3.1.3`)
 
 - `handover_dim_audit/` — Standalone MIT-licensed five-gate diagnostic package, CLI runner, and `pytest -W error` test suite (`6/6` passed, zero warnings).
 - `scripts/` — Core cohort construction (`VitalDB N = 5,149`, `MIMIC-IV N = 5,617`), strict pre-T0 boundary verification, CPU replay latency benchmark (`46.66 ms` median across 200 raw MIMIC-IV WFDB strips), and nested baseline modeling.
-- `scripts_v12/` — Final calibrated submission reproduction pipeline (`release v3.1.2`):
+- `scripts_v12/` — Final calibrated submission reproduction pipeline (`release v3.1.3`):
   - `v12_02_build_all_8_figures_v12.R` — Reproducible R (`ggplot2`/`patchwork`/`ragg`/`svglite`) generation of Graphical Abstract, Figures 1–5, and Supplementary Figures S1–S2 (`.pdf`, `.svg`, `_600dpi.png`) with exact per-seed 30-seed paired bootstrap CIs, exact 95% Poisson O/E CIs, primary Holm contrasts, and unified `ΔLog-Loss = Model − Reference` sign convention.
   - `v12_1_blockweight_xgb_audit.py` — Causal modality-differential `XGBoost` `feature_weights` split-reallocation intervention across MIMIC-IV 1-lead, MIMIC-IV 12-lead, and VitalDB 1-lead (`k = 64`).
   - `v12_1_leadtime_stratified_audit.py` — Post-hoc MIMIC-IV pre-handover ECG lead-time stratification (`<12 h`, `12–18 h`, `<18 h`, `18–24 h`) across locked test and out-of-train splits.
@@ -58,4 +58,4 @@ In strict compliance with the PhysioNet Credentialed Health Data Use Agreement (
 
 ## Archival Release
 
-Tagged release **`v3.1.2`** matches the finalized manuscript, figures, locked aggregate tables, and MIT-licensed `handover_dim_audit` toolkit verbatim, with `CITATION.cff` configured for archival DOI minting.
+Tagged release **`v3.1.3`** matches the finalized manuscript, figures, locked aggregate tables, and MIT-licensed `handover_dim_audit` toolkit verbatim, with `CITATION.cff` configured for archival DOI minting.

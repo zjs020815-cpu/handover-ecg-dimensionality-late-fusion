@@ -53,6 +53,7 @@ j_m2_v   <- fromJSON(file.path(res_dir, "r1_02_sup_proj_and_learners_vitaldb.jso
 j_mach   <- fromJSON(file.path(res_dir, "r1_03_machine_ecg_benchmark_and_mech.json"), simplifyVector = FALSE)
 j_enc    <- fromJSON(file.path(res_dir, "r2_02_multi_encoder_benchmark.json"), simplifyVector = FALSE)
 j_kdigo  <- fromJSON(file.path(res_dir, "r2_03_urine_kdigo_and_echo_lvef.json"), simplifyVector = FALSE)
+j_br_k0  <- fromJSON(file.path(res_dir, "v12_2_1_blockreg_vs_iso_and_ridge_k0.json"), simplifyVector = FALSE)
 
 # V12 Recomputed Tables (ZERO hardcoded estimates!)
 v12_eq    <- read_csv(file.path(dl_dir, "v12_02_equal_budget_all_encoders_kdigo_blocklr.csv"), show_col_types = FALSE)
@@ -493,6 +494,7 @@ bw_m_oof <- v12_bw %>% filter(benchmark == "MIMIC_1Lead_ECGFounder", arm == "Blo
 bw_oof_ci <- parse_ci_pair(bw_m_oof$delta_auroc_ci[1])
 bw_m_str <- v12_bw %>% filter(benchmark == "MIMIC_1Lead_ECGFounder", arm == "StrongDownwt_XGB_w0.01")
 bw_str_ci <- parse_ci_pair(bw_m_str$delta_auroc_ci[1])
+r1024_m  <- j_br_k0$matched_1024_ridge_vs_tabonly_k0$MIMIC_1Lead_ECGFounder$delta_auroc_vs_tabonly_ridge
 
 f2d_df <- tibble::tribble(
   ~label, ~est, ~lo, ~hi, ~p_txt, ~grp,
@@ -506,7 +508,7 @@ f2d_df <- tibble::tribble(
   "OptBlend(XGB+BlockLR) k=64 vs k=0",        bl_ens$delta_auroc_vs_k0[1], ble_lo, ble_hi, fmt_p(bl_ens$delta_auroc_p[1]), "Isotropic Concatenation Tax",
   "Tuned LightGBM k=64 vs k=0",               lgb_m64$delta_auroc_vs_k0[1], lgb_ci[1], lgb_ci[2], fmt_p(lgb_m64$delta_auroc_p[1]), "Isotropic Concatenation Tax",
   "Tuned OptBlend k=64 vs k=0",               b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$est, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$ci_lo, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$ci_hi, fmt_p(b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$p_boot), "Isotropic Concatenation Tax",
-  "Direct 1,024-dim Joint Ridge vs Stage 2",  b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$est, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$ci_lo, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$ci_hi, fmt_p(b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$p_boot), "Isotropic Concatenation Tax"
+  "Direct 1,024-dim Ridge vs Tab Ridge k=0",  r1024_m$est, r1024_m$ci_lo, r1024_m$ci_hi, fmt_p(r1024_m$p_boot), "Isotropic Concatenation Tax"
 ) %>% mutate(label = factor(label, levels = rev(label)),
              lbl_x = ifelse(est > 0.02, hi + 0.008, 0.012))
 
