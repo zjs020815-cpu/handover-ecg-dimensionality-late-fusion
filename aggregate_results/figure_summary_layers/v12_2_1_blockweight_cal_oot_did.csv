@@ -1,0 +1,4 @@
+split,n,events,real_w1_auroc,real_w001_auroc,real_recovery_auroc,real_recovery_p,shuf10_recovery_auroc,did_auroc,did_ci_lo,did_ci_hi,did_p_boot,n_seeds_real_gt_shuf,did_ll,did_ll_p_boot
+locked_test,1124,58,0.74203,0.78337,0.04134,0.002,0.01212,0.02922,0.00993,0.04885,0.006,10,-0.00345,0.04
+untouched_cal,1124,59,0.79906,0.80271,0.00364,0.688,0.00214,0.00151,-0.01247,0.01533,0.829,6,-0.00062,0.642
+out_of_train,2248,117,0.77,0.79314,0.02313,0.004,0.00759,0.01555,0.0032,0.02774,0.018,10,-0.00203,0.059

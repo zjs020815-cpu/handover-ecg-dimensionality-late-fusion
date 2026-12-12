@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this code, locked benchmark protocol, or the handover_dim_audit five-gate toolkit, please cite the accompanying study."
-title: "Why Frozen High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance"
+title: "When and Why Frozen High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance"
 type: software
-version: 3.1.1
+version: 3.1.2
 date-released: 2026-12-12
 license: MIT
 repository-code: "https://github.com/zjs020815-cpu/handover-ecg-dimensionality-late-fusion"

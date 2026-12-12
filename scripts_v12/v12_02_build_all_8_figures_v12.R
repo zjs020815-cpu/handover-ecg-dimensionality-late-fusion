@@ -56,7 +56,8 @@ j_kdigo  <- fromJSON(file.path(res_dir, "r2_03_urine_kdigo_and_echo_lvef.json"),
 
 # V12 Recomputed Tables (ZERO hardcoded estimates!)
 v12_eq    <- read_csv(file.path(dl_dir, "v12_02_equal_budget_all_encoders_kdigo_blocklr.csv"), show_col_types = FALSE)
-v12_shuf  <- read_csv(file.path(dl_dir, "v12_02_shuffle_30seed_summary.csv"), show_col_types = FALSE)
+v12_shuf  <- read_csv(file.path(dl_dir, "v12_2_1_shuffle_30seed_fixed_boot.csv"), show_col_types = FALSE)
+v12_br    <- read_csv(file.path(dl_dir, "v12_2_1_blockreg_vs_iso_and_ridge_k0.csv"), show_col_types = FALSE)
 v12_tri   <- read_csv(file.path(dl_dir, "v12_01_triage_stage3_vs_stage2_paired_ci.csv"), show_col_types = FALSE)
 v12_dca   <- read_csv(file.path(dl_dir, "v12_01_temporal_dca_multi_threshold_2to20.csv"), show_col_types = FALSE)
 v12_rec   <- read_csv(file.path(dl_dir, "v12_01_temporal_recal_paired_ci.csv"), show_col_types = FALSE)
@@ -221,8 +222,8 @@ ga_right <- ggplot(ga_enc, aes(y = enc)) +
 
 p_ga <- (ga_left | ga_mid | ga_right) + plot_layout(widths = c(1.08, 1.05, 1.04)) +
   plot_annotation(
-    title = "Why Frozen High-Dimensional ECG Embeddings Degrade Clinical Handover Models: Multi-Encoder Evidence & Five-Gate Governance",
-    theme = theme(plot.title = element_text(size = 8.0, face = "bold", color = C_INK, hjust = 0.5, margin = margin(t = 2, b = 3), family = FONT_FAM))
+    title = "When and Why Frozen High-Dimensional ECG Embeddings Degrade Clinical Handover Models: Multi-Encoder Evidence & Five-Gate Governance",
+    theme = theme(plot.title = element_text(size = 7.8, face = "bold", color = C_INK, hjust = 0.5, margin = margin(t = 2, b = 3), family = FONT_FAM))
   )
 save_pub_figure(p_ga, "Graphical_Abstract", 242, 120)
 
@@ -363,8 +364,11 @@ prep_f2_panel <- function(d1, d2, v12_bench, include_oof = FALSE) {
   lgb_rows <- bind_rows(lgb_v12, lgb_d2)
   j1024 <- d2 %>% filter(model == "Joint_TabPlus1024_RidgeLR") %>%
     transmute(k_lbl = "1024*", val = test_auroc, series = "Tuned L2-LR (Iso)")
-  bl_rows <- v12_eq %>% filter(benchmark == v12_bench, arm == "BlockReg_LR") %>%
-    transmute(k_lbl = as.character(k_pca), val = test_auroc, series = "BlockReg LR (C_tab/C_ecg)")
+  bl_sub <- v12_br %>% filter(benchmark == v12_bench)
+  bl_rows <- bind_rows(
+    tibble::tibble(k_lbl = "0", val = bl_sub$k0_matched_lr_auroc[1], series = "BlockReg LR (C_tab/C_ecg)"),
+    bl_sub %>% transmute(k_lbl = as.character(k_pca), val = blockreg28_auroc, series = "BlockReg LR (C_tab/C_ecg)")
+  )
   out <- bind_rows(sub, lgb_rows, j1024, bl_rows)
   if (include_oof) {
     oof_r <- d1 %>% filter(arm == "Tuned_OptBlend") %>%
@@ -422,7 +426,7 @@ p2b <- ggplot(f2_v_df, aes(x = k_lbl, y = val, color = series, linetype = series
   geom_line(linewidth = 0.72) +
   geom_point(size = 1.9, fill = "white", stroke = 0.65) +
   annotate("text", x = "64", y = 0.836, label = "OptBlend sets w*=1.0 (pure XGB): k=64 vs k=0\nΔ=-0.004 (P=0.779); zero net gain over tabular", size = 1.72, color = C_NAVY, fontface = "bold", lineheight = 1.06, family = FONT_FAM) +
-  annotate("text", x = "32", y = 0.686, label = "Iso-LR drops (k=64: 0.707; k=128: 0.701)\nBlockReg LR holds (k=64: 0.733, P=0.672)", size = 1.72, color = C_AMBER, fontface = "bold", lineheight = 1.06, family = FONT_FAM) +
+  annotate("text", x = "32", y = 0.686, label = "Iso-LR drops (k=64: 0.707; k=128: 0.701)\nBlockReg LR holds (k=64: 0.733 vs 0.737, P=0.555)", size = 1.70, color = C_AMBER, fontface = "bold", lineheight = 1.06, family = FONT_FAM) +
   scale_color_manual(values = pal_f2, name = NULL) +
   scale_linetype_manual(values = lty_f2, name = NULL) +
   scale_shape_manual(values = shp_f2, name = NULL) +
@@ -469,7 +473,7 @@ p2c <- ggplot(ll_df, aes(x = k_lbl, y = dll, color = arm, shape = arm, group = a
   scale_color_manual(values = c("Fixed 70/30" = C_CRIM, "Tuned OptBlend" = C_NAVY, "Tuned LightGBM" = C_TEAL, "Tuned L2-LR (Iso)" = C_AMBER), name = NULL) +
   scale_shape_manual(values = c("Fixed 70/30" = 16, "Tuned OptBlend" = 15, "Tuned LightGBM" = 17, "Tuned L2-LR (Iso)" = 18), name = NULL) +
   labs(title = "c   Probability Error Penalty Across Dimension (ΔLog-Loss vs k = 0)",
-       subtitle = "Higher = worse calibration/proper scoring (LightGBM worsens even in VitalDB)",
+       subtitle = "Higher = worse proper-scoring accuracy (LightGBM worsens even in VitalDB)",
        x = "Appended ECGFounder PCs (k)", y = "ΔTest Log-Loss (×10⁻³, worse ↑)") +
   theme_v12(7.1) +
   theme(strip.background = element_rect(fill = "#F1F5F9", color = NA), strip.text = element_text(face = "bold", size = 7.0, family = FONT_FAM),
@@ -583,7 +587,7 @@ f3_ab_plot <- function(df_p, sh_row, title_txt, sub_txt, ylims) {
 
 sh_v_fix <- v12_shuf %>% filter(cohort == "vitaldb", arm == "Fixed_70_30")
 p3a <- f3_ab_plot(prep_f3_surf(r2_m_sum), sh_m_fix, "a   MIMIC-IV Events-Capacity & Shuffled Neg-Control",
-                  sprintf("30-seed k=64: Real %+.4f vs Shuf %+.4f±%s (P_perm=%.3f, P_boot<0.001)", sh_m_fix$real_delta_auroc[1], sh_m_fix$shuf_mean_delta_auroc[1], fmt_halfup(sh_m_fix$shuf_sd_delta_auroc[1], 4), sh_m_fix$perm_p_30seeds_real_worse[1]),
+                  sprintf("30-seed k=64: Real %+.4f vs Shuf %+.4f±%s (P_perm=%.3f, P_boot=%.3f)", sh_m_fix$real_delta_auroc[1], sh_m_fix$shuf_mean_delta_auroc[1], fmt_halfup(sh_m_fix$shuf_sd_delta_auroc[1], 4), sh_m_fix$perm_p_30seeds_real_worse[1], sh_m_fix$paired_boot_p[1]),
                   c(-0.085, 0.022))
 p3b <- f3_ab_plot(prep_f3_surf(r2_v_sum), sh_v_fix, "b   VitalDB Events-Capacity & Shuffled Neg-Control",
                   sprintf("30-seed k=64: Real %+.4f vs Shuf %+.4f±%s (P_perm=%.3f, P_boot=%.3f)", sh_v_fix$real_delta_auroc[1], sh_v_fix$shuf_mean_delta_auroc[1], fmt_halfup(sh_v_fix$shuf_sd_delta_auroc[1], 4), sh_v_fix$perm_p_30seeds_real_worse[1], sh_v_fix$paired_boot_p[1]),
@@ -605,12 +609,12 @@ p3c <- ggplot(sh_plot_df, aes(x = excess_real_minus_shuf_auroc, y = row_lbl, col
   geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
   geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), orientation = "y", width = 0.24, linewidth = 0.56) +
   geom_point(size = 2.0, fill = "white", stroke = 0.7) +
-  geom_text(aes(x = pmax(ci_hi, 0.0) + 0.006, label = sprintf("%+.3f (P_perm=%.3f)", excess_real_minus_shuf_auroc, perm_p_30seeds_real_worse)),
-            hjust = 0, size = 1.72, color = C_INK, show.legend = FALSE, family = FONT_FAM) +
+  geom_text(aes(x = pmax(ci_hi, 0.0) + 0.005, label = sprintf("%+.3f (Pb=%.3f, Pp=%.3f)", excess_real_minus_shuf_auroc, paired_boot_p, perm_p_30seeds_real_worse)),
+            hjust = 0, size = 1.62, color = C_INK, show.legend = FALSE, family = FONT_FAM) +
   scale_color_manual(values = c("MIMIC-IV" = C_CRIM, "VitalDB" = C_NAVY), name = NULL) +
   scale_shape_manual(values = c("MIMIC-IV" = 16, "VitalDB" = 15), name = NULL) +
-  scale_x_continuous(limits = c(-0.112, 0.095), breaks = c(-0.10, -0.05, 0.00, 0.05)) +
-  labs(title = "c   30-Seed Shuffle Excess (Real − Shuffled, k = 64)",
+  scale_x_continuous(limits = c(-0.095, 0.145), breaks = c(-0.08, -0.04, 0.00, 0.04)) +
+  labs(title = "c   30-Seed Shuffle Excess (Exact Per-Seed Boot CI, k = 64)",
        subtitle = sprintf("XGB ECG splits: MIMIC %.1f%% (+%.2fpp, P=%.3f) | VitalDB %.1f%% (+%.2fpp, P=%.3f)",
                           sh_m_fix$real_xgb_split_fix_pct[1], sh_m_fix$xgb_split_fix_excess_pp[1], sh_m_fix$xgb_split_fix_perm_p[1],
                           sh_v_fix$real_xgb_split_fix_pct[1], sh_v_fix$xgb_split_fix_excess_pp[1], sh_v_fix$xgb_split_fix_perm_p[1]),
@@ -1048,7 +1052,7 @@ ps2b <- ggplot(sup_cmp, aes(x = auroc, y = m_lbl, color = cohort, shape = cohort
   scale_shape_manual(values = c("MIMIC-IV" = 16, "VitalDB" = 15), name = NULL) +
   scale_x_continuous(limits = c(0.58, 0.825), breaks = seq(0.60, 0.80, 0.05)) +
   labs(title = "b   Supervised PLS, Full-1024 & MLP Models",
-       subtitle = "Rules out PCA loss; direct 1,024-dim concat drops >0.105",
+       subtitle = "Rules out PCA loss; direct 1,024-dim Ridge drops −0.106 (MIMIC) / −0.056 (VitalDB)",
        x = "Locked-test AUROC", y = NULL) +
   theme_v12(6.9) + theme(legend.position = "bottom", legend.margin = margin(t = -3))
 

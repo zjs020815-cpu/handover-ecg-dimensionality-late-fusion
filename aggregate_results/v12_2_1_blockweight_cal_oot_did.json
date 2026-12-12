@@ -1,0 +1,56 @@
+{
+  "elapsed_sec": 218.08,
+  "splits": [
+    {
+      "split": "locked_test",
+      "n": 1124,
+      "events": 58,
+      "real_w1_auroc": 0.74203,
+      "real_w001_auroc": 0.78337,
+      "real_recovery_auroc": 0.04134,
+      "real_recovery_p": 0.002,
+      "shuf10_recovery_auroc": 0.01212,
+      "did_auroc": 0.02922,
+      "did_ci_lo": 0.00993,
+      "did_ci_hi": 0.04885,
+      "did_p_boot": 0.006,
+      "n_seeds_real_gt_shuf": 10,
+      "did_ll": -0.00345,
+      "did_ll_p_boot": 0.04
+    },
+    {
+      "split": "untouched_cal",
+      "n": 1124,
+      "events": 59,
+      "real_w1_auroc": 0.79906,
+      "real_w001_auroc": 0.80271,
+      "real_recovery_auroc": 0.00364,
+      "real_recovery_p": 0.688,
+      "shuf10_recovery_auroc": 0.00214,
+      "did_auroc": 0.00151,
+      "did_ci_lo": -0.01247,
+      "did_ci_hi": 0.01533,
+      "did_p_boot": 0.829,
+      "n_seeds_real_gt_shuf": 6,
+      "did_ll": -0.00062,
+      "did_ll_p_boot": 0.642
+    },
+    {
+      "split": "out_of_train",
+      "n": 2248,
+      "events": 117,
+      "real_w1_auroc": 0.77,
+      "real_w001_auroc": 0.79314,
+      "real_recovery_auroc": 0.02313,
+      "real_recovery_p": 0.004,
+      "shuf10_recovery_auroc": 0.00759,
+      "did_auroc": 0.01555,
+      "did_ci_lo": 0.0032,
+      "did_ci_hi": 0.02774,
+      "did_p_boot": 0.018,
+      "n_seeds_real_gt_shuf": 10,
+      "did_ll": -0.00203,
+      "did_ll_p_boot": 0.059
+    }
+  ]
+}
