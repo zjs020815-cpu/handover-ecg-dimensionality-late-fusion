@@ -28,13 +28,26 @@ def test_gate1_detects_patient_and_timestamp_leakage() -> None:
     leak_groups = np.array([1, 2, 2, 4])
     r_leak_g = audit_split_isolation(splits, leak_groups, feature_times=t_ok, index_times=t_idx)
     assert r_leak_g["status"] == "FAIL"
-    assert r_leak_g["cross_split_group_overlaps"]["train_cal"] == 1
+    assert r_leak_g["cross_split_group_overlaps"]["cal_train"] == 1
+
+    # Inject overlap involving non-standard split name (e.g., test_temporal)
+    ext_splits = np.array(["train", "cal", "test_temporal"])
+    ext_groups = np.array([10, 20, 10])
+    r_ext = audit_split_isolation(ext_splits, ext_groups)
+    assert r_ext["status"] == "FAIL"
+    assert r_ext["cross_split_group_overlaps"]["test_temporal_train"] == 1
 
     # Inject post-index feature timestamp leak
     t_bad = pd.to_datetime(["2025-01-01 09:00", "2025-01-01 11:00", "2025-01-01 09:00", "2025-01-01 09:00"])
     r_leak_t = audit_split_isolation(splits, ok_groups, feature_times=t_bad, index_times=t_idx)
     assert r_leak_t["status"] == "FAIL"
     assert r_leak_t["post_index_timestamp_violations"] == 1
+
+    # Inject NaT / missing timestamp (must fail by default)
+    t_nat = pd.to_datetime(["2025-01-01 09:00", "2025-01-01 09:00", "2025-01-01 09:00", None])
+    r_nat = audit_split_isolation(splits, ok_groups, feature_times=t_nat, index_times=t_idx)
+    assert r_nat["status"] == "FAIL"
+    assert r_nat["missing_timestamp_violations"] == 1
 
 
 def test_gate2_separates_null_complexity_tax_from_strong_signal() -> None:
@@ -78,10 +91,14 @@ def test_gate3_exact_fallback_identity_and_signal_activation() -> None:
     g = df["group_id"].to_numpy()
     qc = df["modality_qc"].to_numpy()
 
+    # Set QC-failed embeddings to NaN to verify exact fallback never crashes PCA/scaler
+    Em_nan = Em.copy()
+    Em_nan[qc == 0] = np.nan
+
     r = audit_gated_late_fusion_and_fallback(
-        pb[tr], Em[tr], qc[tr], y[tr], g[tr],
-        pb[ca], Em[ca], qc[ca], y[ca],
-        pb[te], Em[te], qc[te], y[te],
+        pb[tr], Em_nan[tr], qc[tr], y[tr], g[tr],
+        pb[ca], Em_nan[ca], qc[ca], y[ca],
+        pb[te], Em_nan[te], qc[te], y[te],
         n_pcs=8, n_splits=4,
     )
     assert r["status"] == "PASS"
@@ -109,7 +126,7 @@ def test_gate4_prospective_recalibration_rescues_temporal_drift() -> None:
 
     r = audit_temporal_recalibration_roi(pb_a, ya, pb_e, pf_e, ye)
     assert r["status"] == "RECAL_PRIORITY"
-    assert r["delta_ll_recal_vs_base"] > 0.005
+    assert r["delta_ll_recal_minus_base"] < -0.005
     assert abs(r["eval_recal_tabular_only"]["citl"]) < abs(r["eval_base"]["citl"])
 
 
@@ -136,3 +153,19 @@ def test_cli_demo_end_to_end(tmp_path) -> None:
     assert rc == 0
     assert (tmp_path / "demo_null_signal_audit.json").exists()
     assert (tmp_path / "demo_strong_signal_audit.md").exists()
+
+
+def test_full_five_gate_orchestrator_forwards_strata() -> None:
+    from handover_dim_audit.gates import run_full_five_gate_audit
+
+    df, Xt, Em, pb = generate_synthetic_handover_cohort(
+        n_train=300, n_cal=100, n_test=150, d_tab=8, d_emb=32,
+        modality_signal_strength=0.0, test_intercept_shift=-0.3, qc_fail_rate=0.1, seed=99,
+    )
+    Em[df["modality_qc"].to_numpy() == 0] = np.nan
+    res = run_full_five_gate_audit(
+        df, Xt, Em, pb, k_grid=(0, 8, 16), n_pcs=4,
+        subgroup_cols=("sex",), strata_col="sex", shuffle_seeds=(1, 2),
+    )
+    assert res["Gate1"]["status"] == "PASS"
+    assert res["Gate3"]["fallback_identity_exact"] is True

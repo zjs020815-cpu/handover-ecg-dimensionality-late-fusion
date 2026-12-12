@@ -1,0 +1,28 @@
+{
+  "elapsed_sec": 16.88,
+  "n": 1167,
+  "events": 77,
+  "kish_ess": 969.1,
+  "dropped_covs": [
+    "dept_GYN(zero_event_sep)"
+  ],
+  "or": 1.7967,
+  "legacy_freq_weights_hc0": {
+    "se": 0.22694,
+    "ci_lo": 1.1516,
+    "ci_hi": 2.8032,
+    "p": 0.00982
+  },
+  "patient_level_score_squared_sandwich": {
+    "se": 0.21572,
+    "ci_lo": 1.1772,
+    "ci_hi": 2.7422,
+    "p": 0.0066
+  },
+  "end_to_end_propensity_plus_glm_boot500": {
+    "n_valid_boot": 499,
+    "ci_lo": 1.1922,
+    "ci_hi": 3.0129,
+    "p_boot": 0.01202
+  }
+}

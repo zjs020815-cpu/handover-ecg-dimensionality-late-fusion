@@ -16,10 +16,10 @@ def _format_markdown_report(title: str, res: dict[str, Any]) -> str:
     lines.append("| Gate | Status | Key Metric |")
     lines.append("|---|---|---|")
     g1, g2, g3, g4, g5 = res["Gate1"], res["Gate2"], res["Gate3"], res["Gate4"], res["Gate5"]
-    lines.append(f"| Gate 1: Split & Timestamp Isolation | **{g1['status']}** | Overlaps={sum(g1['cross_split_group_overlaps'].values())}, Post-T0={g1['post_index_timestamp_violations']} |")
+    lines.append(f"| Gate 1: Split & Timestamp Isolation | **{g1['status']}** | Overlaps={sum(g1['cross_split_group_overlaps'].values())}, Post-T0={g1['post_index_timestamp_violations']}, MissingTS={g1['missing_timestamp_violations']} |")
     lines.append(f"| Gate 2: Dimensionality & Shuffle | **{g2['status']}** | Worst Tuned ΔAUROC={g2['worst_tuned_delta_auroc']:+.4f}, Max(Real-Shuf)={g2['max_real_minus_shuffle_tuned_auroc']:+.4f} |")
-    lines.append(f"| Gate 3: Gated Late Fusion & Fallback | **{g3['status']}** | Cal Gate={g3['cal_gate_activated']} (ΔLL={g3['cal_delta_logloss_pos_better']:+.5f}), Exact Fallback={g3['fallback_identity_exact']} |")
-    lines.append(f"| Gate 4: Prospective Recalibration ROI | **{g4['status']}** | Recal ΔLL={g4['delta_ll_recal_vs_base']:+.5f}, ΔNB(Recal−Fused)={g4['delta_nb_recal_vs_fused']:+.3f}/100 |")
+    lines.append(f"| Gate 3: Gated Late Fusion & Fallback | **{g3['status']}** | Cal Gate={g3['cal_gate_activated']} (ΔLL={g3['cal_delta_logloss_model_minus_ref']:+.5f}), Exact Fallback={g3['fallback_identity_exact']} |")
+    lines.append(f"| Gate 4: Prospective Recalibration ROI | **{g4['status']}** | Recal ΔLL={g4['delta_ll_recal_minus_base']:+.5f}, ΔNB(Recal−Fused)={g4['delta_nb_recal_vs_fused']:+.3f}/100 |")
     lines.append(f"| Gate 5: TRIPOD+AI Subgroup Fairness | **{g5['status']}** | Flagged Drift Strata={len(g5['flagged_drift_strata'])} |")
     lines.append("")
     lines.append("## Gate 2 Dimensionality Curve (Real vs Within-Stratum Shuffled Control)")

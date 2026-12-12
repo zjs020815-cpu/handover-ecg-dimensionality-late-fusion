@@ -611,7 +611,7 @@ def main() -> None:
                     json_errs.append(f"{f.relative_to(V12_ROOT)}: {e}")
 
     # Zero-whitelist check across ALL 7 rendered DOCX files (including ZH!)
-    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|V11|V12|V12\.1|V12\.2|V12\.2\.1|V12\.2\.2|Study\s*43|Route\s*[123]|r2_01b)\b|审阅版|附嵌", re.IGNORECASE)
+    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|V11|V12|V12\.1|V12\.2|V12\.2\.1|V12\.2\.2|V12\.3|Study\s*43|Route\s*[123]|r2_01b)\b|审阅版|附嵌", re.IGNORECASE)
     for dp in [
         UPLOAD_DIR / "00_Title_Page_CMPB.docx",
         UPLOAD_DIR / "01_Manuscript_EN_Monochrome.docx",
@@ -664,6 +664,33 @@ def main() -> None:
     for bad_cs in FIG_DIR.glob("*Contact_Sheet*"):
         raise AssertionError(f"Contact Sheet must NEVER be inside submission upload figures: {bad_cs}")
 
+    # Hard Gate-6 Row-Level Privacy Audit on 05_LOCKED_TABLES_AND_RESULTS (P0-03 permanent red line!)
+    banned_row_csvs = {
+        "f1_c_mimic_ecg_leadtime.csv",
+        "f1_c_vitaldb_cutoff_margin.csv",
+        "f1_d_waveform_score_distributions.csv",
+        "f2_c_d_calibration_rug.csv",
+        "f3_a_b_joint_risk_plane_pts.csv",
+        "s1_b_vital_duration.csv",
+        "s1_d_mimic_temporal_stability.csv",
+        "f2_a_b_roc_curves.csv",
+        "f3_a_b_joint_risk_grid.csv",
+        "Supplementary_Table_S1_PCA_Dimensionality_Sensitivity.csv",
+        "Supplementary_Table_S2_Normotensive_Interpretability_Full.csv",
+        "Supplementary_Table_S4_VitalDB_HR_HRV_Ablation.csv",
+    }
+    privacy_errs = []
+    max_csv_rows = 0
+    for csv_p in sorted((V12_ROOT / "05_LOCKED_TABLES_AND_RESULTS").rglob("*.csv")):
+        if csv_p.name in banned_row_csvs:
+            privacy_errs.append(f"Banned row-level or mismatched-legacy CSV present: {csv_p.name}")
+        n_rows = max(0, sum(1 for _ in csv_p.open("r", encoding="utf-8", errors="ignore")) - 1)
+        max_csv_rows = max(max_csv_rows, n_rows)
+        if n_rows > 400:
+            privacy_errs.append(f"CSV exceeds 400-row aggregate privacy cap ({n_rows} rows): {csv_p.name}")
+    assert not privacy_errs, f"HARD PRIVACY GATE FAILED: {privacy_errs}"
+    print(f"[PASS] Hard Row-Level Privacy Gate: 0 banned CSVs, max aggregate CSV rows = {max_csv_rows} (<= 400)!")
+
     assert not path_hits, f"Clean-room / personal path leakage detected: {path_hits}"
     assert not phrase_hits, f"Banned phrase/erratum detected: {phrase_hits}"
     assert not json_errs, f"Strict RFC-8259 JSON failure: {json_errs}"
@@ -701,9 +728,11 @@ def main() -> None:
 
     expected_manifest_count = len(set(_collect_manifest_files()) | {receipt_path})
     receipt = {
-        "version": "V12_2_2_FINAL_POLISH_6GATE_SEALED",
+        "version": "V12_3_FORENSIC_CODE_AUDIT_CLOSURE_6GATE_SEALED",
         "gate1_live_api_refs_verified": g1["verified_count"],
         "gate1_audit_date": g1.get("audit_date"),
+        "privacy_zero_patient_rows_pass": True,
+        "privacy_max_aggregate_csv_rows": max_csv_rows,
         "abstract_words": abs_wc,
         "abstract_cap_250_pass": abs_wc <= 250,
         "main_prose_words_excl_tables": prose_wc,

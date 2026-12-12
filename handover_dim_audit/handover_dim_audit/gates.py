@@ -32,34 +32,39 @@ def audit_split_isolation(
     group_ids: np.ndarray,
     feature_times: np.ndarray | None = None,
     index_times: np.ndarray | None = None,
+    allow_missing_timestamps: bool = False,
 ) -> dict[str, Any]:
-    """Gate 1: Verify strict patient-level isolation across splits and pre-index timestamp hygiene."""
+    """Gate 1: Verify strict patient-level isolation across ALL splits and pre-index timestamp hygiene."""
     sp = np.asarray(splits, dtype=str)
     g = np.asarray(group_ids)
-    split_sets: dict[str, set[Any]] = {}
-    for name in ("train", "cal", "test"):
-        split_sets[name] = set(g[sp == name].tolist())
+    all_splits = sorted(set(sp.tolist()))
+    split_sets: dict[str, set[Any]] = {name: set(g[sp == name].tolist()) for name in all_splits}
 
-    overlaps = {
-        "train_cal": len(split_sets["train"] & split_sets["cal"]),
-        "train_test": len(split_sets["train"] & split_sets["test"]),
-        "cal_test": len(split_sets["cal"] & split_sets["test"]),
-    }
+    overlaps: dict[str, int] = {}
+    for i, a in enumerate(all_splits):
+        for b in all_splits[i + 1 :]:
+            overlaps[f"{a}_{b}"] = len(split_sets[a] & split_sets[b])
+
     n_post_index = 0
+    n_missing_ts = 0
     if feature_times is not None and index_times is not None:
-        ft = pd.to_datetime(feature_times)
-        it = pd.to_datetime(index_times)
-        valid = ft.notna() & it.notna()
+        ft = pd.to_datetime(feature_times, errors="coerce")
+        it = pd.to_datetime(index_times, errors="coerce")
+        missing_mask = ft.isna() | it.isna()
+        n_missing_ts = int(np.sum(missing_mask))
+        valid = ~missing_mask
         n_post_index = int(np.sum((ft > it) & valid))
 
-    passed = (sum(overlaps.values()) == 0) and (n_post_index == 0)
+    ts_ok = (n_post_index == 0) and (allow_missing_timestamps or n_missing_ts == 0)
+    passed = (sum(overlaps.values()) == 0) and ts_ok
     return {
         "gate": "Gate1_SplitAndTimestampIsolation",
         "status": "PASS" if passed else "FAIL",
-        "split_counts": {k: int(np.sum(sp == k)) for k in ("train", "cal", "test")},
+        "split_counts": {k: int(np.sum(sp == k)) for k in all_splits},
         "unique_groups_by_split": {k: len(v) for k, v in split_sets.items()},
         "cross_split_group_overlaps": overlaps,
         "post_index_timestamp_violations": n_post_index,
+        "missing_timestamp_violations": n_missing_ts,
     }
 
 
@@ -77,6 +82,7 @@ def audit_dimensionality_and_shuffle(
     n_splits: int = 5,
     shuffle_seeds: tuple[int, ...] = (101, 102, 103),
     strata_tr: np.ndarray | None = None,
+    shuffle_eval_splits: bool = False,
     c_grid: tuple[float, ...] = (0.003, 0.01, 0.03, 0.1, 0.25, 1.0),
     complexity_tax_threshold: float = -0.015,
 ) -> dict[str, Any]:
@@ -107,14 +113,15 @@ def audit_dimensionality_and_shuffle(
             Xt_te = np.clip(sc_t.transform(imp.transform(X_tab_te)), -8.0, 8.0)
 
             if max_k > 0:
-                sc_e = StandardScaler().fit(E_tr_in[tr_i])
-                pca = PCA(n_components=max_k, random_state=42, svd_solver="full").fit(sc_e.transform(E_tr_in[tr_i]))
-                Z_tr_raw = pca.transform(sc_e.transform(E_tr_in[tr_i]))
+                imp_e = SimpleImputer(strategy="median").fit(E_tr_in[tr_i])
+                sc_e = StandardScaler().fit(imp_e.transform(E_tr_in[tr_i]))
+                pca = PCA(n_components=max_k, random_state=42, svd_solver="full").fit(sc_e.transform(imp_e.transform(E_tr_in[tr_i])))
+                Z_tr_raw = pca.transform(sc_e.transform(imp_e.transform(E_tr_in[tr_i])))
                 sc_z = StandardScaler().fit(Z_tr_raw)
                 Z_tr = np.clip(sc_z.transform(Z_tr_raw), -8.0, 8.0)
-                Z_va = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_tr_in[va_i]))), -8.0, 8.0)
-                Z_ca = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_ca_in))), -8.0, 8.0)
-                Z_te = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_te_in))), -8.0, 8.0)
+                Z_va = np.clip(sc_z.transform(pca.transform(sc_e.transform(imp_e.transform(E_tr_in[va_i])))), -8.0, 8.0)
+                Z_ca = np.clip(sc_z.transform(pca.transform(sc_e.transform(imp_e.transform(E_ca_in)))), -8.0, 8.0)
+                Z_te = np.clip(sc_z.transform(pca.transform(sc_e.transform(imp_e.transform(E_te_in)))), -8.0, 8.0)
             else:
                 Z_tr = Z_va = Z_ca = Z_te = np.zeros((0, 0), dtype=np.float64)
 
@@ -189,8 +196,8 @@ def audit_dimensionality_and_shuffle(
             pos = np.flatnonzero(strata_arr == st)
             perm_tr[pos] = rng.permutation(pos)
         E_tr_s = E_tr[perm_tr]
-        E_ca_s = E_ca[rng.permutation(len(E_ca))]
-        E_te_s = E_te[rng.permutation(len(E_te))]
+        E_ca_s = E_ca[rng.permutation(len(E_ca))] if shuffle_eval_splits else E_ca
+        E_te_s = E_te[rng.permutation(len(E_te))] if shuffle_eval_splits else E_te
         s_rows = _run_sweep(E_tr_s, E_ca_s, E_te_s)
         for r in s_rows:
             shuf_accum[int(r["k"])].append(r)
@@ -277,9 +284,6 @@ def audit_gated_late_fusion_and_fallback(
         Z_tr_raw = pca.transform(sc_e.transform(E_tr[tr_i][ok]))
         sc_z = StandardScaler().fit(Z_tr_raw)
         Z_tr = np.clip(sc_z.transform(Z_tr_raw), -8.0, 8.0)
-        Z_va = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_tr[va_i]))), -8.0, 8.0)
-        Z_ca = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_ca))), -8.0, 8.0)
-        Z_te = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_te))), -8.0, 8.0)
 
         in_sp = list(GroupKFold(n_splits=3).split(Z_tr, y_tr[tr_i][ok], g_tr[tr_i][ok]))
         bc, bll = 0.01, float("inf")
@@ -292,16 +296,27 @@ def audit_gated_late_fusion_and_fallback(
                 bll, bc = float(np.mean(lls)), cv
 
         clf = LogisticRegression(C=bc, max_iter=1000).fit(Z_tr, y_tr[tr_i][ok])
-        sv = safe_logit(clf.predict_proba(Z_va)[:, 1]) - prior_l
-        sv[qc_tr[va_i] == 0] = 0.0
+
+        # Transform and score strictly on QC-pass rows so NaN/corrupt QC-fail embeddings never crash PCA/scaler
+        sv = np.zeros(len(va_i), dtype=np.float64)
+        ok_va = qc_tr[va_i] == 1
+        if np.any(ok_va):
+            Z_va = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_tr[va_i][ok_va]))), -8.0, 8.0)
+            sv[ok_va] = safe_logit(clf.predict_proba(Z_va)[:, 1]) - prior_l
         oof_s[va_i] = sv
 
-        sc_v = safe_logit(clf.predict_proba(Z_ca)[:, 1]) - prior_l
-        sc_v[qc_ca == 0] = 0.0
+        sc_v = np.zeros(len(E_ca), dtype=np.float64)
+        ok_ca = qc_ca == 1
+        if np.any(ok_ca):
+            Z_ca = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_ca[ok_ca]))), -8.0, 8.0)
+            sc_v[ok_ca] = safe_logit(clf.predict_proba(Z_ca)[:, 1]) - prior_l
         ca_l.append(sc_v)
 
-        st_v = safe_logit(clf.predict_proba(Z_te)[:, 1]) - prior_l
-        st_v[qc_te == 0] = 0.0
+        st_v = np.zeros(len(E_te), dtype=np.float64)
+        ok_te = qc_te == 1
+        if np.any(ok_te):
+            Z_te = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_te[ok_te]))), -8.0, 8.0)
+            st_v[ok_te] = safe_logit(clf.predict_proba(Z_te)[:, 1]) - prior_l
         te_l.append(st_v)
 
     s_ca = np.mean(ca_l, axis=0)
@@ -346,6 +361,7 @@ def audit_gated_late_fusion_and_fallback(
         "offset_gamma": round(g_hat, 5),
         "cal_base_logloss": round(ll_base_ca, 6),
         "cal_offset_logloss": round(ll_off_ca, 6),
+        "cal_delta_logloss_model_minus_ref": round(ll_off_ca - ll_base_ca, 6),
         "cal_delta_logloss_pos_better": round(delta_ll_cal, 6),
         "cal_gate_activated": bool(gate_activated),
         "fallback_n_test_qc0": int(np.sum(fb_mask)),
@@ -394,7 +410,9 @@ def audit_temporal_recalibration_roi(
         "eval_base": {k: round(v, 5) for k, v in m_base.items()},
         "eval_recal_tabular_only": {k: round(v, 5) for k, v in m_recal.items()},
         "eval_uncal_fused": {k: round(v, 5) for k, v in m_fused.items()},
-        "delta_ll_recal_vs_base": round(m_base["log_loss"] - m_recal["log_loss"], 5),
+        "delta_ll_recal_minus_base": round(m_recal["log_loss"] - m_base["log_loss"], 5),
+        "delta_ll_recal_minus_fused": round(m_recal["log_loss"] - m_fused["log_loss"], 5),
+        "delta_ll_direction": "Model - Reference (negative = better proper scoring)",
         "delta_nb_recal_vs_fused": round(m_recal[nb_k] - m_fused[nb_k], 5),
     }
 
@@ -464,6 +482,8 @@ def run_full_five_gate_audit(
     k_grid: tuple[int, ...] = (0, 4, 8, 16, 32, 64),
     n_pcs: int = 8,
     subgroup_cols: tuple[str, ...] = ("sex", "age_group"),
+    strata_col: str | None = None,
+    shuffle_seeds: tuple[int, ...] = (101, 102, 103),
 ) -> dict[str, Any]:
     """Convenience orchestrator running all 5 gates end-to-end on a split-annotated dataset."""
     sp = df_meta["split"].astype(str).to_numpy()
@@ -471,6 +491,8 @@ def run_full_five_gate_audit(
     y = df_meta["y"].to_numpy(dtype=np.int64)
     g = df_meta["group_id"].to_numpy()
     qc = df_meta["modality_qc"].to_numpy(dtype=np.int64) if "modality_qc" in df_meta.columns else np.ones(len(df_meta), dtype=np.int64)
+    tr_ok, ca_ok, te_ok = tr & (qc == 1), ca & (qc == 1), te & (qc == 1)
+    strata_tr = df_meta.loc[tr_ok, strata_col].to_numpy() if (strata_col is not None and strata_col in df_meta.columns) else None
 
     g1 = audit_split_isolation(
         sp, g,
@@ -478,10 +500,12 @@ def run_full_five_gate_audit(
         index_times=df_meta["index_time"].to_numpy() if "index_time" in df_meta.columns else None,
     )
     g2 = audit_dimensionality_and_shuffle(
-        X_tab[tr], E_mod[tr], y[tr], g[tr],
-        X_tab[ca], E_mod[ca],
-        X_tab[te], E_mod[te], y[te],
+        X_tab[tr_ok], E_mod[tr_ok], y[tr_ok], g[tr_ok],
+        X_tab[ca_ok], E_mod[ca_ok],
+        X_tab[te_ok], E_mod[te_ok], y[te_ok],
         k_grid=k_grid,
+        shuffle_seeds=shuffle_seeds,
+        strata_tr=strata_tr,
     )
     g3 = audit_gated_late_fusion_and_fallback(
         p_base[tr], E_mod[tr], qc[tr], y[tr], g[tr],
