@@ -1,6 +1,6 @@
 # Why Frozen High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance
 
-Reproducible analysis code, four-encoder multi-architecture benchmarking (`1-lead` and `native 12-lead ECGFounder`, Brazilian `CODE 12-lead ResNet1d`, `HuBERT-ECG-small` Transformer), equal-budget per-dimension retuning (`k = 0–256` & `1,024`-dim Ridge across `XGBoost`, `LightGBM`, isotropic `L2-LR`, differential `BlockReg_LR`, and `OptBlend`), causal modality-differential `XGBoost` `feature_weights` split-reallocation intervention (`BlockWeight_XGB`), events-vs-capacity scaling with 30-seed within-stratum shuffled-ECG negative controls, MIMIC-IV ECG lead-time stratification, same-ECG 12-lead machine summary and `MIMIC-IV-Echo` LVEF mechanism dissections, full-KDIGO (`SCr + UO`) sensitivity analyses, 8-figure R publication pipeline, strictly non-patient aggregate results, and the standalone MIT-licensed **`handover_dim_audit`** five-gate diagnostic toolkit accompanying:
+Reproducible analysis code, four-encoder multi-architecture benchmarking (`1-lead` and `native 12-lead ECGFounder`, Brazilian `CODE 12-lead ResNet1d`, `HuBERT-ECG-small` Transformer), equal-budget per-dimension retuning (`k = 0–256` & `1,024`-dim Ridge across `XGBoost`, `LightGBM`, isotropic `L2-LR`, differential `BlockReg_LR`, and `OptBlend`), causal modality-differential `XGBoost` `feature_weights` split-reallocation intervention (`BlockWeight_XGB`) with matched real-vs-shuffled difference-in-differences (DiD) control, unconstrained calibration-split stacking sensitivity, repeated 5×5 outer-split stability audit, events-vs-capacity scaling with 30-seed within-stratum shuffled-ECG negative controls, MIMIC-IV ECG lead-time stratification, same-ECG 12-lead machine summary and `MIMIC-IV-Echo` LVEF mechanism dissections, full-KDIGO (`SCr + UO`) sensitivity analyses, 8-figure R publication pipeline, strictly non-patient aggregate results, and the standalone MIT-licensed **`handover_dim_audit`** five-gate diagnostic toolkit accompanying:
 
 > **Why Frozen High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mechanism Dissection, and Five-Gate Governance**
 
@@ -11,7 +11,7 @@ Department of Cardiology, The First Affiliated Hospital of Nanjing Medical Unive
 *Corresponding author: Leilei Chen, MD, PhD (`leileichen@njmu.edu.cn`)*  
 *Funding: National Natural Science Foundation of China (Grant No. 82370341 to Leilei Chen).*
 
-## Quickstart: `handover_dim_audit` Five-Gate Governance Toolkit (`v3.1.0`)
+## Quickstart: `handover_dim_audit` Five-Gate Governance Toolkit (`v3.1.1`)
 
 The installable, dependency-light (`numpy`, `pandas`, `scipy`, `scikit-learn`) Python package in [`handover_dim_audit/`](handover_dim_audit/) enforces five automated pre-deployment governance gates for multimodal clinical tabular + embedding models:
 
@@ -32,19 +32,20 @@ python -W error -m handover_dim_audit --demo
 python -W error -m pytest -W error handover_dim_audit/tests
 ```
 
-## Repository Contents (`v3.1.0`)
+## Repository Contents (`v3.1.1`)
 
 - `handover_dim_audit/` — Standalone MIT-licensed five-gate diagnostic package, CLI runner, and `pytest -W error` test suite (`6/6` passed, zero warnings).
 - `scripts/` — Core cohort construction (`VitalDB N = 5,149`, `MIMIC-IV N = 5,617`), strict pre-T0 boundary verification, CPU replay latency benchmark (`46.66 ms` median across 200 raw MIMIC-IV WFDB strips), and nested baseline modeling.
-- `scripts_v12/` — Final calibrated submission reproduction pipeline (`release v3.1.0`):
-  - `v12_02_build_all_8_figures_v12.R` — Reproducible R (`ggplot2`/`patchwork`/`ragg`/`svglite`) generation of Graphical Abstract, Figures 1–5, and Supplementary Figures S1–S2 (`.pdf`, `.svg`, `_600dpi.png`) with unified `ΔLog-Loss = Model − Reference` sign convention.
+- `scripts_v12/` — Final calibrated submission reproduction pipeline (`release v3.1.1`):
+  - `v12_02_build_all_8_figures_v12.R` — Reproducible R (`ggplot2`/`patchwork`/`ragg`/`svglite`) generation of Graphical Abstract, Figures 1–5, and Supplementary Figures S1–S2 (`.pdf`, `.svg`, `_600dpi.png`) with exact 95% Poisson O/E CIs, primary Holm contrasts, and unified `ΔLog-Loss = Model − Reference` sign convention.
   - `v12_1_blockweight_xgb_audit.py` — Causal modality-differential `XGBoost` `feature_weights` split-reallocation intervention across MIMIC-IV 1-lead, MIMIC-IV 12-lead, and VitalDB 1-lead (`k = 64`).
   - `v12_1_leadtime_stratified_audit.py` — Post-hoc MIMIC-IV pre-handover ECG lead-time stratification (`<12 h`, `12–18 h`, `<18 h`, `18–24 h`) across locked test and out-of-train splits.
+  - `v12_2_targeted_s2_computations.py` — Unconstrained calibration-split & unpenalized train-OOF late-fusion stacking sensitivity, matched real-vs-shuffled `BlockWeight_XGB` DiD interaction (10 seeds), repeated 5×5 outer-split stability across all 5,617 MIMIC-IV patients, and exact Garwood 95% Poisson O/E confidence intervals.
   - `v12_04_build_docx_and_verify.py` & `v12_verified_references.json` — Sequential Vancouver citation compiler (`1..52`, all 52 live-API verified via PubMed/CrossRef/DataCite), zero-whitelist 6-gate compliance engine, native-font PDF audit, and SHA-256 manifest generator.
   - `v12_05_build_3way_release_zips.py` — Gate-6 strictly isolated release packager.
   - `v12_stats_helpers.py` — Analytic Jeffreys-prior Firth penalized logistic regression, profile 95% CIs, PLRTs, and paired patient-level bootstrap utilities.
 - `configs/` — Frozen hyperparameter, CV, and gating configuration.
-- `aggregate_results/` — Strictly non-patient aggregate CSV tables and RFC-8259 JSON outputs covering equal-budget retuning, differential `BlockReg_LR`, causal `BlockWeight_XGB`, 30-seed within-stratum shuffled-ECG negative controls, ECG lead-time stratification, supervised projections, events-vs-capacity scaling, four-encoder head-to-head benchmarks, 12-lead machine ECG & ECHO LVEF attenuation ladders, full-KDIGO (`SCr + UO`) sensitivities, out-of-time 2017–2019 recalibration rescue (1-param intercept & 2-param logistic), dual-cohort TRIPOD+AI fairness audits, and the 6-gate compliance receipt.
+- `aggregate_results/` — Strictly non-patient aggregate CSV tables and RFC-8259 JSON outputs covering equal-budget retuning, differential `BlockReg_LR`, causal `BlockWeight_XGB`, matched real-vs-shuffled `BlockWeight_XGB` DiD interaction, unconstrained calibration stacking, repeated 5×5 outer-split stability, 30-seed within-stratum shuffled-ECG negative controls, ECG lead-time stratification, supervised projections, events-vs-capacity scaling, four-encoder head-to-head benchmarks, 12-lead machine ECG & ECHO LVEF attenuation ladders, full-KDIGO (`SCr + UO`) sensitivities, out-of-time 2017–2019 recalibration rescue (1-param intercept & 2-param logistic), dual-cohort TRIPOD+AI fairness audits with exact Garwood 95% Poisson O/E CIs, and the 6-gate compliance receipt.
 
 ## Data Access & Governance (Zero Patient Data Distributed)
 
@@ -56,4 +57,4 @@ In strict compliance with the PhysioNet Credentialed Health Data Use Agreement (
 
 ## Archival Release
 
-Tagged release **`v3.1.0`** matches the finalized manuscript, figures, locked aggregate tables, and MIT-licensed `handover_dim_audit` toolkit verbatim, with `CITATION.cff` configured for archival DOI minting.
+Tagged release **`v3.1.1`** matches the finalized manuscript, figures, locked aggregate tables, and MIT-licensed `handover_dim_audit` toolkit verbatim, with `CITATION.cff` configured for archival DOI minting.

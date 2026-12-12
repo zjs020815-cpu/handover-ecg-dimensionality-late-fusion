@@ -16,7 +16,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 V12_ROOT = Path(os.environ.get("STUDY43_V12_ROOT", str(SCRIPT_DIR.parent.parent)))
-ZIP_DIR = V12_ROOT.parent / "V12_1_FINAL_RELEASE_ZIPS_20261212"
+ZIP_DIR = V12_ROOT.parent / "V12_2_FINAL_RELEASE_ZIPS_20261212"
 ZIP_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -60,7 +60,7 @@ def build_zip_and_sidecar(zip_path: Path, build_fn) -> tuple[list[str], str]:
 
 def main() -> None:
     # 1. Single-Journal Pure Upload ZIP (CMPB ONLY)
-    z1_path = ZIP_DIR / "01_CMPB_Pure_Submission_Upload_V12_1_20261212.zip"
+    z1_path = ZIP_DIR / "01_CMPB_Pure_Submission_Upload_V12_2_20261212.zip"
 
     def _b1(zf: zipfile.ZipFile) -> None:
         add_tree(zf, V12_ROOT / "02_SUBMISSION_UPLOAD_READY", "CMPB_Upload_Ready")
@@ -73,7 +73,7 @@ def main() -> None:
     print(f"[ZIP 1 PASS] {z1_path.name}: {len(n1)} files | {z1_path.stat().st_size/1e6:.2f} MB | SHA256={h1[:16]}...")
 
     # 2. Mentor / External Expert Clean Review ZIP (EN + 1:1 CN + Figures + Data + Code; ZERO Cover Letter, ZERO Internal Logs)
-    z2_path = ZIP_DIR / "02_Mentor_External_Clean_Review_V12_1_20261212.zip"
+    z2_path = ZIP_DIR / "02_Mentor_External_Clean_Review_V12_2_20261212.zip"
 
     def _b2(zf: zipfile.ZipFile) -> None:
         add_tree(
@@ -93,10 +93,10 @@ def main() -> None:
     print(f"[ZIP 2 PASS] {z2_path.name}: {len(n2)} files | {z2_path.stat().st_size/1e6:.2f} MB | SHA256={h2[:16]}...")
 
     # 3. Author Full Internal Archive ZIP (Everything including audit logs, editable sources, SVG masters)
-    z3_path = ZIP_DIR / "03_Author_Full_Internal_Archive_V12_1_20261212.zip"
+    z3_path = ZIP_DIR / "03_Author_Full_Internal_Archive_V12_2_20261212.zip"
 
     def _b3(zf: zipfile.ZipFile) -> None:
-        add_tree(zf, V12_ROOT, "Study43_V12_1_CMPB_Submission_20261212")
+        add_tree(zf, V12_ROOT, "Study43_V12_2_CMPB_Submission_20261212")
 
     n3, h3 = build_zip_and_sidecar(z3_path, _b3)
     assert any("V12_SUBMISSION_COMPLIANCE_RECEIPT.json" in x for x in n3), "Missing receipt in ZIP 3!"

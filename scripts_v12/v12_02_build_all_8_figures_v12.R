@@ -173,15 +173,15 @@ ga_mid <- ggplot(ga_curve, aes(x = kf, y = val, color = series, linetype = serie
   geom_line(linewidth = 0.78) +
   geom_point(size = 1.9, fill = "white", stroke = 0.7) +
   annotate("point", x = "64", y = bl_m64$test_auroc[1], color = C_VIOLET, shape = 18, size = 2.8) +
-  annotate("text", x = "64", y = bl_m64$test_auroc[1] - 0.0055, hjust = 0.05, label = sprintf("BlockReg LR: %.3f", bl_m64$test_auroc[1]), size = 1.82, fontface = "bold", color = C_VIOLET, family = FONT_FAM) +
+  annotate("text", x = "64", y = bl_m64$test_auroc[1] - 0.0055, hjust = 0.05, label = paste0("BlockReg LR: ", fmt_halfup(bl_m64$test_auroc[1], 3)), size = 1.82, fontface = "bold", color = C_VIOLET, family = FONT_FAM) +
   annotate("text", x = "128", y = 0.8035, label = "8-PC Late Fusion: 0.796", size = 1.92, fontface = "bold", color = C_TEAL, family = FONT_FAM) +
   annotate("text", x = "64", y = 0.706, label = sprintf("Real ECG degrades %.1fx more\nthan 30-seed shuffled noise (k=64)", sh_m_ratio), size = 1.78, fontface = "bold", color = C_CRIM, lineheight = 1.05, family = FONT_FAM) +
   scale_color_manual(values = c("Real ECG (Fixed 70/30)" = C_CRIM, "Real ECG (Tuned OptBlend)" = C_NAVY, "Shuffled ECG Neg-Control" = C_SLATE), name = NULL) +
   scale_linetype_manual(values = c("Real ECG (Fixed 70/30)" = "solid", "Real ECG (Tuned OptBlend)" = "solid", "Shuffled ECG Neg-Control" = "dashed"), name = NULL) +
   scale_shape_manual(values = c("Real ECG (Fixed 70/30)" = 16, "Real ECG (Tuned OptBlend)" = 15, "Shuffled ECG Neg-Control" = 21), name = NULL) +
   scale_y_continuous(limits = c(0.696, 0.812), breaks = seq(0.72, 0.80, 0.02)) +
-  labs(title = "2. Complexity Tax & Block-Aware Rescue (MIMIC)",
-       subtitle = "Block-Reg rescues LR; XGB feature_weights rescues trees",
+  labs(title = "2. Complexity Tax & Block-Aware Control (MIMIC)",
+       subtitle = "BlockReg attenuates LR; XGB feature_weights mitigates trees",
        x = "Appended ECG PCs (k; 0 = Stage 2 tabular)", y = "Locked-test AUROC") +
   theme_v12(7.0) +
   theme(legend.position = "bottom", legend.direction = "vertical", legend.spacing.y = unit(0.5, "mm"), legend.margin = margin(t = -3))
@@ -326,7 +326,7 @@ p1d <- ggplot(df_wd, aes(x = wave_z, y = group_lbl, fill = ev_lbl, color = ev_lb
   annotate("text", x = 3.45, y = 3.55, hjust = 1, size = 2.05, fontface = "bold", color = C_NAVY, family = FONT_FAM,
            label = sprintf("VitalDB Pure 8-PC\nMann–Whitney %s", fmt_p(df_ws$p_mannwhitney[df_ws$cohort == "VitalDB"]))) +
   annotate("text", x = 3.45, y = 1.55, hjust = 1, size = 2.05, fontface = "bold", color = C_CRIM, family = FONT_FAM,
-           label = sprintf("MIMIC-IV 8-PC\nMann–Whitney %s", fmt_p(df_ws$p_mannwhitney[df_ws$cohort == "MIMIC-IV"]))) +
+           label = sprintf("MIMIC-IV Primary 8-PC\nMann–Whitney %s", fmt_p(df_ws$p_mannwhitney[df_ws$cohort == "MIMIC-IV"]))) +
   labs(title = "d   Locked-Test 8-PC Score Distributions",
        x = "Training-standardized ECGFounder score (SD)", y = NULL) +
   theme_v12(7.2) + theme(legend.position = "none")
@@ -491,29 +491,31 @@ bw_m_str <- v12_bw %>% filter(benchmark == "MIMIC_1Lead_ECGFounder", arm == "Str
 bw_str_ci <- parse_ci_pair(bw_m_str$delta_auroc_ci[1])
 
 f2d_df <- tibble::tribble(
-  ~label, ~est, ~lo, ~hi, ~p, ~grp,
-  "8-PC Late Fusion vs Stage 2 (Locked)",     0.0008, -0.0006,  0.0021, 0.267, "Late Fusion / Block-Aware Reg",
-  "Nested PLS-8 Late Fusion vs Stage 2",      b_m2$PLS8_Offset_vs_Stage2$delta_auroc$est, b_m2$PLS8_Offset_vs_Stage2$delta_auroc$ci_lo, b_m2$PLS8_Offset_vs_Stage2$delta_auroc$ci_hi, b_m2$PLS8_Offset_vs_Stage2$delta_auroc$p_boot, "Late Fusion / Block-Aware Reg",
-  "Full 1,024-dim Ridge LF vs Stage 2",       b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$est, b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$ci_lo, b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$ci_hi, b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$p_boot, "Late Fusion / Block-Aware Reg",
-  "StrongDownwt XGB (w=0.01) k=64 vs k=0",    bw_m_str$delta_auroc_vs_k0[1], bw_str_ci[1], bw_str_ci[2], bw_m_str$delta_auroc_p[1], "Late Fusion / Block-Aware Reg",
-  "BlockReg LR k=64 vs k=0 (C_tab/C_ecg)",    bl_m64$delta_auroc_vs_k0[1], bl_lo, bl_hi, bl_m64$delta_auroc_p[1], "Late Fusion / Block-Aware Reg",
-  "BlockWeight XGB (OOF w*) k=64 vs k=0",     bw_m_oof$delta_auroc_vs_k0[1], bw_oof_ci[1], bw_oof_ci[2], bw_m_oof$delta_auroc_p[1], "Late Fusion / Block-Aware Reg",
-  "OptBlend(XGB+BlockLR) k=64 vs k=0",        bl_ens$delta_auroc_vs_k0[1], ble_lo, ble_hi, bl_ens$delta_auroc_p[1], "Isotropic Concatenation Tax",
-  "Tuned LightGBM k=64 vs k=0",               lgb_m64$delta_auroc_vs_k0[1], lgb_ci[1], lgb_ci[2], lgb_m64$delta_auroc_p[1], "Isotropic Concatenation Tax",
-  "Tuned OptBlend k=64 vs k=0",               b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$est, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$ci_lo, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$ci_hi, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$p_boot, "Isotropic Concatenation Tax",
-  "Direct 1,024-dim Joint Ridge vs Stage 2",  b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$est, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$ci_lo, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$ci_hi, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$p_boot, "Isotropic Concatenation Tax"
-) %>% mutate(label = factor(label, levels = rev(label)))
+  ~label, ~est, ~lo, ~hi, ~p_txt, ~grp,
+  "Stage 3 vs Fixed 64-PC (Primary Holm)",    0.0720,  0.0355,  0.1101, "P_Holm < 0.001", "Late Fusion / Block-Aware Reg",
+  "Stage 3 vs Stage 2 (Primary Holm)",        0.0008, -0.0006,  0.0021, "P_raw=0.267, Holm=0.506", "Late Fusion / Block-Aware Reg",
+  "Nested PLS-8 Late Fusion vs Stage 2",      b_m2$PLS8_Offset_vs_Stage2$delta_auroc$est, b_m2$PLS8_Offset_vs_Stage2$delta_auroc$ci_lo, b_m2$PLS8_Offset_vs_Stage2$delta_auroc$ci_hi, fmt_p(b_m2$PLS8_Offset_vs_Stage2$delta_auroc$p_boot), "Late Fusion / Block-Aware Reg",
+  "Full 1,024-dim Ridge LF vs Stage 2",       b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$est, b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$ci_lo, b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$ci_hi, fmt_p(b_m2$Full1024_Ridge_Offset_vs_Stage2$delta_auroc$p_boot), "Late Fusion / Block-Aware Reg",
+  "StrongDownwt XGB (w=0.01) k=64 vs k=0",    bw_m_str$delta_auroc_vs_k0[1], bw_str_ci[1], bw_str_ci[2], fmt_p(bw_m_str$delta_auroc_p[1]), "Late Fusion / Block-Aware Reg",
+  "BlockReg LR k=64 vs k=0 (C_tab/C_ecg)",    bl_m64$delta_auroc_vs_k0[1], bl_lo, bl_hi, fmt_p(bl_m64$delta_auroc_p[1]), "Late Fusion / Block-Aware Reg",
+  "BlockWeight XGB (OOF w*) k=64 vs k=0",     bw_m_oof$delta_auroc_vs_k0[1], bw_oof_ci[1], bw_oof_ci[2], fmt_p(bw_m_oof$delta_auroc_p[1]), "Late Fusion / Block-Aware Reg",
+  "OptBlend(XGB+BlockLR) k=64 vs k=0",        bl_ens$delta_auroc_vs_k0[1], ble_lo, ble_hi, fmt_p(bl_ens$delta_auroc_p[1]), "Isotropic Concatenation Tax",
+  "Tuned LightGBM k=64 vs k=0",               lgb_m64$delta_auroc_vs_k0[1], lgb_ci[1], lgb_ci[2], fmt_p(lgb_m64$delta_auroc_p[1]), "Isotropic Concatenation Tax",
+  "Tuned OptBlend k=64 vs k=0",               b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$est, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$ci_lo, b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$ci_hi, fmt_p(b_m1$Tuned_OptBlend__k64_vs_k0$delta_auroc$p_boot), "Isotropic Concatenation Tax",
+  "Direct 1,024-dim Joint Ridge vs Stage 2",  b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$est, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$ci_lo, b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$ci_hi, fmt_p(b_m2$Joint_TabPlus1024_RidgeLR_vs_Stage2$delta_auroc$p_boot), "Isotropic Concatenation Tax"
+) %>% mutate(label = factor(label, levels = rev(label)),
+             lbl_x = ifelse(est > 0.02, hi + 0.008, 0.012))
 
 p2d <- ggplot(f2d_df, aes(x = est, y = label, color = grp, shape = grp)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
   geom_errorbar(aes(xmin = lo, xmax = hi), orientation = "y", width = 0.24, linewidth = 0.54) +
   geom_point(size = 2.0, fill = "white", stroke = 0.68) +
-  geom_text(aes(x = 0.012, label = sprintf("%s (%s)", fmt_signed(est, 3), fmt_p(p))), hjust = 0, size = 1.74, color = C_INK, show.legend = FALSE, family = FONT_FAM) +
+  geom_text(aes(x = lbl_x, label = sprintf("%s (%s)", fmt_signed(est, 3), p_txt)), hjust = 0, size = 1.65, color = C_INK, show.legend = FALSE, family = FONT_FAM) +
   scale_color_manual(values = c("Late Fusion / Block-Aware Reg" = C_TEAL, "Isotropic Concatenation Tax" = C_CRIM), name = NULL) +
   scale_shape_manual(values = c("Late Fusion / Block-Aware Reg" = 16, "Isotropic Concatenation Tax" = 17), name = NULL) +
-  scale_x_continuous(limits = c(-0.175, 0.145), breaks = c(-0.15, -0.10, -0.05, 0.00, 0.05), labels = function(x) sprintf("%.2f", x)) +
-  labs(title = "d   Supervised Projection, Block-Reg & XGB Weights (MIMIC)",
-       subtitle = "2,000 paired bootstraps; BlockReg (LR) & feature_weights (XGB) restore k=0",
+  scale_x_continuous(limits = c(-0.175, 0.235), breaks = c(-0.15, -0.10, -0.05, 0.00, 0.05, 0.10), labels = function(x) sprintf("%.2f", x)) +
+  labs(title = "d   Primary Holm Contrasts, Block-Reg & XGB Weights (MIMIC)",
+       subtitle = "2,000 paired bootstraps; BlockReg (LR) & feature_weights (XGB) attenuate loss",
        x = "Paired ΔAUROC (95% bootstrap CI)", y = NULL) +
   theme_v12(6.6) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3))
@@ -566,7 +568,7 @@ f3_ab_plot <- function(df_p, sh_row, title_txt, sub_txt, ylims) {
     annotate("errorbar", x = "64", ymin = sh30_m - sh30_sd, ymax = sh30_m + sh30_sd, width = 0.22, color = C_BLUE, linewidth = 0.65) +
     annotate("point", x = "64", y = sh30_m, color = C_BLUE, shape = 17, size = 2.2) +
     annotate("text", x = "128", y = ylims[2] * 0.62, hjust = 0.35, size = 1.65, fontface = "bold", color = C_BLUE,
-             label = sprintf("30-seed shuf (k=64)\n%+.3f ± %.3f", sh30_m, sh30_sd), lineheight = 1.02, family = FONT_FAM) +
+             label = sprintf("30-seed shuf (k=64)\n%+.4f ± %s", sh30_m, fmt_halfup(sh30_sd, 4)), lineheight = 1.02, family = FONT_FAM) +
     scale_color_manual(values = cols, name = NULL) +
     scale_linetype_manual(values = ltys, name = NULL) +
     scale_shape_manual(values = shps, name = NULL) +
@@ -581,10 +583,10 @@ f3_ab_plot <- function(df_p, sh_row, title_txt, sub_txt, ylims) {
 
 sh_v_fix <- v12_shuf %>% filter(cohort == "vitaldb", arm == "Fixed_70_30")
 p3a <- f3_ab_plot(prep_f3_surf(r2_m_sum), sh_m_fix, "a   MIMIC-IV Events-Capacity & Shuffled Neg-Control",
-                  sprintf("30-seed k=64: Real %+.3f vs Shuf %+.3f±%.3f (P_perm=%.3f)", sh_m_fix$real_delta_auroc[1], sh_m_fix$shuf_mean_delta_auroc[1], sh_m_fix$shuf_sd_delta_auroc[1], sh_m_fix$perm_p_30seeds_real_worse[1]),
+                  sprintf("30-seed k=64: Real %+.4f vs Shuf %+.4f±%s (P_perm=%.3f, P_boot<0.001)", sh_m_fix$real_delta_auroc[1], sh_m_fix$shuf_mean_delta_auroc[1], fmt_halfup(sh_m_fix$shuf_sd_delta_auroc[1], 4), sh_m_fix$perm_p_30seeds_real_worse[1]),
                   c(-0.085, 0.022))
 p3b <- f3_ab_plot(prep_f3_surf(r2_v_sum), sh_v_fix, "b   VitalDB Events-Capacity & Shuffled Neg-Control",
-                  sprintf("30-seed k=64: Real %+.3f vs Shuf %+.3f±%.3f (P_perm=%.3f)", sh_v_fix$real_delta_auroc[1], sh_v_fix$shuf_mean_delta_auroc[1], sh_v_fix$shuf_sd_delta_auroc[1], sh_v_fix$perm_p_30seeds_real_worse[1]),
+                  sprintf("30-seed k=64: Real %+.4f vs Shuf %+.4f±%s (P_perm=%.3f, P_boot=%.3f)", sh_v_fix$real_delta_auroc[1], sh_v_fix$shuf_mean_delta_auroc[1], fmt_halfup(sh_v_fix$shuf_sd_delta_auroc[1], 4), sh_v_fix$perm_p_30seeds_real_worse[1], sh_v_fix$paired_boot_p[1]),
                   c(-0.065, 0.020))
 
 # Panel C: 30-Seed Within-Stratum Shuffled-ECG Excess Degradation & Tree Split Reallocation (k=64)
@@ -693,11 +695,11 @@ p4a <- ggplot(dis_df, aes(x = smd, y = label, color = domain, shape = domain)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
   geom_segment(aes(x = 0, xend = smd, yend = label), linewidth = 0.85) +
   geom_point(size = 2.3, fill = "white", stroke = 0.72) +
-  geom_text(aes(x = smd + ifelse(smd >= 0, 0.05, -0.05), hjust = ifelse(smd >= 0, 0, 1), label = fmt_signed(smd, 2)),
-            size = 1.95, fontface = "bold", color = C_INK, show.legend = FALSE, family = FONT_FAM) +
+  geom_text(aes(x = smd + ifelse(smd >= 0, 0.05, -0.05), hjust = ifelse(smd >= 0, 0, 1), label = fmt_signed(smd, 3)),
+            size = 1.88, fontface = "bold", color = C_INK, show.legend = FALSE, family = FONT_FAM) +
   scale_color_manual(values = c("12-Lead Machine ECG (n=1,147)" = C_CRIM, "Baseline Pre-T0 ECHO (n=620; med 6.0d pre-T0)" = C_TEAL), name = NULL) +
   scale_shape_manual(values = c("12-Lead Machine ECG (n=1,147)" = 16, "Baseline Pre-T0 ECHO (n=620; med 6.0d pre-T0)" = 18), name = NULL) +
-  scale_x_continuous(limits = c(-1.55, 0.95), breaks = seq(-1.5, 0.75, 0.5)) +
+  scale_x_continuous(limits = c(-1.62, 1.02), breaks = seq(-1.5, 0.75, 0.5)) +
   labs(title = "a   Black-Box Dissection (MIMIC-IV Normotensive)",
        subtitle = "53.5% non-sinus (10x paced, 19x AF) — NOT baseline reduced LVEF (P=0.448)",
        x = "Signed SMD (High ≥ Q75 vs Low < Q75 8-PC score)", y = NULL) +
@@ -737,7 +739,7 @@ p4b <- ggplot(lad_df, aes(x = or, y = step, color = grp, shape = grp)) +
 kd_n <- j_kdigo$part_4a_urine_kdigo$retrained_full_kdigo_std_pipeline$oot_normotensive_firth_stage2adj
 f4c_df <- tibble::tribble(
   ~lbl, ~or, ~lo, ~hi, ~p, ~src,
-  "MIMIC 1-Lead Pure 8-PC (Primary)",    j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$or, j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$ci_lo, j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$ci_hi, j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$p_plrt, "1-Lead ECGFounder",
+  "MIMIC 1-Lead 8-PC (Primary)",         j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$or, j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$ci_lo, j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$ci_hi, j_enc$encoder_summaries$ECGFounder_1Lead_LeadII$normotensive_firth$OOT_Normo_Stage2Adj$p_plrt, "1-Lead ECGFounder",
   "MIMIC Full-KDIGO SCr+UO (113 ev)",    kd_n$or, kd_n$ci_lo, kd_n$ci_hi, kd_n$p_plrt, "1-Lead ECGFounder",
   "MIMIC 12-Lead ECGFounder (8-PC)",     j_enc$encoder_summaries$ECGFounder_12Lead$normotensive_firth$OOT_Normo_Stage2Adj$or, j_enc$encoder_summaries$ECGFounder_12Lead$normotensive_firth$OOT_Normo_Stage2Adj$ci_lo, j_enc$encoder_summaries$ECGFounder_12Lead$normotensive_firth$OOT_Normo_Stage2Adj$ci_hi, j_enc$encoder_summaries$ECGFounder_12Lead$normotensive_firth$OOT_Normo_Stage2Adj$p_plrt, "12-Lead Encoders",
   "MIMIC CODE 12-Lead ResNet (8-PC)",    j_enc$encoder_summaries$CODE_12Lead_ResNet1d$normotensive_firth$OOT_Normo_Stage2Adj$or, j_enc$encoder_summaries$CODE_12Lead_ResNet1d$normotensive_firth$OOT_Normo_Stage2Adj$ci_lo, j_enc$encoder_summaries$CODE_12Lead_ResNet1d$normotensive_firth$OOT_Normo_Stage2Adj$ci_hi, j_enc$encoder_summaries$CODE_12Lead_ResNet1d$normotensive_firth$OOT_Normo_Stage2Adj$p_plrt, "12-Lead Encoders",
@@ -799,14 +801,16 @@ dca_plot <- v12_dca %>%
                           "ecg_only_additive" = "Uncalibrated +8-PC ECG",
                           "joint_recal_plus_ecg" = "Joint Recal + 8-PC ECG"))
 
+nb10_int_val <- (v12_dca %>% filter(abs(threshold_pct - 10.0) < 1e-6, arm == "intercept_only"))$nb_per100[1]
+nb10_ecg_val <- (v12_dca %>% filter(abs(threshold_pct - 10.0) < 1e-6, arm == "ecg_only_additive"))$nb_per100[1]
 p5a <- ggplot(dca_plot, aes(x = threshold_pct, y = nb_per100, color = arm_lbl, linetype = arm_lbl)) +
   geom_vline(xintercept = 10.0, linetype = "dashed", color = C_HAIR, linewidth = 0.5) +
   geom_line(linewidth = 0.78) +
-  annotate("label", x = 19.8, y = 1.78, hjust = 1, vjust = 1, size = 1.70, fill = "#F8FAFC", color = C_INK, linewidth = 0.25, family = FONT_FAM,
-           label = sprintf("2017–19 Proper Scoring (n=906, 37 ev; ΔLL = Model − Ref):\n1-Param Recal vs Unadapted: ΔLL %+.4f (P=%.3f)\n1-Param Recal vs Uncal ECG: ΔLL %+.4f (P=%.3f)\nNB@10%%: 0.859 vs 0.601 (P=%.3f; CI crosses 0)",
+  annotate("label", x = 19.8, y = 1.78, hjust = 1, vjust = 1, size = 1.68, fill = "#F8FAFC", color = C_INK, linewidth = 0.25, family = FONT_FAM,
+           label = sprintf("2017–19 Proper Scoring (n=906, 37 ev; ΔLL = Model − Ref):\n1-Param Recal vs Unadapted: ΔLL %+.4f (P=%.3f)\n1-Param Recal vs Uncal ECG: ΔLL %+.4f (P=%.3f)\nNB@10%%: %.3f vs %.3f (P=%.3f; CI crosses 0)",
                            -rec_ll_u$delta_ll_pos_better[1], rec_ll_u$delta_ll_p[1],
                            -rec_ll_e$delta_ll_pos_better[1], rec_ll_e$delta_ll_p[1],
-                           rec_ll_e$delta_nb10_p[1])) +
+                           nb10_int_val, nb10_ecg_val, rec_ll_e$delta_nb10_p[1])) +
   scale_color_manual(values = c("1-Param Tabular Intercept Recal" = C_TEAL, "Joint Recal + 8-PC ECG" = C_NAVY,
                                 "Unadapted Stage 2" = C_SLATE, "Uncalibrated +8-PC ECG" = C_CRIM), name = NULL) +
   scale_linetype_manual(values = c("1-Param Tabular Intercept Recal" = "solid", "Joint Recal + 8-PC ECG" = "dashed",
@@ -814,7 +818,7 @@ p5a <- ggplot(dca_plot, aes(x = threshold_pct, y = nb_per100, color = arm_lbl, l
   scale_x_continuous(breaks = c(5, 7.5, 10, 12.5, 15, 17.5, 20), limits = c(5, 20.2)) +
   scale_y_continuous(limits = c(0.40, 1.92), breaks = seq(0.4, 1.8, 0.2)) +
   labs(title = "a   Out-of-Time 2017–2019 Multi-Threshold DCA (5%–20%)",
-       subtitle = "Recalibration cuts Log-Loss (negative ΔLL = better) & leads 7.5–15% NB",
+       subtitle = "2-Param logistic overlaps 1-Param; Treat-All/None lie < 0.4",
        x = "Decision risk threshold (%)", y = "Net Benefit (per 100 handovers)") +
   theme_v12(6.8) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3)) +
@@ -841,29 +845,32 @@ p5b <- ggplot(t3_s2, aes(x = delta_per1000, y = lbl, color = cohort)) +
   theme_v12(6.9) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3))
 
-fair_dt <- read_csv(file.path(dl_dir, "r1_04a_fairness_audit_full.csv"), show_col_types = FALSE) %>%
+fair_dt <- read_csv(file.path(dl_dir, "v12_2_fairness_audit_with_oe_ci.csv"), show_col_types = FALSE) %>%
   filter(model == "M3", split == "out_of_train", dimension %in% c("Sex", "Age", "Reported_Race_Social")) %>%
   filter(subgroup != "Other/Unknown/Declined") %>%
   mutate(
     oe_num = suppressWarnings(as.numeric(oe_ratio)),
-    is_ne = is.na(oe_num) | events < 10,
-    lbl = paste0(ifelse(cohort == "MIMIC-IV", "MIMIC: ", "VitalDB: "), subgroup, " (ev=", events, ")"),
-    lbl = factor(lbl, levels = rev(unique(lbl)))
+    oe_lo  = suppressWarnings(as.numeric(oe_ci_lo)),
+    oe_hi  = suppressWarnings(as.numeric(oe_ci_hi)),
+    is_ne  = is.na(oe_num) | events < 10,
+    lbl    = paste0(ifelse(cohort == "MIMIC-IV", "MIMIC: ", "VitalDB: "), gsub(">=", "≥", subgroup), " (ev=", events, ")"),
+    lbl    = factor(lbl, levels = rev(unique(lbl))),
+    oe_txt = ifelse(is_ne, "", paste0(fmt_halfup(oe_num, 2), " [", fmt_halfup(oe_lo, 2), "–", fmt_halfup(oe_hi, 2), "]"))
   )
 
 p5c <- ggplot(fair_dt, aes(y = lbl)) +
   annotate("rect", xmin = 0.85, xmax = 1.15, ymin = -Inf, ymax = Inf, fill = "#F0FDFA", alpha = 0.45) +
   geom_vline(xintercept = 1.0, linetype = "dashed", color = C_SLATE, linewidth = 0.45) +
-  geom_segment(data = fair_dt %>% filter(!is_ne), aes(x = 1.0, xend = oe_num, yend = lbl, color = cohort), linewidth = 0.8) +
-  geom_point(data = fair_dt %>% filter(!is_ne), aes(x = oe_num, color = cohort, shape = cohort), size = 2.2) +
-  geom_text(data = fair_dt %>% filter(!is_ne), aes(x = oe_num + ifelse(oe_num >= 1.0, 0.04, -0.04), hjust = ifelse(oe_num >= 1.0, 0, 1), label = paste0("O/E=", fmt_halfup(oe_num, 2))), size = 1.82, color = C_INK, fontface = "bold", family = FONT_FAM) +
-  geom_label(data = fair_dt %>% filter(is_ne), aes(x = 1.0, label = "NE (<10 events — suppressed)"), size = 1.82, color = C_SLATE, fontface = "italic", fill = "white", linewidth = 0, label.padding = unit(0.6, "mm"), family = FONT_FAM) +
+  geom_errorbar(data = fair_dt %>% filter(!is_ne), aes(xmin = oe_lo, xmax = oe_hi, color = cohort), orientation = "y", width = 0.22, linewidth = 0.52) +
+  geom_point(data = fair_dt %>% filter(!is_ne), aes(x = oe_num, color = cohort, shape = cohort), size = 2.15, fill = "white", stroke = 0.7) +
+  geom_text(data = fair_dt %>% filter(!is_ne), aes(x = oe_hi + 0.03, label = oe_txt), hjust = 0, size = 1.65, color = C_INK, fontface = "bold", family = FONT_FAM) +
+  geom_label(data = fair_dt %>% filter(is_ne), aes(x = 1.0, label = "NE (<10 events — suppressed)"), size = 1.75, color = C_SLATE, fontface = "italic", fill = "white", linewidth = 0, label.padding = unit(0.6, "mm"), family = FONT_FAM) +
   scale_color_manual(values = c("MIMIC-IV" = C_CRIM, "VitalDB" = C_NAVY), name = NULL) +
   scale_shape_manual(values = c("MIMIC-IV" = 16, "VitalDB" = 15), name = NULL) +
-  scale_x_continuous(limits = c(0.55, 1.55), breaks = seq(0.6, 1.4, 0.2)) +
+  scale_x_continuous(limits = c(0.45, 2.02), breaks = seq(0.6, 1.6, 0.2)) +
   labs(title = "c   TRIPOD+AI 2024 Subgroup Calibration Audit (OOT Stage 3)",
-       subtitle = "MIMIC sex balanced (0.99–1.02); VitalDB Female O/E=0.80; MIMIC age drift; NE",
-       x = "Observed / Expected event ratio (ideal = 1.0; shaded ±15%)", y = NULL) +
+       subtitle = "Exact 95% Poisson CIs; VitalDB Female 0.80 & MIMIC age drift",
+       x = "Observed / Expected event ratio (95% CI; ideal = 1.0)", y = NULL) +
   theme_v12(6.8) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3))
 
@@ -983,7 +990,7 @@ ps1d <- ggplot(gam_plot, aes(x = gamma, y = delta_ll, color = coh_lbl, linetype 
   scale_shape_manual(values = c("MIMIC-IV" = 16, "VitalDB (Pure 8-PC)" = 21), name = NULL) +
   scale_y_continuous(limits = c(min(gam_plot$delta_ll) * 1.06, 0.065)) +
   labs(title = "d   Extended Gate γ ∈ [0, 5.0] Boundary Sensitivity",
-       subtitle = "Cap at 1.25 binds; relaxing to 5.0 yields zero test gain (P ≥ 0.234)",
+       subtitle = "Cap binds; relaxing to 5.0 or unconstrained CAL yields P ≥ 0.231",
        x = "Calibration multiplier γ", y = "ΔCalibration log-loss (×10⁻³)") +
   theme_v12(7.0) + theme(legend.position = "top", legend.margin = margin(b = -4))
 

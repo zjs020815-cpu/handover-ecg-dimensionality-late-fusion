@@ -611,7 +611,7 @@ def main() -> None:
                     json_errs.append(f"{f.relative_to(V12_ROOT)}: {e}")
 
     # Zero-whitelist check across ALL 7 rendered DOCX files (including ZH!)
-    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|V11|V12|V12\.1|Study\s*43|Route\s*[123]|r2_01b)\b|审阅版|附嵌", re.IGNORECASE)
+    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|V11|V12|V12\.1|V12\.2|Study\s*43|Route\s*[123]|r2_01b)\b|审阅版|附嵌", re.IGNORECASE)
     for dp in [
         UPLOAD_DIR / "00_Title_Page_CMPB.docx",
         UPLOAD_DIR / "01_Manuscript_EN_Monochrome.docx",
@@ -701,7 +701,7 @@ def main() -> None:
 
     expected_manifest_count = len(set(_collect_manifest_files()) | {receipt_path})
     receipt = {
-        "version": "V12_1_CALIBRATED_REAUDIT_6GATE_SEALED",
+        "version": "V12_2_FORENSIC_CLOSURE_6GATE_SEALED",
         "gate1_live_api_refs_verified": g1["verified_count"],
         "gate1_audit_date": g1.get("audit_date"),
         "abstract_words": abs_wc,
