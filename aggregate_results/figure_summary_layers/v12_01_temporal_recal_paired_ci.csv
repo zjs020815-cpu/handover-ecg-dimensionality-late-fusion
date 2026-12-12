@@ -1,0 +1,9 @@
+contrast,delta_nb10_per100,delta_nb10_ci_lo,delta_nb10_ci_hi,delta_nb10_p,delta_ll_pos_better,delta_ll_ci_lo,delta_ll_ci_hi,delta_ll_p,delta_auroc,delta_auroc_ci_lo,delta_auroc_ci_hi,delta_auroc_p
+InterceptRecal_vs_Unadapted,0.098,-0.246,0.38,0.505,0.00327,0.00052,0.00596,0.015,0.0,0.0,0.0,1.0
+InterceptRecal_vs_UncalECG,0.258,-0.012,0.478,0.061,0.00319,0.00044,0.00594,0.022,-0.00137,-0.00417,0.00099,0.304
+LogisticRecal_vs_Unadapted,0.098,-0.246,0.38,0.505,0.00328,0.0005,0.00598,0.019,0.0,0.0,0.0,1.0
+JointRecalECG_vs_InterceptRecal,-0.025,-0.061,0.0,0.263,9e-05,-0.00022,0.0004,0.613,0.00137,-0.00099,0.00417,0.304
+JointRecalECG_vs_LogisticRecal,-0.025,-0.061,0.0,0.263,8e-05,-0.00018,0.00034,0.547,0.00137,-0.00099,0.00417,0.304
+JointRecalECG_vs_Unadapted,0.074,-0.27,0.344,0.586,0.00335,0.00066,0.00606,0.013,0.00137,-0.00099,0.00417,0.304
+JointRecalECG_vs_UncalECG,0.233,-0.037,0.442,0.089,0.00328,0.0005,0.00599,0.018,0.0,-0.0,0.0,1.0
+UncalECG_vs_Unadapted,-0.159,-0.417,0.0,0.058,8e-05,-0.00017,0.00034,0.556,0.00137,-0.00099,0.00417,0.304

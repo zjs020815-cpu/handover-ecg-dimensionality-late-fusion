@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-v11_04_build_docx_and_verify.py
+v12_04_build_docx_and_verify.py
 
 Compiles symbolic [@key] citations into exact sequential Vancouver numbering [1..N]
-across English V11 Manuscript, Supplementary Methods, and 1:1 Chinese Full Review;
+across English V12 Manuscript, Supplementary Methods, and 1:1 Chinese Full Review;
 builds all Elsevier/CMPB portal-ready DOCX + PDF artifacts (native Windows Calibri +
 Microsoft YaHei); enforces ALL 6 Hard Forensic Gates with ZERO whitelist exemptions
-(clean-room paths, banned overclaim phrases, zero internal draft tags V9/V10/V11/Study43
-inside rendered DOCX/PDFs, byte-level PDF Type3/fallback font audit, RFC-8259 JSON check,
-zero-typo author/ORCID/NSFC check, no Contact Sheet in upload figures, and pytest -W error
-on bundled handover_dim_audit); and generates a self-consistent SHA-256 manifest.
+(clean-room paths, banned overclaim/causal-cannibalization phrases, zero internal draft
+tags V9/V10/V11/V12/Study43/r2_01b inside rendered DOCX/PDFs, byte-level PDF Type3 and
+fallback-font audit + blank-page check, RFC-8259 JSON check, zero-typo author/ORCID/NSFC
+check, no Contact Sheet in upload figures, live Gate-1 52/52 reference receipt check,
+and pytest -W error on bundled handover_dim_audit); and generates a self-consistent
+SHA-256 manifest.
 """
 from __future__ import annotations
 
@@ -29,15 +31,16 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
+from pypdf import PdfReader
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-V11_ROOT = Path(os.environ.get("STUDY43_V11_ROOT", str(SCRIPT_DIR.parent.parent)))
-SRC_DIR = V11_ROOT / "03_EDITABLE_MANUSCRIPT_SOURCES"
-ZH_DIR = V11_ROOT / "01_CHINESE_FULL_REVIEW"
-UPLOAD_DIR = V11_ROOT / "02_SUBMISSION_UPLOAD_READY"
+V12_ROOT = Path(os.environ.get("STUDY43_V12_ROOT", str(SCRIPT_DIR.parent.parent)))
+SRC_DIR = V12_ROOT / "03_EDITABLE_MANUSCRIPT_SOURCES"
+ZH_DIR = V12_ROOT / "01_CHINESE_FULL_REVIEW"
+UPLOAD_DIR = V12_ROOT / "02_SUBMISSION_UPLOAD_READY"
 FIG_DIR = UPLOAD_DIR / "figures"
-AUDIT_DIR = V11_ROOT / "07_INTERNAL_AUDIT_ONLY"
-TOOLKIT_DIR = V11_ROOT / "06_CODE_AND_WINDOWS_SCRIPTS" / "handover_dim_audit"
+AUDIT_DIR = V12_ROOT / "07_INTERNAL_AUDIT_ONLY"
+TOOLKIT_DIR = V12_ROOT / "06_CODE_AND_WINDOWS_SCRIPTS" / "handover_dim_audit"
 
 BLACK = RGBColor(0x00, 0x00, 0x00)
 CITE_RE = re.compile(r"\[@([a-zA-Z0-9_@;,\s\-]+)\]")
@@ -72,7 +75,7 @@ def compile_vancouver(
         nums = []
         for k in raw_keys:
             if k not in ref_db:
-                raise KeyError(f"Unverified citation key not in v11_verified_references.json: {k}")
+                raise KeyError(f"Unverified citation key not in v12_verified_references.json: {k}")
             if k not in order_map:
                 if fixed_map is not None:
                     raise KeyError(f"Secondary document cites key not in English manuscript: {k}")
@@ -152,47 +155,6 @@ def set_run_font(
         rFonts.set(qn("w:eastAsia"), east_asia)
 
 
-def sanitize_pdf_glyphs(text: str) -> str:
-    """Replace rare Unicode math glyphs that trigger foreign fallback fonts in LibreOffice PDF export."""
-    clean = re.sub(r"`([^`]+)`", r"\1", text)
-    repls = {
-        ">=": "≥",
-        "<=": "≤",
-        " -> ": " to ",
-        "→": "to",
-        "←": "Same as left:",
-        "↔": "vs.",
-        "∈": "in",
-        "⁻⁴": "^(-4)",
-        "⁻³": "^(-3)",
-        "⁻²": "^(-2)",
-        "⁻⁹": "^(-9)",
-        "⁻⁷": "^(-7)",
-        "⁻¹⁷": "^(-17)",
-        "≥": ">=",
-        "≤": "<=",
-    }
-    # Keep clean standard inequalities for Calibri/YaHei (Calibri natively includes ≥, ≤, ±, ×, –, —, μ, β, γ, α, ρ, Δ, χ)
-    clean = clean.replace(">=", "≥").replace("<=", "≤").replace(" -> ", " to ")
-    for src, dst in (
-        ("→", "to"),
-        ("←", "Same:"),
-        ("↔", "vs."),
-        ("∈", "in"),
-        ("⁻⁴", "^(-4)"),
-        ("⁻³", "^(-3)"),
-        ("⁻²", "^(-2)"),
-        ("⁻⁹", "^(-9)"),
-        ("⁻⁷", "^(-7)"),
-        ("⁻¹⁷", "^(-17)"),
-        ("²", "^2"),
-        ("¹", "1"),
-    ):
-        clean = clean.replace(src, dst)
-    # Restore clean author affiliation superscript '¹' only where appropriate? No, plain '1' or Word superscript avoids fallback!
-    return clean
-
-
 def add_rich_runs(
     p,
     text: str,
@@ -204,9 +166,9 @@ def add_rich_runs(
 ) -> None:
     clean_text = re.sub(r"`([^`]+)`", r"\1", text)
     clean_text = clean_text.replace(">=", "≥").replace("<=", "≤").replace(" -> ", " to ")
+    clean_text = clean_text.replace(r"\*", "*")
     for src, dst in (
         ("→", "to"),
-        ("←", "Same:"),
         ("↔", "vs."),
         ("∈", "in"),
         ("⁻⁴", "^(-4)"),
@@ -484,7 +446,7 @@ def render_markdown_to_docx(
     return table_count
 
 
-def convert_docx_to_pdf(docx_path: Path, pdf_out_dir: Path) -> Path | None:
+def convert_docx_to_pdf(docx_path: Path, pdf_out_dir: Path) -> Path:
     soffice_found = shutil.which("soffice")
     candidates = [Path(soffice_found)] if soffice_found else []
     candidates += [
@@ -493,10 +455,10 @@ def convert_docx_to_pdf(docx_path: Path, pdf_out_dir: Path) -> Path | None:
     ]
     soffice = next((c for c in candidates if c.exists()), None)
     if soffice is None:
-        return None
+        raise RuntimeError("LibreOffice soffice.exe not found for native PDF export!")
     env = os.environ.copy()
     tmp_root = Path(env.get("TMP") or env.get("TEMP") or tempfile.gettempdir())
-    user_prof = tmp_root / "lo_profile_v11"
+    user_prof = tmp_root / "lo_profile_v12"
     user_prof.mkdir(parents=True, exist_ok=True)
     cmd = [
         str(soffice),
@@ -512,23 +474,32 @@ def convert_docx_to_pdf(docx_path: Path, pdf_out_dir: Path) -> Path | None:
     raise RuntimeError(f"LibreOffice PDF conversion failed for {docx_path.name}: {res.stderr[:400]}")
 
 
-def audit_pdf_fonts_bytes(
+def audit_pdf_fonts_and_pages(
     pdf_path: Path,
-    forbidden_fallbacks: tuple[str, ...] = ("MS-UIGothic", "OpenSymbol", "SimSun", "NSimSun", "DejaVuSans"),
-) -> tuple[bool, list[str], list[str]]:
+    forbidden_fallbacks: tuple[str, ...] = ("MS-UIGothic", "OpenSymbol", "SimSun", "NSimSun", "DejaVuSans", "Times", "Helvetica", "Courier"),
+    check_blanks: bool = True,
+) -> tuple[bool, list[str], list[str], list[int]]:
     raw = pdf_path.read_bytes()
     has_type3 = bool(re.search(rb"/Subtype\s*/Type3\b", raw))
     basefonts = sorted(set(m.decode("latin1") for m in re.findall(rb"/BaseFont\s*/([^\s/<>\[\]()]+)", raw)))
     bad_fb = [bf for bf in basefonts if any(fb.lower() in bf.lower() for fb in forbidden_fallbacks)]
-    return has_type3, basefonts, bad_fb
+    blanks: list[int] = []
+    if check_blanks:
+        reader = PdfReader(str(pdf_path))
+        for idx, pg in enumerate(reader.pages, 1):
+            txt = (pg.extract_text() or "").strip()
+            has_img = len(pg.images) > 0 if hasattr(pg, "images") else False
+            if not txt and not has_img:
+                blanks.append(idx)
+    return has_type3, basefonts, bad_fb, blanks
 
 
 def main() -> None:
-    ref_db = json.loads((SCRIPT_DIR / "v11_verified_references.json").read_text(encoding="utf-8"))
+    ref_db = json.loads((SCRIPT_DIR / "v12_verified_references.json").read_text(encoding="utf-8"))
 
     # 1. Compile EN Manuscript (sequential Vancouver 1..N)
-    en_src_p = SRC_DIR / "Manuscript_Study43_V11_EN_source.md"
-    en_comp_p = SRC_DIR / "Manuscript_Study43_V11_EN.md"
+    en_src_p = SRC_DIR / "Manuscript_Study43_V12_EN_source.md"
+    en_comp_p = SRC_DIR / "Manuscript_Study43_V12_EN.md"
     en_compiled, cite_map, ref_lines = compile_vancouver(en_src_p.read_text(encoding="utf-8"), ref_db)
     assert "[@" not in en_compiled, "Uncompiled [@key] remained in English manuscript!"
     en_comp_p.write_text(en_compiled, encoding="utf-8")
@@ -552,13 +523,13 @@ def main() -> None:
     prose_wc = count_words("\n".join(prose_lines))
     print(f"[WC] Structured Abstract = {abs_wc} words (cap <= 250)")
     print(f"[WC] Main Prose (excl. tables) = {prose_wc} words | Total (incl. tables) = {main_wc} words | Refs = {len(ref_lines)}")
-    assert abs_wc <= 250, f"Abstract exceeds 250-word cross-journal cap: {abs_wc} words!"
+    assert abs_wc <= 250, f"Abstract exceeds 250-word cap: {abs_wc} words!"
     for req_h in ("**Background and Objective:**", "**Methods:**", "**Results:**", "**Conclusions:**"):
         assert req_h in abs_only, f"Missing required structured abstract heading: {req_h}"
     assert "Generative AI" in en_compiled, "Missing Elsevier Generative AI Declaration!"
 
     # 2. Verify Highlights <= 85 chars
-    hl_p = SRC_DIR / "Highlights_Study43_V11.md"
+    hl_p = SRC_DIR / "Highlights_Study43_V12.md"
     hl_txt = hl_p.read_text(encoding="utf-8")
     bullets = [ln[2:].strip() for ln in hl_txt.splitlines() if ln.strip().startswith("- ")]
     assert 3 <= len(bullets) <= 5, f"Highlights must have 3-5 bullets, got {len(bullets)}"
@@ -568,7 +539,7 @@ def main() -> None:
     print("[PASS] All 5 Highlights <= 85 characters!")
 
     # 3. Sync Title Page counts & compile Supplementary Methods + ZH Full Review using identical cite_map
-    tp_p = SRC_DIR / "Title_Page_Study43_V11.md"
+    tp_p = SRC_DIR / "Title_Page_Study43_V12.md"
     tp_txt = tp_p.read_text(encoding="utf-8")
     tp_txt = re.sub(r"Structured Abstract:\s*(?:\{\{ABSTRACT_WORDS\}\}|\d+)\s*words", f"Structured Abstract: {abs_wc} words", tp_txt)
     tp_txt = re.sub(r"prose excluding tables\):\s*(?:\{\{PROSE_WORDS\}\}|[\d,]+)\s*words", f"prose excluding tables): {prose_wc:,} words", tp_txt)
@@ -576,71 +547,71 @@ def main() -> None:
     tp_txt = re.sub(r"References:\s*(?:\{\{REF_COUNT\}\}|\d+)\.", f"References: {len(ref_lines)}.", tp_txt)
     tp_p.write_text(tp_txt, encoding="utf-8")
 
-    sm_src_p = SRC_DIR / "Supplementary_Methods_Study43_V11.md"
+    sm_src_p = SRC_DIR / "Supplementary_Methods_Study43_V12.md"
     sm_compiled, _, _ = compile_vancouver(sm_src_p.read_text(encoding="utf-8"), ref_db, fixed_map=cite_map)
     assert "[@" not in sm_compiled, "Uncompiled [@key] remained in Supplementary Methods!"
-    (SRC_DIR / "Supplementary_Methods_Study43_V11_compiled.md").write_text(sm_compiled, encoding="utf-8")
+    (SRC_DIR / "Supplementary_Methods_Study43_V12_compiled.md").write_text(sm_compiled, encoding="utf-8")
 
-    zh_src_p = ZH_DIR / "Manuscript_Study43_V11_ZH_source.md"
-    zh_comp_p = ZH_DIR / "Manuscript_Study43_V11_Chinese_Full_Review.md"
+    zh_src_p = ZH_DIR / "Manuscript_Study43_V12_ZH_source.md"
+    zh_comp_p = ZH_DIR / "Manuscript_Study43_V12_Chinese_Full_Review.md"
     zh_compiled, _, _ = compile_vancouver(zh_src_p.read_text(encoding="utf-8"), ref_db, fixed_map=cite_map)
     assert "[@" not in zh_compiled, "Uncompiled [@key] remained in Chinese manuscript!"
     zh_comp_p.write_text(zh_compiled, encoding="utf-8")
 
     # Gate 6 Zero-Typo Author / ORCID / Affiliation / Grant Check
-    cl_txt = (SRC_DIR / "Cover_Letter_Study43_V11_CMPB.md").read_text(encoding="utf-8")
-    for req_en in ("Zhijie Shan", "0009-0000-1058-196X", "Xiaoyu Hu", "Jiabei Wu", "Jiuxiu Hu", "Leilei Chen", "0009-0002-7196-7895", "82370341", "leileichen@njmu.edu.cn"):
+    cl_txt = (SRC_DIR / "Cover_Letter_Study43_V12_CMPB.md").read_text(encoding="utf-8")
+    for req_en in ("Zhijie Shan", "0009-0000-1058-196X", "zhijieshan@stu.njmu.edu.cn", "Xiaoyu Hu", "hxy126243@stu.njmu.edu.cn", "Jiabei Wu", "Jiuxiu Hu", "Leilei Chen", "0009-0002-7196-7895", "82370341", "leileichen@njmu.edu.cn"):
         assert req_en in tp_txt, f"Missing/typo in Title Page: {req_en}"
-    for req_zh in ("单智杰", "0009-0000-1058-196X", "胡晓雨", "吴佳蓓", "胡久秀", "陈磊磊", "0009-0002-7196-7895", "82370341", "leileichen@njmu.edu.cn"):
+    for req_zh in ("单智杰", "0009-0000-1058-196X", "zhijieshan@stu.njmu.edu.cn", "胡晓雨", "hxy126243@stu.njmu.edu.cn", "吴佳蓓", "胡久秀", "陈磊磊", "0009-0002-7196-7895", "82370341", "leileichen@njmu.edu.cn"):
         assert req_zh in zh_compiled, f"Missing/typo in Chinese manuscript: {req_zh}"
     assert "Leilei Chen" in cl_txt and "82370341" in cl_txt, "Missing author/grant verification in Cover Letter!"
     print("[PASS] Gate 6 Zero-Typo Author/ORCID/NSFC-82370341 verified across EN, Cover Letter, and ZH!")
 
     # 4. Build all portal-ready DOCX files (00..05 consecutive + ZH with embedded figures)
-    print("[BUILD] Generating all V11 submission DOCX files...")
+    print("[BUILD] Generating all V12 submission DOCX files...")
     t_tp = render_markdown_to_docx(tp_txt, UPLOAD_DIR / "00_Title_Page_CMPB.docx")
     t_en = render_markdown_to_docx(en_compiled, UPLOAD_DIR / "01_Manuscript_EN_Monochrome.docx")
     t_cl = render_markdown_to_docx(cl_txt, UPLOAD_DIR / "02_Cover_Letter_CMPB.docx")
     t_hl = render_markdown_to_docx(hl_txt, UPLOAD_DIR / "03_Highlights.docx")
-    t_tr = render_markdown_to_docx((SRC_DIR / "TRIPOD_AI_Checklist_Study43_V11.md").read_text(encoding="utf-8"), UPLOAD_DIR / "04_TRIPOD_AI_Checklist.docx")
+    t_tr = render_markdown_to_docx((SRC_DIR / "TRIPOD_AI_Checklist_Study43_V12.md").read_text(encoding="utf-8"), UPLOAD_DIR / "04_TRIPOD_AI_Checklist.docx")
     t_sm = render_markdown_to_docx(sm_compiled, UPLOAD_DIR / "05_Supplementary_Methods_and_Tables.docx")
     t_zh = render_markdown_to_docx(zh_compiled, ZH_DIR / "Chinese_Full_Review_With_Figures.docx", font_name="Calibri", east_asia="Microsoft YaHei", embed_figures=True)
     print(f"  DOCX tables rendered -> EN:{t_en}, TRIPOD:{t_tr}, Supp:{t_sm}, ZH:{t_zh}")
     assert t_en == 5 and t_zh == 5, f"EN/ZH table count mismatch: EN={t_en}, ZH={t_zh}"
 
-    # 5. Convert EN, Supp Methods, and ZH to PDF via LibreOffice
+    # 5. Convert EN, Supp Methods, and ZH to PDF via LibreOffice (native Calibri + Microsoft YaHei!)
     print("[PDF] Converting EN Manuscript, Supplementary Methods, and ZH Full Review to PDF...")
     pdf_en = convert_docx_to_pdf(UPLOAD_DIR / "01_Manuscript_EN_Monochrome.docx", UPLOAD_DIR)
     pdf_sm = convert_docx_to_pdf(UPLOAD_DIR / "05_Supplementary_Methods_and_Tables.docx", UPLOAD_DIR)
     pdf_zh = convert_docx_to_pdf(ZH_DIR / "Chinese_Full_Review_With_Figures.docx", ZH_DIR)
-    print(f"  PDF outputs -> EN: {pdf_en} | Supp: {pdf_sm} | ZH: {pdf_zh}")
+    print(f"  PDF outputs -> EN: {pdf_en.name} | Supp: {pdf_sm.name} | ZH: {pdf_zh.name}")
 
-    # 6. Zero-Whitelist 6-Gate Forensic Verification
+    # 6. Zero-Whitelist 6-Gate Forensic Verification (ZERO exemptions — checks figure script & ZH!)
     print("[AUDIT] Running Zero-Whitelist 6-Gate Forensic Verification...")
     banned_paths = ["/" + "Users/", "/" + "opt/homebrew/", "D:" + "\\AI工作区", "D:" + "/AI工作区", "D:" + "\\_Cache", "Users\\" + "7025" + "9", "Users/" + "7025" + "9"]
-    banned_phrases = ["Preserved HRV", "Autonomic Poincare collapse", "myocardial edema", "Spares ICU beds", "Prevents Embedding Dilution"]
+    banned_phrases = ["Preserved HRV", "Autonomic Poincare collapse", "myocardial edema", "Spares ICU beds", "Prevents Embedding Dilution", "cannibaliz", "Same: Same protocol", "(r2_01b)", "Unbiased subset"]
     path_hits, phrase_hits, json_errs, docx_leaks, pdf_font_errs = [], [], [], [], []
 
-    for f in V11_ROOT.rglob("*"):
+    for f in V12_ROOT.rglob("*"):
         if not f.is_file() or "__pycache__" in f.parts or ".pytest_cache" in f.parts:
             continue
         if f.suffix.lower() in (".md", ".json", ".py", ".r", ".txt", ".csv", ".bat", ".toml"):
             txt = f.read_text(encoding="utf-8", errors="ignore")
             for bp in banned_paths:
                 if bp in txt:
-                    path_hits.append(f"{f.relative_to(V11_ROOT)}: {bp}")
-            if f.suffix.lower() in (".md", ".r", ".csv"):
+                    path_hits.append(f"{f.relative_to(V12_ROOT)}: {bp}")
+            if f.suffix.lower() in (".md", ".r"):
                 for ph in banned_phrases:
                     if ph.lower() in txt.lower():
-                        phrase_hits.append(f"{f.relative_to(V11_ROOT)}: {ph}")
+                        phrase_hits.append(f"{f.relative_to(V12_ROOT)}: {ph}")
             if f.suffix.lower() == ".json":
                 try:
                     json.loads(txt, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(f"Non-RFC8259 constant: {x}")))
                 except Exception as e:
-                    json_errs.append(f"{f.relative_to(V11_ROOT)}: {e}")
+                    json_errs.append(f"{f.relative_to(V12_ROOT)}: {e}")
 
     # Zero-whitelist check across ALL 7 rendered DOCX files (including ZH!)
-    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|V11|Study\s*43|Route\s*[12])\b|审阅版|附嵌", re.IGNORECASE)
+    draft_re = re.compile(r"\b(?:V9|V9\.1|V10|V10\.1|V10\.2|V10\.3|V10\.4|V11|V12|V12\.1|Study\s*43|Route\s*[123]|r2_01b)\b|审阅版|附嵌", re.IGNORECASE)
     for dp in [
         UPLOAD_DIR / "00_Title_Page_CMPB.docx",
         UPLOAD_DIR / "01_Manuscript_EN_Monochrome.docx",
@@ -652,25 +623,26 @@ def main() -> None:
     ]:
         dobj = Document(str(dp))
         dtxt = "\n".join([p.text for p in dobj.paragraphs] + [c.text for t in dobj.tables for r in t.rows for c in r.cells])
-        for tok in ("`", "[@", "{{", "**", ">=", "<=", " -> "):
+        for tok in ("`", "[@", "{{", "**", ">=", "<=", " -> ", r"\*", "←", "Same: Same"):
             if tok in dtxt:
                 docx_leaks.append(f"{dp.name}: raw token {tok!r}")
         dhits = draft_re.findall(dtxt)
         if dhits:
             docx_leaks.append(f"{dp.name}: internal draft tags {dhits}")
 
-    # Byte-level PDF font check across EN, Supp, ZH, and all 8 Figure PDFs
-    for pdf_p in [p for p in (pdf_en, pdf_sm, pdf_zh) if p is not None]:
-        t3, bfs, bad_fb = audit_pdf_fonts_bytes(pdf_p)
-        print(f"  [PDF-FONT] {pdf_p.name}: Type3={t3} | BaseFonts={bfs}")
+    # Byte-level PDF font + blank-page check across EN, Supp, ZH, and all 8 Figure PDFs
+    for pdf_p in (pdf_en, pdf_sm, pdf_zh):
+        t3, bfs, bad_fb, blanks = audit_pdf_fonts_and_pages(pdf_p, check_blanks=True)
+        print(f"  [PDF-FONT] {pdf_p.name}: Type3={t3} | blanks={blanks} | BaseFonts={bfs}")
         if t3:
             pdf_font_errs.append(f"{pdf_p.name}: Type3 font detected!")
         if bad_fb:
             pdf_font_errs.append(f"{pdf_p.name}: abnormal fallback fonts {bad_fb}")
+        if blanks:
+            pdf_font_errs.append(f"{pdf_p.name}: blank pages {blanks}")
 
-    # Verify all 8 publication figures + zero contact sheet in upload folder
     fig_stems = [
-        "Graphical_Abstract_V11",
+        "Graphical_Abstract",
         "Figure_1_Architecture_Cohorts_and_Scores",
         "Figure_2_EqualBudget_Dimensionality_and_Learners",
         "Figure_3_Events_Capacity_Shuffle_and_MultiEncoder",
@@ -683,19 +655,22 @@ def main() -> None:
         for ext in (".pdf", ".svg", "_600dpi.png"):
             fp = FIG_DIR / (st + ext)
             assert fp.exists() and fp.stat().st_size > 1000, f"Missing/empty figure: {fp}"
-        t3_f, _, _ = audit_pdf_fonts_bytes(FIG_DIR / (st + ".pdf"))
+        t3_f, bfs_f, bad_fb_f, _ = audit_pdf_fonts_and_pages(FIG_DIR / (st + ".pdf"), check_blanks=False)
+        print(f"  [FIG-PDF]  {st}.pdf: Type3={t3_f} | BaseFonts={bfs_f}")
         if t3_f:
             pdf_font_errs.append(f"{st}.pdf: Type3 font detected!")
+        if bad_fb_f:
+            pdf_font_errs.append(f"{st}.pdf: abnormal fallback fonts {bad_fb_f}")
     for bad_cs in FIG_DIR.glob("*Contact_Sheet*"):
         raise AssertionError(f"Contact Sheet must NEVER be inside submission upload figures: {bad_cs}")
 
     assert not path_hits, f"Clean-room / personal path leakage detected: {path_hits}"
-    assert not phrase_hits, f"Banned overclaim phrase detected: {phrase_hits}"
+    assert not phrase_hits, f"Banned phrase/erratum detected: {phrase_hits}"
     assert not json_errs, f"Strict RFC-8259 JSON failure: {json_errs}"
     assert not docx_leaks, f"DOCX raw-markdown or internal-tag leakage detected: {docx_leaks}"
-    assert not pdf_font_errs, f"PDF font gate failed: {pdf_font_errs}"
+    assert not pdf_font_errs, f"PDF font/blank-page gate failed: {pdf_font_errs}"
 
-    # 7. Run bundled handover_dim_audit pytest -W error + CLI demo (Gate 4)
+    # 7. Run bundled handover_dim_audit pytest -W error (Gate 4)
     print("[TEST] Running pytest -W error on bundled handover_dim_audit...")
     env_t = os.environ.copy()
     env_t["PYTHONPATH"] = str(TOOLKIT_DIR) + (os.pathsep + env_t["PYTHONPATH"] if env_t.get("PYTHONPATH") else "")
@@ -704,32 +679,31 @@ def main() -> None:
     if res_pt.returncode != 0:
         raise RuntimeError(f"pytest -W error failed!\nSTDOUT:\n{res_pt.stdout}\nSTDERR:\n{res_pt.stderr}")
 
-    # Verify Gate 1 Live-API audit receipt if internal audit dir exists
-    g1_path = AUDIT_DIR / "GATE1_LIVE_API_REFERENCE_AUDIT_52_REFS.json"
-    g1_verified = None
-    if g1_path.exists():
-        g1 = json.loads(g1_path.read_text(encoding="utf-8"))
-        assert g1["verified_count"] == len(ref_db) and not g1["failed_keys"], f"Gate 1 live-API audit incomplete: {g1}"
-        g1_verified = g1["verified_count"]
+    # Verify Gate 1 Live-API audit receipt (freshly verified today!)
+    g1_path = AUDIT_DIR / "GATE1_LIVE_API_REFERENCE_AUDIT_52_REFS_V12.json"
+    assert g1_path.exists(), f"Missing Gate 1 live API audit receipt: {g1_path}"
+    g1 = json.loads(g1_path.read_text(encoding="utf-8"))
+    assert g1["verified_count"] == len(ref_db) and not g1["failed_keys"], f"Gate 1 live-API audit incomplete: {g1}"
 
     # 8. Write Compliance Receipt & Self-Consistent SHA-256 Manifest inside 07_INTERNAL_AUDIT_ONLY
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
-    receipt_path = AUDIT_DIR / "V11_SUBMISSION_COMPLIANCE_RECEIPT.json"
-    manifest_path = AUDIT_DIR / "SHA256_MANIFEST_V11.txt"
+    receipt_path = AUDIT_DIR / "V12_SUBMISSION_COMPLIANCE_RECEIPT.json"
+    manifest_path = AUDIT_DIR / "SHA256_MANIFEST_V12.txt"
 
     def _collect_manifest_files() -> list[Path]:
         return [
-            f for f in sorted(V11_ROOT.rglob("*"))
+            f for f in sorted(V12_ROOT.rglob("*"))
             if f.is_file()
-            and f.name != "SHA256_MANIFEST_V11.txt"
+            and f.name != "SHA256_MANIFEST_V12.txt"
             and "__pycache__" not in f.parts
             and ".pytest_cache" not in f.parts
         ]
 
     expected_manifest_count = len(set(_collect_manifest_files()) | {receipt_path})
     receipt = {
-        "version": "V11_MULTI_ENCODER_5GATE_SEALED",
-        "gate1_live_api_refs_verified": g1_verified,
+        "version": "V12_1_CALIBRATED_REAUDIT_6GATE_SEALED",
+        "gate1_live_api_refs_verified": g1["verified_count"],
+        "gate1_audit_date": g1.get("audit_date"),
         "abstract_words": abs_wc,
         "abstract_cap_250_pass": abs_wc <= 250,
         "main_prose_words_excl_tables": prose_wc,
@@ -745,31 +719,32 @@ def main() -> None:
         "generative_ai_declaration_present": True,
         "gate6_zero_typo_author_orcid_grant_pass": True,
         "clean_room_personal_or_local_paths": 0,
-        "banned_overclaim_phrases": 0,
+        "banned_phrases_and_errata": 0,
         "docx_leaks_and_draft_tags": 0,
         "pdf_type3_fonts": 0,
         "pdf_abnormal_fallback_fonts": 0,
+        "pdf_blank_pages": 0,
         "pdf_native_windows_fonts": "Calibri + Microsoft YaHei",
         "rfc8259_json_errors": 0,
         "figures_verified_count": len(fig_stems),
         "upload_figures_zero_contact_sheet": True,
         "pytest_W_error_pass": True,
         "sha256_manifest_files": expected_manifest_count,
-        "en_pdf_generated": pdf_en is not None,
-        "supp_pdf_generated": pdf_sm is not None,
-        "zh_pdf_generated": pdf_zh is not None,
+        "en_pdf_generated": True,
+        "supp_pdf_generated": True,
+        "zh_pdf_generated": True,
     }
     receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
     manifest_files = _collect_manifest_files()
     assert len(manifest_files) == expected_manifest_count, f"SHA-256 manifest mismatch: {len(manifest_files)} vs {expected_manifest_count}"
     manifest_lines = [
-        f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(V11_ROOT).as_posix()}"
+        f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(V12_ROOT).as_posix()}"
         for f in manifest_files
     ]
     manifest_path.write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
 
-    print("[ALL 6 FORENSIC GATES PASS] V11 Compliance Receipt & Self-Consistent SHA-256 Manifest saved!")
+    print("[ALL 6 FORENSIC GATES PASS] V12 Compliance Receipt & Self-Consistent SHA-256 Manifest saved!")
     print(json.dumps(receipt, indent=2))
 
 

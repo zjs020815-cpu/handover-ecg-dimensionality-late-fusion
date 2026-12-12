@@ -1,4 +1,4 @@
-#!/usr/bin/env Rscript
+﻿#!/usr/bin/env Rscript
 # v10_01b_verify_hc3_in_R.R
 # Independent cross-language verification of true leverage-inflated HC3 standard
 # errors using R sandwich::vcovHC(..., type = "HC3") across all V10 primary strata.

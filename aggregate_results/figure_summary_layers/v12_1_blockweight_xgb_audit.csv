@@ -1,0 +1,13 @@
+benchmark,arm,test_auroc,test_logloss,delta_auroc_vs_k0,delta_auroc_ci,delta_auroc_p,delta_ll_model_minus_k0,delta_ll_p,delta_auroc_vs_iso64,delta_auroc_vs_iso64_p,delta_ll_vs_iso64,delta_ll_vs_iso64_p,ecg_split_share_pct,selected_w_ecg
+MIMIC_1Lead_ECGFounder,Tuned_XGB_k0,0.78445,0.17491,0.0,Ref,1.0,0.0,1.0,,,,,0.0,
+MIMIC_1Lead_ECGFounder,Isotropic_XGB_k64,0.74241,0.18115,-0.04204,-0.0685 to -0.0159,0.003,0.00623,0.009,,,,,48.37,
+MIMIC_1Lead_ECGFounder,BlockWeight_XGB_k64,0.77441,0.17705,-0.01004,-0.0197 to -0.0003,0.047,0.00214,0.039,0.03199,0.002,-0.0041,0.007,19.47,"[0.01, 0.1, 0.1, 0.25, 0.01]"
+MIMIC_1Lead_ECGFounder,StrongDownwt_XGB_w0.01,0.78337,0.17575,-0.00108,-0.0075 to 0.0053,0.721,0.00083,0.164,0.04095,0.003,-0.0054,0.01,6.4,
+MIMIC_12Lead_ECGFounder,Tuned_XGB_k0,0.78445,0.17491,0.0,Ref,1.0,0.0,1.0,,,,,0.0,
+MIMIC_12Lead_ECGFounder,Isotropic_XGB_k64,0.76598,0.18126,-0.01847,-0.0411 to 0.0041,0.106,0.00634,0.004,,,,,51.12,
+MIMIC_12Lead_ECGFounder,BlockWeight_XGB_k64,0.77787,0.17796,-0.00658,-0.0182 to 0.0051,0.245,0.00305,0.006,0.01189,0.07,-0.0033,0.007,20.71,"[0.25, 0.25, 0.05, 0.01, 0.01]"
+MIMIC_12Lead_ECGFounder,StrongDownwt_XGB_w0.01,0.78427,0.17557,-0.00018,-0.0080 to 0.0075,0.97,0.00065,0.328,0.01829,0.112,-0.00569,0.006,5.35,
+VitalDB_1Lead_ECGFounder,Tuned_XGB_k0,0.8091,0.18615,0.0,Ref,1.0,0.0,1.0,,,,,0.0,
+VitalDB_1Lead_ECGFounder,Isotropic_XGB_k64,0.80168,0.18972,-0.00742,-0.0249 to 0.0101,0.407,0.00357,0.282,,,,,48.02,
+VitalDB_1Lead_ECGFounder,BlockWeight_XGB_k64,0.80626,0.18944,-0.00284,-0.0155 to 0.0094,0.65,0.00329,0.173,0.00458,0.449,-0.00028,0.901,21.1,"[0.01, 0.25, 0.01, 0.25, 0.01]"
+VitalDB_1Lead_ECGFounder,StrongDownwt_XGB_w0.01,0.80555,0.18798,-0.00355,-0.0163 to 0.0092,0.591,0.00183,0.446,0.00387,0.31,-0.00174,0.164,35.36,
