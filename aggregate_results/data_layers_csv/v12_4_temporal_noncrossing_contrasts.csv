@@ -1,0 +1,13 @@
+design,contrast,delta_ll,delta_ll_ci_lo,delta_ll_ci_hi,delta_ll_p,delta_auroc,delta_auroc_p,delta_nb_10pct,delta_nb_10pct_ci_lo,delta_nb_10pct_ci_hi,delta_nb_10pct_p
+Primary_AnchorYearGroup_3043_1668_906,InterceptRecal_vs_Unadapted,-0.003267,-0.005965,-0.000518,0.015,0.0,1.0,0.00098,-0.00246,0.0038,0.505
+Primary_AnchorYearGroup_3043_1668_906,InterceptRecal_vs_UncalECG,-0.003191,-0.005938,-0.000435,0.022,-0.00137,0.309,0.00258,-0.00012,0.00478,0.061
+Primary_AnchorYearGroup_3043_1668_906,JointRecalECG_vs_InterceptRecal,-8.6e-05,-0.000399,0.000223,0.613,0.00137,0.309,-0.00025,-0.00061,0.0,0.263
+Primary_AnchorYearGroup_3043_1668_906,LogisticRecal_vs_Unadapted,-0.003276,-0.005982,-0.000497,0.019,0.0,1.0,0.00098,-0.00246,0.0038,0.505
+Strict_NonCrossing_2405_1477_906,InterceptRecal_vs_Unadapted,-0.004732,-0.007971,-0.001401,0.004,0.0,1.0,0.0027,-0.00012,0.00478,0.058
+Strict_NonCrossing_2405_1477_906,InterceptRecal_vs_UncalECG,-0.004645,-0.007929,-0.001261,0.006,-0.00171,0.146,0.00282,0.00012,0.00491,0.046
+Strict_NonCrossing_2405_1477_906,JointRecalECG_vs_InterceptRecal,-0.000416,-0.001696,0.000805,0.529,0.00202,0.112,0.00012,0.0,0.00037,0.725
+Strict_NonCrossing_2405_1477_906,LogisticRecal_vs_Unadapted,-0.005075,-0.008675,-0.001314,0.006,0.0,1.0,0.00294,0.00012,0.00515,0.038
+Strict_NonCrossing_EvalLe2019_2405_1477_878,InterceptRecal_vs_Unadapted,-0.004219,-0.007609,-0.000637,0.022,0.0,1.0,0.00253,-0.00038,0.00468,0.074
+Strict_NonCrossing_EvalLe2019_2405_1477_878,InterceptRecal_vs_UncalECG,-0.004126,-0.00761,-0.000488,0.024,-0.00174,0.147,0.00266,-0.00013,0.00481,0.062
+Strict_NonCrossing_EvalLe2019_2405_1477_878,JointRecalECG_vs_InterceptRecal,-0.000328,-0.001668,0.001081,0.615,0.00206,0.099,0.00013,0.0,0.00038,0.737
+Strict_NonCrossing_EvalLe2019_2405_1477_878,LogisticRecal_vs_Unadapted,-0.004466,-0.008417,-0.000441,0.028,0.0,1.0,0.00278,-0.0,0.00494,0.054

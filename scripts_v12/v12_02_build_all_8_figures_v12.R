@@ -7,10 +7,16 @@
 #   1. Figure_1_Architecture_Cohorts_and_Scores
 #   2. Figure_2_EqualBudget_Dimensionality_and_Learners
 #   3. Figure_3_Events_Capacity_Shuffle_and_MultiEncoder
-#   4. Figure_4_Normotensive_Dissection_MachineECG_and_LVEF
-#   5. Figure_5_DCA_Recalibration_Rescue_and_Fairness
-#   6. Supplementary_Figure_S1_Governance_IPOW_and_Gamma
-#   7. Supplementary_Figure_S2_Ablation_SupervisedProj_and_Profiles
+#   4. Figure_4_DCA_Recalibration_Rescue_and_Fairness
+#   5. Supplementary_Figure_S1_Governance_IPOW_and_Gamma
+#   6. Supplementary_Figure_S2_Ablation_SupervisedProj_and_Profiles
+#   7. Supplementary_Figure_S3_Normotensive_Dissection_MachineECG_and_LVEF
+#
+# Portable path resolution:
+#   Accepts --data-dir=<path> and --out-dir=<path> CLI arguments or
+#   STUDY43_DATA_DIR / STUDY43_FIG_OUT_DIR env vars, and automatically detects
+#   05_LOCKED_TABLES_AND_RESULTS (internal workspace), Source_Data_Locked_Aggregates
+#   (submission ZIP), or aggregate_results (GitHub repository).
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -34,16 +40,53 @@ get_script_dir <- function() {
   }
   return(normalizePath(getwd(), winslash = "/", mustWork = FALSE))
 }
-default_root <- normalizePath(file.path(get_script_dir(), "..", ".."), winslash = "/", mustWork = FALSE)
+cli_args <- commandArgs(trailingOnly = TRUE)
+get_cli_arg <- function(prefix) {
+  hit <- grep(paste0("^", prefix), cli_args, value = TRUE)
+  if (length(hit) > 0) return(sub(paste0("^", prefix), "", hit[1]))
+  return("")
+}
+script_dir <- get_script_dir()
+default_root <- normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = FALSE)
 v12_root <- Sys.getenv("STUDY43_V12_ROOT", unset = "")
 if (!nzchar(v12_root)) v12_root <- default_root
 
-dl_dir   <- file.path(v12_root, "05_LOCKED_TABLES_AND_RESULTS", "data_layers_csv")
-res_dir  <- file.path(v12_root, "05_LOCKED_TABLES_AND_RESULTS", "results_locked")
-fig_pub  <- file.path(v12_root, "02_SUBMISSION_UPLOAD_READY", "figures")
-fig_edit <- file.path(v12_root, "04_FIGURES_MASTER_EDITABLE")
-dir.create(fig_pub, recursive = TRUE, showWarnings = FALSE)
-dir.create(fig_edit, recursive = TRUE, showWarnings = FALSE)
+data_dir <- get_cli_arg("--data-dir=")
+if (!nzchar(data_dir)) data_dir <- Sys.getenv("STUDY43_DATA_DIR", unset = "")
+if (!nzchar(data_dir)) {
+  candidates <- c(
+    file.path(v12_root, "05_LOCKED_TABLES_AND_RESULTS"),
+    file.path(script_dir, "..", "Source_Data_Locked_Aggregates"),
+    file.path(script_dir, "..", "aggregate_results"),
+    file.path(getwd(), "Source_Data_Locked_Aggregates"),
+    file.path(getwd(), "aggregate_results"),
+    file.path(getwd(), "05_LOCKED_TABLES_AND_RESULTS")
+  )
+  found <- candidates[dir.exists(file.path(candidates, "data_layers_csv")) & dir.exists(file.path(candidates, "results_locked"))]
+  if (length(found) == 0) {
+    stop("Could not locate aggregate data directory containing data_layers_csv/ and results_locked/. Pass --data-dir=<path> or set STUDY43_DATA_DIR.")
+  }
+  data_dir <- normalizePath(found[1], winslash = "/", mustWork = TRUE)
+} else {
+  data_dir <- normalizePath(data_dir, winslash = "/", mustWork = TRUE)
+}
+dl_dir  <- file.path(data_dir, "data_layers_csv")
+res_dir <- file.path(data_dir, "results_locked")
+
+out_override <- get_cli_arg("--out-dir=")
+if (!nzchar(out_override)) out_override <- Sys.getenv("STUDY43_FIG_OUT_DIR", unset = "")
+if (nzchar(out_override)) {
+  out_dirs <- c(normalizePath(out_override, winslash = "/", mustWork = FALSE))
+} else if (dir.exists(file.path(v12_root, "02_SUBMISSION_UPLOAD_READY"))) {
+  out_dirs <- c(
+    file.path(v12_root, "02_SUBMISSION_UPLOAD_READY", "figures"),
+    file.path(v12_root, "04_FIGURES_MASTER_EDITABLE")
+  )
+} else {
+  out_dirs <- c(file.path(getwd(), "rebuilt_figures"))
+}
+for (od in out_dirs) dir.create(od, recursive = TRUE, showWarnings = FALSE)
+cat(sprintf("Input data dir : %s\nOutput dir(s)  : %s\n", data_dir, paste(out_dirs, collapse = ", ")))
 
 master   <- fromJSON(file.path(res_dir, "MASTER_V10_PURE8PC_LOCKED.json"), simplifyVector = FALSE)
 j_m1_m   <- fromJSON(file.path(res_dir, "r1_01_dim_tuning_mimic.json"), simplifyVector = FALSE)
@@ -116,7 +159,7 @@ theme_v12 <- function(bsize = 7.4) {
 }
 
 save_pub_figure <- function(plot_obj, stem, w_mm, h_mm) {
-  for (out_d in c(fig_pub, fig_edit)) {
+  for (out_d in out_dirs) {
     grDevices::cairo_pdf(file.path(out_d, paste0(stem, ".pdf")), width = w_mm / 25.4, height = h_mm / 25.4, bg = "white", family = FONT_FAM)
     print(plot_obj)
     dev.off()
@@ -151,11 +194,11 @@ ga_left <- ggplot() +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 2.60, ymax = 4.65, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.5) +
   annotate("text", x = 5, y = 4.15, label = "5-Gate Open-Source Audit Toolkit", fontface = "bold", size = 2.10, color = C_TEAL, family = FONT_FAM) +
-  annotate("text", x = 5, y = 3.25, label = "handover_dim_audit (MIT, pytest -W error 7/7 pass)\nLeakage | Dim + Configurable Shuffle | Cal-Gated Offset\nOut-of-Time Recalibration ROI | TRIPOD+AI Fairness", size = 1.62, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 3.25, label = "handover_dim_audit (MIT, pytest -W error 10/10 pass)\nLeakage (blocks Gate 4) | Dim + Shuffle | Cal-Gated\nTemporal Recal ROI | TRIPOD+AI Fairness", size = 1.60, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 0.25, ymax = 2.10, fill = "#FFF7ED", color = C_AMBER, linewidth = 0.5) +
   annotate("text", x = 5, y = 1.62, label = "Core Governance Finding", fontface = "bold", size = 2.05, color = C_AMBER, family = FONT_FAM) +
-  annotate("text", x = 5, y = 0.85, label = sprintf("1-param tabular recalibration halves |CITL| & improves\nlog-loss (P=%.3f vs unadapted; P=%.3f vs uncal ECG)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.64, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 0.85, label = sprintf("1-param recal halves |CITL| & cuts log-loss (P=%.3f vs\nunad.; P=%.3f vs uncal ECG; Joint+ECG P=0.613)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.58, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
   labs(title = "1. Multi-Encoder & Governance Scope") +
   theme_void(base_family = FONT_FAM) +
   theme(plot.title = element_text(size = 7.7, face = "bold", color = C_INK, margin = margin(b = 3), family = FONT_FAM),
@@ -179,7 +222,7 @@ ga_mid <- ggplot(ga_curve, aes(x = kf, y = val, color = series, linetype = serie
   annotate("point", x = "64", y = bl_m64$test_auroc[1], color = C_VIOLET, shape = 18, size = 2.8) +
   annotate("text", x = "64", y = bl_m64$test_auroc[1] - 0.0055, hjust = 0.05, label = paste0("BlockReg LR: ", fmt_halfup(bl_m64$test_auroc[1], 3)), size = 1.82, fontface = "bold", color = C_VIOLET, family = FONT_FAM) +
   annotate("text", x = "128", y = 0.8035, label = "8-PC Late Fusion: 0.796", size = 1.92, fontface = "bold", color = C_TEAL, family = FONT_FAM) +
-  annotate("text", x = "64", y = 0.706, label = sprintf("Real ECG degrades %.1fx more\nthan 30-seed noise (k=64, full PCA)", sh_m_ratio), size = 1.74, fontface = "bold", color = C_CRIM, lineheight = 1.05, family = FONT_FAM) +
+  annotate("text", x = "64", y = 0.706, label = "Locked-test real vs 30-seed shuf\n(k=64, full PCA; single-split)", size = 1.72, fontface = "bold", color = C_CRIM, lineheight = 1.05, family = FONT_FAM) +
   scale_color_manual(values = c("Real ECG (Fixed 70/30)" = C_CRIM, "Real ECG (Tuned OptBlend)" = C_NAVY, "Shuffled ECG (3-seed sweep)" = C_SLATE), name = NULL) +
   scale_linetype_manual(values = c("Real ECG (Fixed 70/30)" = "solid", "Real ECG (Tuned OptBlend)" = "solid", "Shuffled ECG (3-seed sweep)" = "dashed"), name = NULL) +
   scale_shape_manual(values = c("Real ECG (Fixed 70/30)" = 16, "Real ECG (Tuned OptBlend)" = 15, "Shuffled ECG (3-seed sweep)" = 21), name = NULL) +
@@ -306,8 +349,8 @@ p1c <- ggplot(df_lt_hist, aes(x = bin_mid_hr, y = count)) +
   annotate("text", x = 6.0,  y = 1320, label = "< 12 h (6.1%)", size = 2.1, fontface = "bold", color = C_NAVY, family = FONT_FAM) +
   annotate("text", x = 15.0, y = 1320, label = "12–18 h (21.3%)", size = 2.1, fontface = "bold", color = C_NAVY, family = FONT_FAM) +
   annotate("text", x = 21.2, y = 1320, label = "18–24 h (72.6%)", size = 2.1, fontface = "bold", color = C_CRIM, family = FONT_FAM) +
-  annotate("label", x = 0.4, y = 1040, hjust = 0, vjust = 1, size = 1.9, fill = "white", color = C_SLATE, linewidth = 0.25, family = FONT_FAM,
-           label = "MIMIC-IV: 0/5,617 post-T0 leaks\n(median 19.3 h before T0)\nVitalDB: 0/5,149 post-opend samples\n(cutoff ≥ 1.0 s before opend)") +
+  annotate("label", x = 0.4, y = 1040, hjust = 0, vjust = 1, size = 1.85, fill = "white", color = C_SLATE, linewidth = 0.25, family = FONT_FAM,
+           label = "MIMIC-IV: 0/5,617 post-T0 DB records\n(med 19.3 h pre-T0; <2h excl. invariant)\nVitalDB: 0/5,149 post-opend samples\n(cutoff ≥ 1.0 s before opend)") +
   scale_x_continuous(breaks = seq(0, 24, 4), limits = c(0, 25.0)) +
   scale_y_continuous(limits = c(0, 1440), expand = c(0, 0)) +
   labs(title = "c   Pre-Handover ECG Lead-Time Distribution",
@@ -679,16 +722,16 @@ p_fig3 <- wrap_elements(full = (p3a | p3b)) / wrap_elements(full = (p3c | p3d)) 
 save_pub_figure(p_fig3, "Figure_3_Events_Capacity_Shuffle_and_MultiEncoder", 216, 168)
 
 # ==============================================================================
-# 4. FIGURE 4: NORMOTENSIVE BLACK-BOX DISSECTION (214 x 164 mm)
+# 7B. SUPPLEMENTARY FIGURE S3: EXPLORATORY NORMOTENSIVE DISSECTION (214 x 164 mm)
 # ==============================================================================
-cat("[4/7] Building Figure 4 (Normotensive Machine-ECG + Baseline Pre-T0 LVEF Dissection)...\n")
+cat("[4/7] Building Supplementary Figure S3 (Exploratory Normotensive Machine-ECG + Pre-T0 LVEF)...\n")
 prof_mm <- read_csv(file.path(dl_dir, "r1_03_machine_ecg_normo_profile.csv"), show_col_types = FALSE)
 
 dis_df <- bind_rows(
   prof_mm %>% filter(metric %in% c("mm_sinus", "mm_paced", "mm_af_afl", "mm_qrs_ms", "mm_pr_ms", "mm_qtcf_ms", "mm_bbb_ivcd", "mm_stt_abn", "mm_hr_bpm")) %>%
     transmute(
       label = recode(metric,
-                     "mm_sinus" = "Sinus rhythm (46.5% vs 94.4%)",
+                     "mm_sinus" = "Machine-labeled sinus (46.5% vs 94.4%)",
                      "mm_paced" = "Ventricular/atrial paced (22.7% vs 2.3%)",
                      "mm_af_afl" = "AF / atrial flutter (17.3% vs 0.9%)",
                      "mm_qrs_ms" = "QRS duration (102 vs 92 ms)",
@@ -716,8 +759,8 @@ p4a <- ggplot(dis_df, aes(x = smd, y = label, color = domain, shape = domain)) +
   scale_color_manual(values = c("12-Lead Machine ECG (n=1,147)" = C_CRIM, "Baseline Pre-T0 ECHO (n=620; med 5.9d pre-T0)" = C_TEAL), name = NULL) +
   scale_shape_manual(values = c("12-Lead Machine ECG (n=1,147)" = 16, "Baseline Pre-T0 ECHO (n=620; med 5.9d pre-T0)" = 18), name = NULL) +
   scale_x_continuous(limits = c(-1.62, 1.02), breaks = seq(-1.5, 0.75, 0.5)) +
-  labs(title = "a   Black-Box Dissection (MIMIC-IV Normotensive)",
-       subtitle = "53.5% non-sinus (10x paced, 19x AF); median LVEF 55% vs 55% (P=0.448)",
+  labs(title = "a   Exploratory Dissection (MIMIC-IV Normotensive)",
+       subtitle = "53.5% unlabeled as sinus (10x paced, 19x AF); med LVEF 55% vs 55% (P=0.448)",
        x = "Signed SMD (High ≥ Q75 vs Low < Q75 8-PC score)", y = NULL) +
   theme_v12(7.0) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3))
@@ -735,7 +778,7 @@ lad_df <- tibble::tribble(
   "ECHO-180d: + Continuous LVEF (n=620)",           att_e$E1_Echo180d_Stage2_plus_LVEF_cont$or, att_e$E1_Echo180d_Stage2_plus_LVEF_cont$ci_lo, att_e$E1_Echo180d_Stage2_plus_LVEF_cont$ci_hi, att_e$E1_Echo180d_Stage2_plus_LVEF_cont$p_plrt, "Baseline ECHO Ladder",
   "Restrict Preserved LVEF ≥50% (n=472)",           att_e$E8_Restrict_PreservedLVEF_ge50_Stage2Adj$or, att_e$E8_Restrict_PreservedLVEF_ge50_Stage2Adj$ci_lo, att_e$E8_Restrict_PreservedLVEF_ge50_Stage2Adj$ci_hi, att_e$E8_Restrict_PreservedLVEF_ge50_Stage2Adj$p_plrt, "Baseline ECHO Ladder",
   "ECHO + 6 Selected Machine ECG (n=596)",          att_e$E7_EchoMM_Stage2_plus_LVEF_plus_FullMachineECG$or, att_e$E7_EchoMM_Stage2_plus_LVEF_plus_FullMachineECG$ci_lo, att_e$E7_EchoMM_Stage2_plus_LVEF_plus_FullMachineECG$ci_hi, att_e$E7_EchoMM_Stage2_plus_LVEF_plus_FullMachineECG$p_plrt, "Baseline ECHO Ladder",
-  sprintf("2017-2019 Temporal Holdout (n=%d, %d ev)", j_t523$temporal_normo_firth$n_normo, j_t523$temporal_normo_firth$events_normo), t523_s2$or, t523_s2$ci_lo, t523_s2$ci_hi, t523_s2$p_plrt, "Non-Replication Control"
+  sprintf("2017-2019 Anchor-Year Holdout (n=%d, %d ev)", j_t523$temporal_normo_firth$n_normo, j_t523$temporal_normo_firth$events_normo), t523_s2$or, t523_s2$ci_lo, t523_s2$ci_hi, t523_s2$p_plrt, "Non-Replication Control"
 ) %>% mutate(step = factor(step, levels = rev(step)))
 
 p4b <- ggplot(lad_df, aes(x = or, y = step, color = grp, shape = grp)) +
@@ -801,14 +844,14 @@ p4d <- ggplot(df_f3c, aes(x = clean_lbl, y = rate_pct, fill = cohort)) +
   theme_v12(7.0) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3))
 
-p_fig4 <- (p4a | p4b) / (p4c | p4d) + plot_layout(heights = c(1.06, 1.0))
-save_pub_figure(p_fig4, "Figure_4_Normotensive_Dissection_MachineECG_and_LVEF", 214, 164)
+p_s3 <- (p4a | p4b) / (p4c | p4d) + plot_layout(heights = c(1.06, 1.0))
+save_pub_figure(p_s3, "Supplementary_Figure_S3_Normotensive_Dissection_MachineECG_and_LVEF", 214, 164)
 
 # ==============================================================================
-# 5. FIGURE 5: CONTINUOUS MULTI-THRESHOLD DCA, DIRECT STAGE 3 vs STAGE 2 TRIAGE,
+# 4. FIGURE 4: CONTINUOUS MULTI-THRESHOLD DCA, DIRECT STAGE 3 vs STAGE 2 TRIAGE,
 #              FAIRNESS & EQUAL-BUDGET FULL KDIGO (216 x 168 mm)
 # ==============================================================================
-cat("[5/7] Building Figure 5 (Multi-Threshold DCA, Direct Stage 3 vs Stage 2 Triage, Fairness & Full KDIGO)...\n")
+cat("[5/7] Building Figure 4 (Multi-Threshold DCA, Direct Stage 3 vs Stage 2 Triage, Fairness & Full KDIGO)...\n")
 dca_plot <- v12_dca %>%
   filter(threshold_pct >= 5.0, threshold_pct <= 20.0,
          arm %in% c("unadapted", "intercept_only", "ecg_only_additive", "joint_recal_plus_ecg")) %>%
@@ -823,19 +866,19 @@ nb10_ecg_val <- (v12_dca %>% filter(abs(threshold_pct - 10.0) < 1e-6, arm == "ec
 p5a <- ggplot(dca_plot, aes(x = threshold_pct, y = nb_per100, color = arm_lbl, linetype = arm_lbl)) +
   geom_vline(xintercept = 10.0, linetype = "dashed", color = C_HAIR, linewidth = 0.5) +
   geom_line(linewidth = 0.78) +
-  annotate("label", x = 19.8, y = 1.78, hjust = 1, vjust = 1, size = 1.68, fill = "#F8FAFC", color = C_INK, linewidth = 0.25, family = FONT_FAM,
-           label = sprintf("2017–19 Proper Scoring (n=906, 37 ev; ΔLL = Model − Ref):\n1-Param Recal vs Unadapted: ΔLL %+.4f (P=%.3f)\n1-Param Recal vs Uncal ECG: ΔLL %+.4f (P=%.3f)\nNB@10%%: %.3f vs %.3f (P=%.3f; CI crosses 0)",
+  annotate("label", x = 19.8, y = 1.78, hjust = 1, vjust = 1, size = 1.64, fill = "#F8FAFC", color = C_INK, linewidth = 0.25, family = FONT_FAM,
+           label = sprintf("2017–19 Anchor-Year Sensitivity (n=906, 37 ev; ΔLL = Model − Ref):\n1-Param Recal vs Unadapted: ΔLL %+.4f (P=%.3f; non-cross P=0.004)\n1-Param Recal vs Uncal ECG: ΔLL %+.4f (P=%.3f; non-cross P=0.006)\nJoint+ECG vs Recal: ΔLL -0.0001 (P=0.613) | NB@10%% P=%.3f",
                            -rec_ll_u$delta_ll_pos_better[1], rec_ll_u$delta_ll_p[1],
                            -rec_ll_e$delta_ll_pos_better[1], rec_ll_e$delta_ll_p[1],
-                           nb10_int_val, nb10_ecg_val, rec_ll_e$delta_nb10_p[1])) +
+                           rec_ll_e$delta_nb10_p[1])) +
   scale_color_manual(values = c("1-Param Tabular Intercept Recal" = C_TEAL, "Joint Recal + 8-PC ECG" = C_NAVY,
                                 "Unadapted Stage 2" = C_SLATE, "Uncalibrated +8-PC ECG" = C_CRIM), name = NULL) +
   scale_linetype_manual(values = c("1-Param Tabular Intercept Recal" = "solid", "Joint Recal + 8-PC ECG" = "dashed",
                                    "Unadapted Stage 2" = "dotdash", "Uncalibrated +8-PC ECG" = "solid"), name = NULL) +
   scale_x_continuous(breaks = c(5, 7.5, 10, 12.5, 15, 17.5, 20), limits = c(5, 20.2)) +
   scale_y_continuous(limits = c(0.40, 1.92), breaks = seq(0.4, 1.8, 0.2)) +
-  labs(title = "a   Out-of-Time 2017–2019 Multi-Threshold DCA (5%–20%)",
-       subtitle = "Leads unadapted & uncal ECG at 7.5–15%; Treat-All/None < 0.4",
+  labs(title = "a   Anchor-Year 2017–2019 Multi-Threshold DCA (5%–20%)",
+       subtitle = "Leads unadapted & uncal ECG (7.5–15%); Joint+ECG matches recal alone",
        x = "Decision risk threshold (%)", y = "Net Benefit (per 100 handovers)") +
   theme_v12(6.8) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3)) +
@@ -943,8 +986,8 @@ p5d <- ggplot(sec_v12, aes(x = auroc, y = bench, color = m, shape = m)) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3)) +
   guides(color = guide_legend(ncol = 2))
 
-p_fig5 <- wrap_elements(full = (p5a | p5b)) / wrap_elements(full = (p5c | p5d)) + plot_layout(heights = c(1.04, 1.06))
-save_pub_figure(p_fig5, "Figure_5_DCA_Recalibration_Rescue_and_Fairness", 216, 168)
+p_fig4 <- wrap_elements(full = (p5a | p5b)) / wrap_elements(full = (p5c | p5d)) + plot_layout(heights = c(1.04, 1.06))
+save_pub_figure(p_fig4, "Figure_4_DCA_Recalibration_Rescue_and_Fairness", 216, 168)
 
 # ==============================================================================
 # 6. SUPPLEMENTARY FIGURE S1: GOVERNANCE, IPOW, ERA & 2,000-BOOT GAMMA (208 x 156 mm)
@@ -1007,7 +1050,7 @@ ps1d <- ggplot(gam_plot, aes(x = gamma, y = delta_ll, color = coh_lbl, linetype 
   scale_linetype_manual(values = c("MIMIC-IV" = "solid", "VitalDB (Pure 8-PC)" = "dashed"), name = NULL) +
   scale_shape_manual(values = c("MIMIC-IV" = 16, "VitalDB (Pure 8-PC)" = 21), name = NULL) +
   scale_y_continuous(limits = c(min(gam_plot$delta_ll) * 1.06, 0.065)) +
-  labs(title = "d   Extended Gate γ ∈ [0, 5.0] Boundary Sensitivity",
+  labs(title = "d   Extended Gate γ in [0, 5.0] Boundary Sensitivity",
        subtitle = "Cap binds; relaxing to 5.0 (P ≥ 0.107) or unconstrained CAL (P ≥ 0.231) null",
        x = "Calibration multiplier γ", y = "ΔCalibration log-loss (×10⁻³)") +
   theme_v12(7.0) + theme(legend.position = "top", legend.margin = margin(b = -4))

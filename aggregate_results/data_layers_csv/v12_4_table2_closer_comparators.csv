@@ -1,0 +1,11 @@
+cohort,tier,contrast,delta_auroc,ci_lo,ci_hi,p_unadjusted,delta_ll,p_ll_unadjusted
+MIMIC-IV,Primary_Holm4,Stage 3 minus Stage 2 (Clinical-only),0.00079,-0.00056,0.00215,0.267,-5.9e-05,0.612
+MIMIC-IV,Primary_Holm4,Stage 3 minus Fixed 64-PC Direct Concat,0.07196,0.03549,0.11008,0.0,-0.009293,0.004
+MIMIC-IV,Secondary_Closer_Comparator,Stage 3 minus 8-PC Direct Concat (same k=8),-0.00058,-0.01539,0.01251,0.996,-0.001232,0.318
+MIMIC-IV,Secondary_Closer_Comparator,Stage 3 minus 8-PC Fixed gamma=1 Late Fusion (gating isolation),0.00013,-0.00031,0.00057,0.542,-1.3e-05,0.562
+VitalDB,Primary_Holm4,Stage 3 minus Stage 2 (Clinical-only),0.00016,-0.00011,0.00049,0.253,2.3e-05,0.649
+VitalDB,Primary_Holm4,Stage 3 minus Fixed 64-PC Direct Concat,0.01747,-0.00231,0.03672,0.083,-0.005309,0.151
+VitalDB,Secondary_Closer_Comparator,Stage 3 minus 8-PC Direct Concat (same k=8),-0.0022,-0.01329,0.00774,0.681,0.000836,0.576
+VitalDB,Secondary_Closer_Comparator,Stage 3 minus 8-PC Fixed gamma=1 Late Fusion (gating isolation),5e-05,-0.0,0.00017,0.355,-5e-06,0.21
+MIMIC-IV,Secondary_Pure8PC_NoMeta,Pure 8-PC Stage 3 (no 2 meta vars) minus Stage 2,0.00058,-0.00046,0.00166,0.277,-3.7e-05,0.662
+MIMIC-IV,Secondary_Pure8PC_NoMeta,Pure 8-PC Stage 3 (no 2 meta vars) minus Primary Stage 3 (8-PC+2meta),-0.00021,-0.00074,0.00033,0.412,2.2e-05,0.447

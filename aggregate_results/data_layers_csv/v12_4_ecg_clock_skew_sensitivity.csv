@@ -1,0 +1,5 @@
+mode,n_test,ev_test,auroc_stage2,auroc_stage3,auroc_fixed64,dAUC_s3_vs_s2,p_s3_vs_s2,dAUC_s3_vs_64pc,p_s3_vs_64pc,dAUC_s3_vs_8pc_concat,p_s3_vs_8pc_concat,dAUC_s3_vs_8pc_ungated,p_s3_vs_8pc_ungated
+Full_Locked_Test,1124,58,0.79495,0.79574,0.72378,0.00079,0.268,0.07196,0.0,-0.00058,0.996,0.00013,0.558
+Exclude_lt_1h_LockedTest,1119,58,0.79536,0.79619,0.72409,0.00083,0.215,0.0721,0.0,-0.0005,0.988,0.00013,0.531
+Exclude_lt_2h_LockedTest,1105,55,0.78459,0.78549,0.71048,0.0009,0.197,0.07501,0.001,-0.0008,0.935,0.00014,0.569
+Full_Retrain_Exclude_lt_2h_AllSplits,1105,55,0.7845,0.78488,0.71432,0.00038,0.693,0.07056,0.0,,,0.00012,0.708

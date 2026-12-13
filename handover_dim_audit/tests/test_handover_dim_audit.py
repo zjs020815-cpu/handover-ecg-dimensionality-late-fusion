@@ -169,3 +169,71 @@ def test_full_five_gate_orchestrator_forwards_strata() -> None:
     )
     assert res["Gate1"]["status"] == "PASS"
     assert res["Gate3"]["fallback_identity_exact"] is True
+
+
+def test_orchestrator_uses_test_temporal_split_for_gate4() -> None:
+    from handover_dim_audit.gates import run_full_five_gate_audit
+
+    df, Xt, Em, pb = generate_synthetic_handover_cohort(
+        n_train=300, n_cal=100, n_test=150, d_tab=8, d_emb=32,
+        modality_signal_strength=0.0, test_intercept_shift=-0.4, qc_fail_rate=0.05, seed=105,
+    )
+    # Carve out a dedicated 40-patient test_temporal split from the tail of test (zero patient overlap)
+    te_idx = np.flatnonzero(df["split"].to_numpy() == "test")
+    df_t = df.copy()
+    df_t.loc[te_idx[-40:], "split"] = "test_temporal"
+
+    res = run_full_five_gate_audit(
+        df_t, Xt, Em, pb, k_grid=(0, 8, 16), n_pcs=4,
+        subgroup_cols=("sex",), shuffle_seeds=(1, 2),
+    )
+    assert res["Gate1"]["status"] == "PASS"
+    assert res["Gate4"]["eval_split_used"] == "test_temporal"
+    assert res["Gate4"]["eval_n"] == 40
+    assert res["Gate4"]["delta_ll_recal_minus_base"] is not None
+
+
+def test_orchestrator_blocks_gate4_when_gate1_fails() -> None:
+    from handover_dim_audit.gates import run_full_five_gate_audit
+
+    df, Xt, Em, pb = generate_synthetic_handover_cohort(
+        n_train=300, n_cal=100, n_test=150, d_tab=8, d_emb=32,
+        modality_signal_strength=0.0, test_intercept_shift=-0.4, qc_fail_rate=0.05, seed=106,
+    )
+    te_idx = np.flatnonzero(df["split"].to_numpy() == "test")
+    tr_idx = np.flatnonzero(df["split"].to_numpy() == "train")
+    df_leak = df.copy()
+    df_leak.loc[te_idx[-40:], "split"] = "test_temporal"
+    # Inject 1 overlapping patient between train and test_temporal
+    df_leak.loc[te_idx[-1], "group_id"] = df_leak.loc[tr_idx[0], "group_id"]
+
+    res = run_full_five_gate_audit(
+        df_leak, Xt, Em, pb, k_grid=(0, 8, 16), n_pcs=4,
+        subgroup_cols=("sex",), shuffle_seeds=(1, 2),
+    )
+    assert res["Gate1"]["status"] == "FAIL"
+    assert res["Gate1"]["cross_split_group_overlaps"]["test_temporal_train"] == 1
+    assert res["Gate4"]["status"] == "BLOCKED_BY_GATE1_LEAKAGE"
+    assert res["Gate4"]["delta_ll_recal_minus_base"] is None
+    assert res["overall_status"] == "BLOCKED_BY_GATE1_LEAKAGE"
+
+
+def test_gate5_returns_not_evaluated_when_subgroup_cols_missing() -> None:
+    from handover_dim_audit.gates import run_full_five_gate_audit
+
+    rng = np.random.default_rng(107)
+    y = rng.binomial(1, 0.2, size=100)
+    p = np.clip(0.2 + 0.1 * y, 0.05, 0.95)
+    r5_empty = audit_subgroup_fairness(y, p, {})
+    assert r5_empty["status"] == "NOT_EVALUATED"
+
+    df, Xt, Em, pb = generate_synthetic_handover_cohort(
+        n_train=250, n_cal=80, n_test=100, d_tab=8, d_emb=32,
+        modality_signal_strength=0.0, seed=108,
+    )
+    res = run_full_five_gate_audit(
+        df, Xt, Em, pb, k_grid=(0, 8), n_pcs=4,
+        subgroup_cols=("missing_col_a", "missing_col_b"), shuffle_seeds=(1,),
+    )
+    assert res["Gate5"]["status"] == "NOT_EVALUATED"
+    assert res["Gate5"]["missing_subgroup_cols"] == ["missing_col_a", "missing_col_b"]

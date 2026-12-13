@@ -255,10 +255,16 @@ def audit_gated_late_fusion_and_fallback(
     n_pcs: int = 8,
     n_splits: int = 5,
     cal_ll_gate_eps: float = 0.0,
+    p_base_temp: np.ndarray | None = None,
+    E_temp: np.ndarray | None = None,
+    qc_temp: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """
     Gate 3: Cross-fitted low-dimensional modality scalar score + anchored logistic offset late fusion
-    gated strictly on independent calibration-split ΔLogLoss, with exact fallback identity assertion.
+    gated strictly on independent calibration-split ΔLogLoss (binary on/off gate; standalone toolkit
+    uses fixed-slope logistic offset, whereas full Study43 paper scripts evaluate a 7-point gamma grid),
+    with exact fallback identity assertion. Optional temporal evaluation inputs (p_base_temp, E_temp,
+    qc_temp) are scored through the exact same frozen fold scalers/PCAs/probes for Gate 4.
     """
     y_tr = np.asarray(y_tr, dtype=np.int64)
     y_ca = np.asarray(y_ca, dtype=np.int64)
@@ -267,6 +273,10 @@ def audit_gated_late_fusion_and_fallback(
     qc_ca = np.asarray(qc_ca, dtype=np.int64)
     qc_te = np.asarray(qc_te, dtype=np.int64)
 
+    has_temp = (p_base_temp is not None) and (E_temp is not None)
+    p2_temp = safe_clip_prob(p_base_temp) if has_temp else None
+    qc_tp = np.asarray(qc_temp, dtype=np.int64) if (has_temp and qc_temp is not None) else (np.ones(len(E_temp), dtype=np.int64) if has_temp else None)
+
     p2_tr = safe_clip_prob(p_base_tr)
     p2_ca = safe_clip_prob(p_base_ca)
     p2_te = safe_clip_prob(p_base_te)
@@ -274,7 +284,7 @@ def audit_gated_late_fusion_and_fallback(
     outer_splits = list(GroupKFold(n_splits=n_splits).split(E_tr, y_tr, g_tr))
     prior_l = float(safe_logit(np.array([np.mean(y_tr)]))[0])
     oof_s = np.zeros(len(y_tr), dtype=np.float64)
-    ca_l, te_l = [], []
+    ca_l, te_l, tp_l = [], [], []
     k_eff = min(int(n_pcs), int(E_tr.shape[1]))
 
     for tr_i, va_i in outer_splits:
@@ -319,8 +329,18 @@ def audit_gated_late_fusion_and_fallback(
             st_v[ok_te] = safe_logit(clf.predict_proba(Z_te)[:, 1]) - prior_l
         te_l.append(st_v)
 
+        if has_temp:
+            assert E_temp is not None and qc_tp is not None
+            stp_v = np.zeros(len(E_temp), dtype=np.float64)
+            ok_tp = qc_tp == 1
+            if np.any(ok_tp):
+                Z_tp = np.clip(sc_z.transform(pca.transform(sc_e.transform(E_temp[ok_tp]))), -8.0, 8.0)
+                stp_v[ok_tp] = safe_logit(clf.predict_proba(Z_tp)[:, 1]) - prior_l
+            tp_l.append(stp_v)
+
     s_ca = np.mean(ca_l, axis=0)
     s_te = np.mean(te_l, axis=0)
+    s_tp = np.mean(tp_l, axis=0) if has_temp else None
 
     # Fit anchored offset logistic fusion strictly on OOF training predictions: logit(p) = a + logit(p_base) + gamma * s_mod
     lp_tr, lp_ca, lp_te = safe_logit(p2_tr), safe_logit(p2_ca), safe_logit(p2_te)
@@ -342,6 +362,16 @@ def audit_gated_late_fusion_and_fallback(
     gate_activated = delta_ll_cal > cal_ll_gate_eps
 
     p_gated_te = p_off_te.copy() if gate_activated else p2_te.copy()
+
+    preds_dict: dict[str, Any] = {"p_offset_te": p_off_te, "p_gated_te": p_gated_te, "s_te": s_te}
+    if has_temp:
+        assert p2_temp is not None and qc_tp is not None and s_tp is not None
+        lp_tp = safe_logit(p2_temp)
+        p_off_tp = np.where(qc_tp == 1, safe_clip_prob(expit(a_hat + lp_tp + g_hat * s_tp)), p2_temp)
+        p_gated_tp = p_off_tp.copy() if gate_activated else p2_temp.copy()
+        preds_dict["p_offset_temp"] = p_off_tp
+        preds_dict["p_gated_temp"] = p_gated_tp
+        preds_dict["s_temp"] = s_tp
 
     # Cryptographic exact fallback identity check on missing / QC-failed rows
     fb_mask = qc_te == 0
@@ -370,7 +400,7 @@ def audit_gated_late_fusion_and_fallback(
         "test_metrics_base": {k: round(v, 5) for k, v in calc_binary_metrics(y_te, p2_te).items()},
         "test_metrics_offset_ungated": {k: round(v, 5) for k, v in calc_binary_metrics(y_te, p_off_te).items()},
         "test_metrics_cal_gated": {k: round(v, 5) for k, v in calc_binary_metrics(y_te, p_gated_te).items()},
-        "predictions": {"p_offset_te": p_off_te, "p_gated_te": p_gated_te, "s_te": s_te},
+        "predictions": preds_dict,
     }
 
 
@@ -465,10 +495,25 @@ def audit_subgroup_fairness(
                     "cal_slope": round(m["cal_slope"], 3),
                 })
 
+    if len(subgroups) == 0 or len(rows) == 0:
+        status = "NOT_EVALUATED"
+        reason = "No requested subgroup columns were present in the evaluation dataset."
+    elif all(str(r["status"]).startswith("NE") for r in rows):
+        status = "NOT_EVALUATED_LOW_EVENTS"
+        reason = f"All subgroup strata fell below min_events={min_events}."
+    elif flagged_drift:
+        status = "WARN_SUBGROUP_DRIFT"
+        reason = None
+    else:
+        status = "PASS"
+        reason = None
+
     return {
         "gate": "Gate5_SubgroupFairnessTRIPODAI",
-        "status": "WARN_SUBGROUP_DRIFT" if flagged_drift else "PASS",
+        "status": status,
+        "reason": reason,
         "min_events_threshold": int(min_events),
+        "n_evaluated_strata": int(sum(1 for r in rows if not str(r["status"]).startswith("NE"))),
         "flagged_drift_strata": flagged_drift,
         "rows": rows,
     }
@@ -484,10 +529,22 @@ def run_full_five_gate_audit(
     subgroup_cols: tuple[str, ...] = ("sex", "age_group"),
     strata_col: str | None = None,
     shuffle_seeds: tuple[int, ...] = (101, 102, 103),
+    temporal_split: str | None = None,
 ) -> dict[str, Any]:
-    """Convenience orchestrator running all 5 gates end-to-end on a split-annotated dataset."""
+    """
+    Convenience orchestrator running all 5 gates end-to-end on a split-annotated dataset.
+
+    If `temporal_split` is specified (or a split named 'test_temporal' exists in df_meta['split']),
+    Gate 4 evaluates temporal recalibration ROI strictly on that temporal split rather than the
+    regular 'test' split. If Gate 1 fails (any cross-split overlap or timestamp violation), Gate 4
+    recommendations are blocked (status='BLOCKED_BY_GATE1_LEAKAGE') and top-level overall_status is
+    marked 'BLOCKED_BY_GATE1_LEAKAGE'.
+    """
     sp = df_meta["split"].astype(str).to_numpy()
     tr, ca, te = sp == "train", sp == "cal", sp == "test"
+    temp_name = temporal_split if temporal_split is not None else ("test_temporal" if np.any(sp == "test_temporal") else None)
+    tp_mask = (sp == temp_name) if (temp_name is not None and np.any(sp == temp_name)) else None
+
     y = df_meta["y"].to_numpy(dtype=np.int64)
     g = df_meta["group_id"].to_numpy()
     qc = df_meta["modality_qc"].to_numpy(dtype=np.int64) if "modality_qc" in df_meta.columns else np.ones(len(df_meta), dtype=np.int64)
@@ -512,16 +569,49 @@ def run_full_five_gate_audit(
         p_base[ca], E_mod[ca], qc[ca], y[ca],
         p_base[te], E_mod[te], qc[te], y[te],
         n_pcs=n_pcs,
+        p_base_temp=p_base[tp_mask] if tp_mask is not None else None,
+        E_temp=E_mod[tp_mask] if tp_mask is not None else None,
+        qc_temp=qc[tp_mask] if tp_mask is not None else None,
     )
-    g4 = audit_temporal_recalibration_roi(
-        p_base[ca], y[ca],
-        p_base[te], g3["predictions"]["p_offset_te"], y[te],
-    )
+    if g1["status"] != "PASS":
+        g4: dict[str, Any] = {
+            "gate": "Gate4_ProspectiveRecalibrationROI",
+            "status": "BLOCKED_BY_GATE1_LEAKAGE",
+            "eval_split_used": temp_name if tp_mask is not None else "test",
+            "eval_n": int(np.sum(tp_mask)) if tp_mask is not None else int(np.sum(te)),
+            "blocked_reason": "Gate 1 failed (cross-split patient overlap or timestamp violation); temporal recalibration recommendations are suppressed until split hygiene passes.",
+            "delta_ll_recal_minus_base": None,
+            "delta_ll_recal_minus_fused": None,
+            "delta_nb_recal_vs_fused": None,
+        }
+    elif tp_mask is not None:
+        g4 = audit_temporal_recalibration_roi(
+            p_base[ca], y[ca],
+            p_base[tp_mask], g3["predictions"]["p_offset_temp"], y[tp_mask],
+        )
+        g4["eval_split_used"] = temp_name
+        g4["eval_n"] = int(np.sum(tp_mask))
+    else:
+        g4 = audit_temporal_recalibration_roi(
+            p_base[ca], y[ca],
+            p_base[te], g3["predictions"]["p_offset_te"], y[te],
+        )
+        g4["eval_split_used"] = "test"
+        g4["eval_n"] = int(np.sum(te))
+
+    missing_sub_cols = [c for c in subgroup_cols if c not in df_meta.columns]
     sub_map = {c: df_meta.loc[te, c].to_numpy() for c in subgroup_cols if c in df_meta.columns}
     g5 = audit_subgroup_fairness(y[te], g3["predictions"]["p_gated_te"], sub_map)
+    g5["missing_subgroup_cols"] = missing_sub_cols
 
     g3_clean = {k: v for k, v in g3.items() if k != "predictions"}
+    overall_status = "BLOCKED_BY_GATE1_LEAKAGE" if g1["status"] != "PASS" else (
+        "FAIL" if g3_clean["status"] != "PASS" else (
+            "WARN" if (g2["status"] != "PASS" or g5["status"] not in ("PASS",)) else "PASS"
+        )
+    )
     return {
+        "overall_status": overall_status,
         "Gate1": g1,
         "Gate2": g2,
         "Gate3": g3_clean,
