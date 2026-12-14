@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
-# v12_02_build_all_8_figures_v12.R
-# Builds all 8 publication-grade multi-panel V12 figures (PDF + SVG + 600-DPI PNG)
+# v13_02_build_all_10_figures_v13.R
+# Builds all 10 publication-grade multi-panel V13 figures (Graphical Abstract + Figures 1-5 + Supp Figs S1-S4) (PDF + SVG + 600-DPI PNG)
 # using strictly native Windows Calibri typography and strictly portable relative paths:
 #   0. Graphical_Abstract
 #   1. Figure_1_Architecture_Cohorts_and_Scores
@@ -48,7 +48,7 @@ get_cli_arg <- function(prefix) {
 }
 script_dir <- get_script_dir()
 default_root <- normalizePath(file.path(script_dir, "..", ".."), winslash = "/", mustWork = FALSE)
-v12_root <- Sys.getenv("STUDY43_V12_ROOT", unset = "")
+v12_root <- Sys.getenv("STUDY43_V13_ROOT", unset = Sys.getenv("STUDY43_V12_ROOT", unset = ""))
 if (!nzchar(v12_root)) v12_root <- default_root
 
 data_dir <- get_cli_arg("--data-dir=")
@@ -77,6 +77,11 @@ out_override <- get_cli_arg("--out-dir=")
 if (!nzchar(out_override)) out_override <- Sys.getenv("STUDY43_FIG_OUT_DIR", unset = "")
 if (nzchar(out_override)) {
   out_dirs <- c(normalizePath(out_override, winslash = "/", mustWork = FALSE))
+} else if (dir.exists(file.path(v12_root, "02b_CMPB_UPLOAD_READY"))) {
+  out_dirs <- c(
+    file.path(v12_root, "02b_CMPB_UPLOAD_READY", "figures"),
+    file.path(v12_root, "04_FIGURES_MASTER_EDITABLE")
+  )
 } else if (dir.exists(file.path(v12_root, "02_SUBMISSION_UPLOAD_READY"))) {
   out_dirs <- c(
     file.path(v12_root, "02_SUBMISSION_UPLOAD_READY", "figures"),
@@ -170,6 +175,13 @@ save_pub_figure <- function(plot_obj, stem, w_mm, h_mm) {
     print(plot_obj)
     dev.off()
   }
+  npj_fig_dir <- file.path(v12_root, "02_NPJ_UPLOAD_READY", "figures")
+  if (!nzchar(out_override) && dir.exists(file.path(v12_root, "02_NPJ_UPLOAD_READY")) && stem != "Graphical_Abstract") {
+    dir.create(npj_fig_dir, recursive = TRUE, showWarnings = FALSE)
+    for (suf in c(".pdf", ".svg", "_600dpi.png")) {
+      file.copy(file.path(out_dirs[1], paste0(stem, suf)), file.path(npj_fig_dir, paste0(stem, suf)), overwrite = TRUE)
+    }
+  }
   cat(sprintf("  Saved %s (%.0f x %.0f mm)\n", stem, w_mm, h_mm))
 }
 
@@ -185,8 +197,8 @@ rec_ll_e <- v12_rec %>% filter(contrast == "InterceptRecal_vs_UncalECG")
 ga_left <- ggplot() +
   xlim(0, 10) + ylim(0, 10) +
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 7.75, ymax = 9.75, fill = "#F1F5F9", color = C_NAVY, linewidth = 0.5) +
-  annotate("text", x = 5, y = 9.20, label = "Dual Acute-Care Handover Cohorts (N = 10,766)", fontface = "bold", size = 2.15, color = C_NAVY, family = FONT_FAM) +
-  annotate("text", x = 5, y = 8.35, label = "VitalDB Noncardiac (5,149) | MIMIC-IV Cardiac ICU (5,617)\n1 handover/patient | Strict pre-T0 cutoff | Full KDIGO & ECHO", size = 1.68, color = C_SLATE, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 9.20, label = "3 Independent Hospital Systems (N = 30,652)", fontface = "bold", size = 2.15, color = C_NAVY, family = FONT_FAM) +
+  annotate("text", x = 5, y = 8.35, label = "Discovery: VitalDB (5,149) + MIMIC-IV CVICU (5,617)\nExternal (5 Cohorts, N=19,886): MIMIC (12,899) + UCI MOVER (6,987)", size = 1.50, color = C_SLATE, lineheight = 1.15, family = FONT_FAM) +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 5.15, ymax = 7.25, fill = "#FDF2EE", color = C_CRIM, linewidth = 0.5) +
   annotate("text", x = 5, y = 6.72, label = "4 Frozen Pretrained ECG Encoders x 3 Families", fontface = "bold", size = 2.05, color = C_CRIM, family = FONT_FAM) +
@@ -197,8 +209,8 @@ ga_left <- ggplot() +
   annotate("text", x = 5, y = 3.25, label = "handover_dim_audit (MIT, pytest -W error 10/10 pass)\nLeakage (blocks Gate 4) | Dim + Shuffle | Cal-Gated\nTemporal Recal ROI | TRIPOD+AI Fairness", size = 1.60, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 0.25, ymax = 2.10, fill = "#FFF7ED", color = C_AMBER, linewidth = 0.5) +
-  annotate("text", x = 5, y = 1.62, label = "Core Governance Finding", fontface = "bold", size = 2.05, color = C_AMBER, family = FONT_FAM) +
-  annotate("text", x = 5, y = 0.85, label = sprintf("1-param recal halves |CITL| & cuts log-loss (P=%.3f vs\nunad.; P=%.3f vs uncal ECG; Joint+ECG P=0.613)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.58, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 1.62, label = "5-Cohort External Meta & Recalibration Priority", fontface = "bold", size = 2.05, color = C_AMBER, family = FONT_FAM) +
+  annotate("text", x = 5, y = 0.85, label = sprintf("External Meta (I2=0%%): R1 +0.014 (P=0.0001); BlockReg +0.022\nRecal cuts log-loss (P=%.3f vs unad.; P=%.3f vs uncal ECG)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.58, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
   labs(title = "1. Multi-Encoder & Governance Scope") +
   theme_void(base_family = FONT_FAM) +
   theme(plot.title = element_text(size = 7.7, face = "bold", color = C_INK, margin = margin(b = 3), family = FONT_FAM),
@@ -268,7 +280,7 @@ ga_right <- ggplot(ga_enc, aes(y = enc)) +
 
 p_ga <- (ga_left | ga_mid | ga_right) + plot_layout(widths = c(1.08, 1.05, 1.04)) +
   plot_annotation(
-    title = "When and Why Frozen High-Dimensional ECG Embeddings Degrade Clinical Handover Models: Multi-Encoder Evidence & Five-Gate Governance",
+    title = "Dimensionality Control for Frozen ECG Embeddings: Discovery (N = 10,766), 5-Cohort Hash-Locked External Validation (N = 19,886) & Five-Gate Governance",
     theme = theme(plot.title = element_text(size = 7.8, face = "bold", color = C_INK, hjust = 0.5, margin = margin(t = 2, b = 3), family = FONT_FAM))
   )
 save_pub_figure(p_ga, "Graphical_Abstract", 242, 120)
@@ -337,7 +349,7 @@ p1b <- ggplot() +
   annotate("rect", xmin = 5.15, xmax = 9.88, ymin = 0.65, ymax = 4.55, fill = "#FDF2EE", color = C_CRIM, linewidth = 0.55) +
   annotate("text", x = 7.51, y = 4.08, label = "MIMIC-IV Primary (N = 5,617)", fontface = "bold", size = 2.0, color = C_CRIM, family = FONT_FAM) +
   annotate("text", x = 7.51, y = 2.35, label = "Train 3,369 | Cal 1,124 | Test 1,124\nPrimary SCr: 291 (5.2%) | +UO: 689\nMachine ECG: 97.3% | ECHO: 52.2%\nPrior adm: 26.8% | 2017-19: 906\nOOT Normotensive: 1,186 (47 ev)", size = 1.72, color = C_INK, lineheight = 1.22, family = FONT_FAM) +
-  labs(title = "b   Dual-Cohort Inclusion, Auxiliary Linkages & Splits") +
+  labs(title = "b   Discovery Benchmark Inclusion, Auxiliary Linkages & Splits (N = 10,766)") +
   theme_void(base_family = FONT_FAM) +
   theme(plot.title = element_text(size = 7.8, face = "bold", color = C_INK, margin = margin(b = 3), family = FONT_FAM),
         plot.margin = margin(3, 3, 3, 3, "mm"))
@@ -1139,4 +1151,308 @@ ps2d <- plot_s2_prof("s2_d_mimic_interpretability.csv", "d   MIMIC-IV 8-PC Clini
 p_s2 <- (ps2a | ps2b) / (ps2c | ps2d)
 save_pub_figure(p_s2, "Supplementary_Figure_S2_Ablation_SupervisedProj_and_Profiles", 222, 166)
 
-cat("ALL 8 V12 PUBLICATION FIGURES GENERATED SUCCESSFULLY!\n")
+
+# ==============================================================================
+# 8. FIGURE 5 (NEW V13 MAIN): PRE-REGISTERED 5-COHORT CROSS-HOSPITAL META-ANALYSIS,
+#    130-SPLIT STABILITY HEATMAP & LIVE TOOLKIT GATE-2 AUDIT (216 x 186 mm)
+# ==============================================================================
+cat("[8/9] Building Figure 5 (5-Cohort Hash-Locked External Confirmatory Validation)...\n")
+
+v13_meta5  <- read_csv(file.path(dl_dir, "v13_ext_5cohort_meta_and_loo.csv"), show_col_types = FALSE)
+v13_for5   <- read_csv(file.path(dl_dir, "v13_ext_5cohort_forest_points.csv"), show_col_types = FALSE)
+v13_stab   <- read_csv(file.path(dl_dir, "v13_ext_pooled_50_and_130_split_stability.csv"), show_col_types = FALSE)
+v13_tk5    <- read_csv(file.path(dl_dir, "v13_ext_5cohort_toolkit_gates.csv"), show_col_types = FALSE)
+v13_r1meta <- read_csv(file.path(dl_dir, "v13_ext_route1_3encoder_meta.csv"), show_col_types = FALSE)
+v13_loo    <- read_csv(file.path(dl_dir, "v13_ext_5cohort_loo_panel.csv"), show_col_types = FALSE)
+v13_m_lt   <- read_csv(file.path(dl_dir, "v13_ext_mover_leadtime_hist.csv"), show_col_types = FALSE)
+v13_m_lock <- read_csv(file.path(dl_dir, "route2_mover_locked_test_contrasts.csv"), show_col_types = FALSE)
+v13_m_10   <- read_csv(file.path(dl_dir, "route2_mover_10split_stability.csv"), show_col_types = FALSE)
+
+ctr_map <- c(
+  "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "R1 (8-PC LF) vs Tuned OptBlend 64-PC",
+  "R1_8PC_Gated_LF_vs_Naive_Fixed64"         = "R1 (8-PC LF) vs Fixed 64-PC",
+  "R2a_Adapt_Gated_LF_vs_Naive_Fixed64"      = "R2a (Adaptive k* LF) vs Fixed 64-PC",
+  "R3a_BlockReg_LR8_vs_Naive_IsoLR64"        = "R3a (BlockReg LR8) vs IsoLR 64-PC"
+)
+coh_map <- c(
+  "E1_NonCardiac_Surgical_ICU"    = "E1: MIMIC Non-Cardiac SICU (n=660)",
+  "E2_Mixed_MedSurg_ICU"          = "E2: MIMIC Med-Surg ICU (n=559)",
+  "E3_Medical_ICU"                = "E3: MIMIC Medical ICU (n=702)",
+  "E4_Coronary_Care_Unit"         = "E4: MIMIC CCU (n=661)",
+  "E5_UCI_MOVER_ExternalHospital" = "E5: UCI MOVER 3rd Hosp (n=1,398)",
+  "POOLED_RE"                     = "Pooled RE Meta (5 Cohorts)"
+)
+coh_levels <- rev(unname(coh_map))
+
+build_forest_panel <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims, flip_better_left = FALSE) {
+  pts <- v13_for5 %>%
+    filter(metric == metric_key, contrast %in% names(ctr_map)) %>%
+    transmute(
+      ctr_lbl = factor(ctr_map[contrast], levels = unname(ctr_map)),
+      row_lbl = factor(coh_map[cohort], levels = coh_levels),
+      est = est, ci_lo = ci_lo, ci_hi = ci_hi,
+      wt = re_weight_pct,
+      grp = ifelse(cohort == "E5_UCI_MOVER_ExternalHospital", "UCI MOVER (3rd Hosp)", "MIMIC-IV Non-CVICU")
+    )
+  pld <- v13_meta5 %>%
+    filter(metric == metric_key, contrast %in% names(ctr_map)) %>%
+    transmute(
+      ctr_lbl = factor(ctr_map[contrast], levels = unname(ctr_map)),
+      row_lbl = factor(coh_map["POOLED_RE"], levels = coh_levels),
+      est = pooled_est, ci_lo = ci_lo, ci_hi = ci_hi,
+      wt = 42,
+      grp = "Pooled 5-Cohort RE Meta",
+      est_txt = ifelse(pooled_est >= 0, paste0("+", fmt_halfup(pooled_est, 4)), fmt_halfup(pooled_est, 4)),
+      lbl_meta = ifelse(
+        p_value < 0.0001,
+        sprintf("%s (P<0.0001, I2=%.0f%%)", est_txt, I2_pct),
+        sprintf("%s (P=%.4f, I2=%.0f%%)", est_txt, p_value, I2_pct)
+      )
+    )
+  df_all <- bind_rows(pts, pld %>% select(-lbl_meta, -est_txt))
+
+  ggplot(df_all, aes(x = est, y = row_lbl, color = grp, shape = grp)) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
+    geom_errorbar(aes(xmin = pmax(ci_lo, xlims[1]), xmax = pmin(ci_hi, xlims[2])), width = 0.24, linewidth = 0.55, orientation = "y") +
+    geom_point(aes(size = wt), stroke = 0.7) +
+    geom_text(
+      data = pld,
+      aes(x = ifelse(flip_better_left, xlims[2] - 0.0004, xlims[2] - 0.001), y = row_lbl, label = lbl_meta),
+      inherit.aes = FALSE, hjust = 1, size = 1.80, fontface = "bold", color = C_TEAL, family = FONT_FAM
+    ) +
+    facet_wrap(~ ctr_lbl, ncol = 1, scales = "free_y") +
+    scale_color_manual(values = c("MIMIC-IV Non-CVICU" = C_NAVY, "UCI MOVER (3rd Hosp)" = C_CRIM, "Pooled 5-Cohort RE Meta" = C_TEAL), name = NULL) +
+    scale_shape_manual(values = c("MIMIC-IV Non-CVICU" = 15, "UCI MOVER (3rd Hosp)" = 17, "Pooled 5-Cohort RE Meta" = 18), name = NULL) +
+    scale_size_continuous(range = c(1.6, 3.2), guide = "none") +
+    scale_x_continuous(limits = xlims) +
+    labs(title = panel_title, subtitle = panel_sub, x = xlab_txt, y = NULL) +
+    theme_v12(6.5) +
+    theme(
+      strip.background = element_rect(fill = "#F1F5F9", color = NA),
+      strip.text = element_text(size = 6.2, face = "bold", color = C_INK, hjust = 0, margin = margin(2, 3, 2, 3), family = FONT_FAM),
+      legend.position = "bottom",
+      legend.margin = margin(t = -3),
+      legend.text = element_text(size = 5.6),
+      panel.spacing.y = unit(2.2, "mm")
+    )
+}
+
+p5a <- build_forest_panel(
+  "delta_auroc",
+  "a   5-Cohort Cross-Hospital Meta-Analysis: Delta-AUROC",
+  "Hash-locked blind test (N = 19,886 untouched; E1-E4 EF-12L + E5 UCI MOVER EF-1L)",
+  "Delta-AUROC (Locked Rule minus Naive 64-PC; > 0 favors Locked Rule)",
+  c(-0.018, 0.088), flip_better_left = FALSE
+)
+
+p5b <- build_forest_panel(
+  "delta_logloss",
+  "b   5-Cohort Cross-Hospital Meta-Analysis: Delta-Log-Loss",
+  "Proper-scoring error reduction across 3 independent hospital systems",
+  "Delta-Log-Loss (Locked Rule minus Naive 64-PC; < 0 favors Locked Rule)",
+  c(-0.036, 0.026), flip_better_left = TRUE
+)
+
+# Panel c: 130-Split Cross-Hospital & Cross-Encoder Win-Rate Heatmap (Regime A & Regime B)
+hm_metrics <- c(
+  "R1_8LF_vs_Fix64_dAUC"          = "R1 AUC",
+  "R1_8LF_vs_Fix64_dLL"           = "R1 LL",
+  "R2a_AdLF_vs_Fix64_dAUC"        = "R2a AUC",
+  "R2a_AdLF_vs_Fix64_dLL"         = "R2a LL",
+  "R3a_BlkLR8_vs_IsoLR64_dAUC"    = "R3a AUC",
+  "R3a_BlkLR8_vs_IsoLR64_dLL"     = "R3a LL",
+  "R3c_DownwtXGB_vs_FixXGB64_dLL" = "R3c LL"
+)
+hm_groups <- c(
+  "ef12_Route1_40splits"               = "MIMIC EF-12L (40)",
+  "code_Route1_40splits"               = "MIMIC CODE (40)",
+  "hubert_Route1_40splits"             = "MIMIC HuBERT* (40)",
+  "ef1l_UCI_MOVER_10splits"            = "UCI MOVER (10)",
+  "All_4_Encoders_5Cohorts_130splits"  = "Pooled All (130)"
+)
+hm_df <- v13_stab %>%
+  filter(pool_group %in% names(hm_groups), contrast_metric %in% names(hm_metrics)) %>%
+  mutate(
+    grp_lbl = factor(hm_groups[pool_group], levels = rev(unname(hm_groups))),
+    met_lbl = factor(hm_metrics[contrast_metric], levels = unname(hm_metrics)),
+    reg_lbl = ifelse(regime == "Regime_A_Natural", "Regime A: Natural Events", "Regime B: Low-Event (175 ev)"),
+    tile_txt = sprintf("%.0f%%\n%d/%d", win_rate_pct, total_wins, total_splits),
+    txt_col = ifelse(win_rate_pct >= 84, "white", C_INK)
+  )
+
+p5c <- ggplot(hm_df, aes(x = met_lbl, y = grp_lbl, fill = win_rate_pct)) +
+  geom_tile(color = "white", linewidth = 0.65) +
+  geom_text(aes(label = tile_txt, color = txt_col), size = 1.48, fontface = "bold", lineheight = 0.90, family = FONT_FAM) +
+  scale_color_identity() +
+  scale_fill_gradientn(colours = c("#F8FAFC", "#A3C9E2", "#2B6CB0", "#0F766E"), limits = c(50, 100), name = "Win (%)") +
+  facet_wrap(~ reg_lbl, ncol = 2) +
+  labs(
+    title = "c   130-Split Stability Across 5 Cohorts & 4 Encoders",
+    subtitle = "Win rate vs Naive 64-PC (AUC = AUROC, LL = Log-Loss; *HuBERT SSL)",
+    x = NULL, y = NULL
+  ) +
+  theme_v12(6.4) +
+  theme(
+    axis.line = element_blank(), axis.ticks = element_blank(),
+    axis.text.x = element_text(size = 5.5, angle = 32, hjust = 1, vjust = 1),
+    axis.text.y = element_text(size = 5.7),
+    strip.background = element_rect(fill = "#F1F5F9", color = NA),
+    strip.text = element_text(size = 6.0, face = "bold", color = C_INK, family = FONT_FAM),
+    legend.position = "right", legend.key.height = unit(9, "mm"), legend.key.width = unit(2.6, "mm"),
+    legend.title = element_text(size = 5.6), legend.text = element_text(size = 5.4),
+    panel.spacing.x = unit(2.5, "mm")
+  )
+
+# Panel d: Live handover_dim_audit v1.1.0 Gate-2 trajectories across all 5 untouched cohorts
+tk_long <- v13_tk5 %>%
+  select(cohort, gate2_status, gate2_k0_test_auroc, gate2_k8_test_auroc, gate2_k64_test_auroc) %>%
+  pivot_longer(cols = starts_with("gate2_k"), names_to = "k_col", values_to = "auroc") %>%
+  mutate(
+    k_lbl = factor(recode(k_col, "gate2_k0_test_auroc" = "k = 0\n(Tabular)", "gate2_k8_test_auroc" = "k = 8\n(Locked)", "gate2_k64_test_auroc" = "k = 64\n(Naive)"),
+                   levels = c("k = 0\n(Tabular)", "k = 8\n(Locked)", "k = 64\n(Naive)")),
+    coh_short = recode(cohort,
+      "E1_NonCardiac_Surgical_ICU"    = "E1 SICU (FAIL)",
+      "E2_Mixed_MedSurg_ICU"          = "E2 Med-Surg (PASS)",
+      "E3_Medical_ICU"                = "E3 MICU (PASS)",
+      "E4_Coronary_Care_Unit"         = "E4 CCU (FAIL)",
+      "E5_UCI_MOVER_ExternalHospital" = "E5 MOVER (FAIL -0.048)"
+    ),
+    is_mover = cohort == "E5_UCI_MOVER_ExternalHospital"
+  )
+
+p5d <- ggplot(tk_long, aes(x = k_lbl, y = auroc, group = coh_short, color = coh_short, linewidth = is_mover)) +
+  geom_line() +
+  geom_point(size = 2.0) +
+  annotate("rect", xmin = 0.72, xmax = 3.28, ymin = 0.696, ymax = 0.730, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.4) +
+  annotate("text", x = 2.0, y = 0.713,
+           label = "5-Cohort Mechanism & Safety Parity:\nR1 vs Tab k=0: +0.0006 (P=0.156) | vs g=1: +0.0001 (P=0.332)\nR1 vs 8-PC Direct Concat: +0.0008 (P=0.538, I2=0%)",
+           size = 1.54, fontface = "bold", color = C_NAVY, lineheight = 1.15, family = FONT_FAM) +
+  scale_color_manual(values = c(
+    "E1 SICU (FAIL)" = C_AMBER,
+    "E2 Med-Surg (PASS)" = C_SKY,
+    "E3 MICU (PASS)" = C_BLUE,
+    "E4 CCU (FAIL)" = C_VIOLET,
+    "E5 MOVER (FAIL -0.048)" = C_CRIM
+  ), name = NULL) +
+  scale_linewidth_manual(values = c("FALSE" = 0.65, "TRUE" = 1.15), guide = "none") +
+  scale_y_continuous(limits = c(0.694, 0.848), breaks = seq(0.72, 0.84, 0.03)) +
+  guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
+  labs(
+    title = "d   Live handover_dim_audit Gate-2 Audit (5 Cohorts)",
+    subtitle = "Flags k=64 tax in 3/5 cohorts (incl. MOVER); k=8 preserves k=0",
+    x = "Toolkit Gate-2 Dimensionality Sweep", y = "Gate-2 Test AUROC (L2-LR)"
+  ) +
+  theme_v12(6.4) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4), legend.key.width = unit(3.5, "mm"))
+
+p_fig5 <- ((p5a | p5b) / ((p5c | p5d) + plot_layout(widths = c(1.26, 0.94)))) + plot_layout(heights = c(1.24, 0.94))
+save_pub_figure(p_fig5, "Figure_5_External_Confirmatory_5Cohort_Meta_and_Stability", 224, 198)
+
+# ==============================================================================
+# 9. SUPPLEMENTARY FIGURE S4 (NEW V13): ROUTE-1 3-ENCODER META, 5-COHORT LOO,
+#    UCI MOVER PAIRED-SCr SENSITIVITY & PRE-HANDOVER LEAD-TIME / QC WATERFALL
+# ==============================================================================
+cat("[9/9] Building Supplementary Figure S4...\n")
+
+r1_sel <- c(
+  "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "R1 vs TunOpt64",
+  "R1_8PC_Gated_LF_vs_Naive_Fixed64"         = "R1 vs Fix64",
+  "R2a_Adapt_Gated_LF_vs_Naive_Fixed64"      = "R2a vs Fix64",
+  "R3a_BlockReg_LR8_vs_Naive_IsoLR64"        = "R3a vs IsoLR64",
+  "R3b_BlockWeight_XGB_vs_Naive_TunedXGB64"  = "R3b vs TunXGB64"
+)
+ps4a_df <- v13_r1meta %>%
+  filter(contrast %in% names(r1_sel), metric == "delta_auroc") %>%
+  mutate(
+    c_lbl = factor(r1_sel[contrast], levels = rev(unname(r1_sel))),
+    e_lbl = recode(encoder, "ef12" = "12L ECGFounder", "code" = "CODE 12L ResNet1d", "hubert" = "HuBERT-ECG-small*")
+  )
+
+ps4a <- ggplot(ps4a_df, aes(x = pooled_est, y = c_lbl, color = e_lbl, shape = e_lbl)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
+  geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), width = 0.24, linewidth = 0.55, position = position_dodge(width = 0.55), orientation = "y") +
+  geom_point(size = 2.0, position = position_dodge(width = 0.55)) +
+  scale_color_manual(values = c("12L ECGFounder" = C_TEAL, "CODE 12L ResNet1d" = C_NAVY, "HuBERT-ECG-small*" = C_VIOLET), name = NULL) +
+  scale_shape_manual(values = c("12L ECGFounder" = 16, "CODE 12L ResNet1d" = 15, "HuBERT-ECG-small*" = 17), name = NULL) +
+  labs(title = "a   MIMIC-IV Non-CVICU 4-Cohort x 3-Encoder Meta (N = 12,899)",
+       subtitle = "All 3 encoders confirm R1 vs TunOpt64 (P <= 0.0036, I2 = 0%)",
+       x = "4-Cohort Pooled Delta-AUROC (95% CI)", y = NULL) +
+  theme_v12(6.6) + theme(legend.position = "bottom", legend.margin = margin(t = -3))
+
+loo_map <- c(
+  "All_5_Cohorts"                     = "All 5 Cohorts",
+  "Drop_E1_NonCardiac_Surgical_ICU"   = "Drop E1 (SICU)",
+  "Drop_E2_Mixed_MedSurg_ICU"         = "Drop E2 (Med-Surg)",
+  "Drop_E3_Medical_ICU"               = "Drop E3 (MICU)",
+  "Drop_E4_Coronary_Care_Unit"        = "Drop E4 (CCU)",
+  "Drop_E5_UCI_MOVER_ExternalHospital"= "Drop E5 (UCI MOVER)"
+)
+ps4b_df <- v13_loo %>%
+  filter(metric == "delta_auroc", contrast %in% c("R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64", "R2a_Adapt_Gated_LF_vs_Naive_Fixed64", "R3a_BlockReg_LR8_vs_Naive_IsoLR64")) %>%
+  mutate(
+    sc_lbl = factor(loo_map[scenario], levels = rev(unname(loo_map))),
+    c_lbl = recode(contrast,
+      "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "R1 vs TunOpt64",
+      "R2a_Adapt_Gated_LF_vs_Naive_Fixed64"      = "R2a vs Fix64",
+      "R3a_BlockReg_LR8_vs_Naive_IsoLR64"        = "R3a vs IsoLR64"
+    )
+  )
+
+ps4b <- ggplot(ps4b_df, aes(x = est, y = sc_lbl, color = c_lbl, shape = c_lbl)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
+  geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), width = 0.24, linewidth = 0.55, position = position_dodge(width = 0.55), orientation = "y") +
+  geom_point(size = 2.0, position = position_dodge(width = 0.55)) +
+  scale_color_manual(values = c("R1 vs TunOpt64" = C_CRIM, "R2a vs Fix64" = C_TEAL, "R3a vs IsoLR64" = C_VIOLET), name = NULL) +
+  scale_shape_manual(values = c("R1 vs TunOpt64" = 16, "R2a vs Fix64" = 15, "R3a vs IsoLR64" = 18), name = NULL) +
+  labs(title = "b   5-Cohort Leave-One-Out (LOO) Sensitivity",
+       subtitle = "Zero single-cohort dominance: all LOO drops remain P <= 0.025, I2 = 0%",
+       x = "Leave-One-Out Pooled Delta-AUROC (95% CI)", y = NULL) +
+  theme_v12(6.6) + theme(legend.position = "bottom", legend.margin = margin(t = -3))
+
+# Panel c: UCI MOVER Primary All-Comers vs Paired 7-d SCr-Tested Sensitivity
+m_sub_map <- c(
+  "R1_8PC_Gated_LF_vs_Naive_Fixed64"         = "R1 vs Fix64",
+  "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "R1 vs TunOpt64",
+  "R3a_BlockReg_LR8_vs_Naive_IsoLR64"        = "R3a vs IsoLR64",
+  "R3b_BlockWeight_XGB_vs_Naive_TunedXGB64"  = "R3b vs TunXGB64",
+  "R1_8PC_Gated_LF_vs_Tabular_k0"            = "R1 vs Tab k=0"
+)
+ps4c_df <- v13_m_lock %>%
+  filter(contrast %in% names(m_sub_map)) %>%
+  mutate(
+    c_lbl = factor(m_sub_map[contrast], levels = rev(unname(m_sub_map))),
+    s_lbl = ifelse(analysis_subset == "All_Comers_Primary", "All-Comers Test (n=1,398, 89 ev)", "Paired 7d SCr Subset (n=381, 61 ev)")
+  )
+
+ps4c <- ggplot(ps4c_df, aes(x = d_auroc, y = c_lbl, color = s_lbl, shape = s_lbl)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
+  geom_errorbar(aes(xmin = d_auroc_lo, xmax = d_auroc_hi), width = 0.24, linewidth = 0.55, position = position_dodge(width = 0.48), orientation = "y") +
+  geom_point(size = 2.1, position = position_dodge(width = 0.48)) +
+  scale_color_manual(values = c("All-Comers Test (n=1,398, 89 ev)" = C_CRIM, "Paired 7d SCr Subset (n=381, 61 ev)" = C_BLUE), name = NULL) +
+  scale_shape_manual(values = c("All-Comers Test (n=1,398, 89 ev)" = 16, "Paired 7d SCr Subset (n=381, 61 ev)" = 17), name = NULL) +
+  labs(title = "c   UCI MOVER (E5): Primary vs Paired 7-d SCr Sensitivity",
+       subtitle = "Directional parity in 27.3% paired-SCr subset; 10-split Regime A wins 90-100%",
+       x = "Locked-Test Delta-AUROC (95% Paired Bootstrap CI)", y = NULL) +
+  theme_v12(6.6) + theme(legend.position = "bottom", legend.margin = margin(t = -3))
+
+# Panel d: UCI MOVER Pre-Handover ECG Lead-Time Distribution & Physical QC Box
+v13_m_lt$lead_time_bin <- factor(v13_m_lt$lead_time_bin, levels = v13_m_lt$lead_time_bin)
+ps4d <- ggplot(v13_m_lt, aes(x = lead_time_bin, y = n_patients)) +
+  geom_col(fill = C_SAND, color = C_CRIM, linewidth = 0.35, width = 0.78) +
+  geom_text(aes(label = sprintf("%d", n_patients)), vjust = -0.35, size = 1.8, color = C_INK, fontface = "bold", family = FONT_FAM) +
+  annotate("rect", xmin = 4.3, xmax = 9.45, ymin = 1450, ymax = 3100, fill = "#F8FAFC", color = C_NAVY, linewidth = 0.4) +
+  annotate("text", x = 6.88, y = 2275,
+           label = "UCI MOVER Physical QC Waterfall\nEligible adult GA ASA I-IV: 32,657\n(Excl. 1,421 ESRD/Cr>=4.0)\nStreamed 307 GB (3 shards, 0% extract)\nFiltered unplugged 90-Hz Nyquist/flatline\nClean QRS handovers: N = 6,987\n(Part1: 2,328 | Part2: 9 | Part3: 4,650)\nMedian ECG lead: 2.54 min pre-OUT_OR",
+           size = 1.65, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  scale_y_continuous(limits = c(0, 3300), expand = expansion(mult = c(0, 0.04))) +
+  labs(title = "d   UCI MOVER Pre-Handover ECG Lead Time & QC Accounting",
+       subtitle = "Immediate pre-OUT_OR clean 10-s QRS window (0% post-OUT_OR leakage)",
+       x = "Time from Clean 10-s GE_ECG to OUT_OR_DTTM (minutes)", y = "Unique surgical patients (n)") +
+  theme_v12(6.5) +
+  theme(axis.text.x = element_text(angle = 28, hjust = 1, size = 5.8))
+
+p_s4 <- (ps4a | ps4b) / (ps4c | ps4d)
+save_pub_figure(p_s4, "Supplementary_Figure_S4_Route1_3Encoder_Meta_MOVER_QC_and_LOO", 216, 174)
+
+cat("ALL 10 V13 PUBLICATION FIGURES GENERATED SUCCESSFULLY!\n")
+

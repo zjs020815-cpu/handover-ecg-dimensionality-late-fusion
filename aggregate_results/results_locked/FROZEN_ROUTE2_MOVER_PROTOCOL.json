@@ -1,0 +1,43 @@
+{
+  "protocol_id": "STUDY43_V13_ROUTE2_UCI_MOVER_EXTERNAL_PROTOCOL_v1.0",
+  "created_at_local": "2026-12-13T19:26:00+08:00",
+  "pre_specification_statement": "Locked and SHA-256 stamped BEFORE computing any UCI MOVER postoperative AKI/mortality outcomes, extracting any MOVER ECG embeddings, or fitting any models. Zero hyperparameter, threshold, or rule selection is permitted on UCI MOVER.",
+  "source_database": "UCI Medical Center MOVER (EPIC_EMR + epic_wave_*_v2; California, USA; zero overlap with VitalDB Seoul & MIMIC-IV Boston; strictly read-only on E:\\)",
+  "handover_landmark_T0": "OUT_OR_DTTM (exact operating room exit timestamp in America/Los_Angeles local time, parallel to VitalDB opend)",
+  "inclusion_criteria": [
+    "Adult patients (age >= 18 yr)",
+    "General anesthesia (PRIMARY_ANES_TYPE_NM == 'General')",
+    "ASA physical status I-IV (ASA_RATING_C in {1, 2, 3, 4}; excludes ASA V-VI)",
+    "Valid IN_OR_DTTM and OUT_OR_DTTM with OR duration >= 30 min and <= 24 h",
+    "Hospital discharge not before OUT_OR_DTTM (HOSP_DISCH_TIME is NaT or >= OUT_OR_DTTM)",
+    "No baseline ESRD/chronic dialysis diagnosis in patient_history (ICD-9 585.6/V45.11; ICD-10 N18.6/Z99.2) and baseline pre-op creatinine < 4.0 mg/dL",
+    "At least one clean, artifact-free 10-second intraoperative GE_ECG segment strictly truncated at <= OUT_OR_DTTM - 1 s (180 Hz -> resampled 500 Hz; QC passing: std > 10, diff_std < 1.2 * std, < 5% saturated |x| >= 1800, physiological HR 30-220 bpm)",
+    "Deterministic 1 index operation per unique biological patient (MRN, earliest eligible surgery)"
+  ],
+  "primary_outcome": "In-hospital death (DISCH_DISP == 'Expired') OR documented postoperative 7-day KDIGO Stage 1-3 SCr AKI in (OUT_OR_DTTM, OUT_OR_DTTM + 7d] (rolling 48h rise >= 0.3 mg/dL OR >= 1.5x pre-op baseline SCr from LOINC 2160-0 / Creatinine; VitalDB-parallel definition, explicitly reporting paired 7-d SCr observability and sensitivity restricted to paired-SCr-tested patients)",
+  "secondary_outcome": "Severe postoperative organ injury: In-hospital death OR postoperative 7-day KDIGO Stage 2-3 SCr AKI (>= 2.0x baseline or >= 4.0 mg/dL with acute rise)",
+  "tabular_features_strictly_pre_T0": [
+    "Demographics & operative: age, sex_male, height_cm, weight_kg, bmi, asa_rating, is_inpatient, or_duration_min",
+    "Pre-op comorbidities from patient_history (dot-stripped ICD-9/10): htn, dm, ckd, copd, pad, prior_mi, chf, dyslipidemia, prior_af, liver_disease",
+    "Pre-op baseline labs (Collection Datetime <= OUT_OR_DTTM, nearest within 30d pre-op): creatinine, bun, hemoglobin, sodium, potassium, glucose, bicarb, chloride, anion_gap, calcium, bilirubin",
+    "Intraoperative waveform-derived hemodynamics (strictly <= OUT_OR_DTTM - 1 s): GE_ART MAP mean/min/max/std, end15m_map_mean, twa_map_lt65, min_map_lt65, has_art_line; GE_ECG-derived hr_mean, hr_std, end15m_hr_mean, ecg_lead_time_min"
+  ],
+  "frozen_encoder": {
+    "id": "ef1l",
+    "name": "Single-Lead ECGFounder (1D-RegNet, 1024-d, >10M HEEDB, 0% MOVER overlap)",
+    "preprocessing": "Resample 180 Hz -> 500 Hz (resample_poly 25/9), exact official 50 Hz notch + [0.67, 40] Hz 4th-order Butterworth bandpass + 201-sample median baseline removal + global z-score, last clean 10-s pre-T0 window (5000 samples)"
+  },
+  "locked_rules_to_verify": [
+    "R1_Locked_8PC_Gated_LF (Study43 Stage 3: k=8 full-SVD PCA probe + L2-penalized stacking + cal gamma in {0..1.25})",
+    "R1b_Locked_8PC_Fixed_g1 & R1c_Locked_8PC_DirectConcat (closer 8-PC comparators)",
+    "R2a_Adaptive_k_Gated_LF & R2b_Adaptive_k_DirectConcat (k* = clip(floor(N_events_train / 20), 4, 16))",
+    "R3a_Locked_BlockReg_LR_8cfg (deduplicated 8-distinct C_ecg at k=64)",
+    "R3b_Locked_BlockWeight_XGB & R3c_StrongDownwt_XGB (w_ecg=0.01 at k=64)",
+    "R4_Toolkit_handover_dim_audit_v1_1_0 (unmodified five-gate automated decision audit)"
+  ],
+  "evaluation_regimes": {
+    "Regime_A_Natural_Full_Cohort": "Patient-isolated stratified 60/20/20 locked test (seed=42, 2,000 paired bootstraps) + 10 repeated patient-isolated stratified splits (seeds 101..110)",
+    "Regime_B_LowEvent_175": "Stratified training subsampling to N_events_train = 175 across 10 independent patient-isolated splits (seeds 201..210) if natural train events > 175"
+  },
+  "waveform_source_scope": "All eligible surgeries matching epic_wave_1_v2.tar.gz (+ epic_wave_2_v2 & 3_v2 if needed to reach >= 3,000 clean unique patients; pre-specified deterministic order part1 -> part2 -> part3, stopping after completing a full shard once >= 3,000 clean unique patients with >= 150 primary events are accrued, or scanning all 3 shards if under threshold)"
+}

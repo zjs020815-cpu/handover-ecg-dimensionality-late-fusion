@@ -50,5 +50,7 @@
   "coppola2024_hubert": "Coppola E, Savardi M, Massussi M, Adamo M, Metra M, Signoroni A. HuBERT-ECG as a self-supervised foundation model for broad and scalable cardiac applications. medRxiv. 2024. doi:10.1101/2024.11.14.24317328.",
   "gow2026_mimicecho": "Gow B, Pollard T, Greenbaum N, Moody B, Han A, Waks JW, et al. MIMIC-IV-Echo: Echocardiogram Matched Subset (version 1.0.1). PhysioNet. 2026. doi:10.13026/307c-mr50.",
   "chen2016_xgboost": "Chen T, Guestrin C. XGBoost: A Scalable Tree Boosting System. In: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '16). New York: ACM; 2016:785-794. doi:10.1145/2939672.2939785.",
-  "ke2017_lightgbm": "Ke G, Meng Q, Finley T, Wang T, Chen W, Ma W, et al. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). 2017:3146-3154."
+  "ke2017_lightgbm": "Ke G, Meng Q, Finley T, Wang T, Chen W, Ma W, et al. LightGBM: A Highly Efficient Gradient Boosting Decision Tree. In: Advances in Neural Information Processing Systems 30 (NeurIPS 2017). 2017:3146-3154.",
+  "samad2023_mover": "Samad M, Angel M, Rinehart J, Kanomata Y, Baldi P, Cannesson M. Medical Informatics Operating Room Vitals and Events Repository (MOVER): a public-access operating room database. JAMIA Open. 2023;6(4):ooad084. doi:10.1093/jamiaopen/ooad084 PMID:37860605.",
+  "dersimonian1986": "DerSimonian R, Laird N. Meta-analysis in clinical trials. Control Clin Trials. 1986;7(3):177-188. doi:10.1016/0197-2456(86)90046-2 PMID:3802833."
 }

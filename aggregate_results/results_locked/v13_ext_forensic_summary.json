@@ -1,0 +1,1469 @@
+{
+  "audit_date": "2026-12-14",
+  "route1_protocol_sha256": "3f736e2c2676f3fe364ada4fdf53508e2fa7ad40f6fc0e955397761003c8fadb",
+  "route2_protocol_sha256": "e28d56390c6fe9e0af099e6e4907b7f7cdb643815157f6c5d3ca0b442d7a025c",
+  "discovery_cohorts_n": 10766,
+  "external_route1_n": 12899,
+  "external_route1_events": 2827,
+  "external_route2_mover_n": 6987,
+  "external_route2_mover_events": 445,
+  "external_total_n": 19886,
+  "external_total_events": 3272,
+  "grand_total_n": 30652,
+  "mover_extra_stats": {
+    "or_duration_median_min": 191.0,
+    "or_duration_iqr_min": [
+      124.0,
+      289.0
+    ],
+    "asa_3_4_pct": 49.4,
+    "has_art_line_pct": 18.15,
+    "paired_7d_cr_pct": 27.29,
+    "in_hosp_death_n": 21,
+    "post_op_aki_s13_n": 436,
+    "severe_outcome_n": 85,
+    "ecg_lead_time_min_median": 2.54,
+    "ecg_lead_time_min_iqr": [
+      0.03,
+      7.32
+    ],
+    "shard_patient_counts": {
+      "1": 2328,
+      "2": 9,
+      "3": 4650
+    }
+  },
+  "meta_5cohort_with_weights_and_loo": {
+    "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.01413,
+          "se": 0.00368,
+          "ci_lo": 0.00693,
+          "ci_hi": 0.02133,
+          "p_value": 0.000121,
+          "Q_stat": 1.2398,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.00693,
+          "pi_hi": 0.02133,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 10.4,
+            "E2_Mixed_MedSurg_ICU": 10.0,
+            "E3_Medical_ICU": 31.2,
+            "E4_Coronary_Care_Unit": 23.3,
+            "E5_UCI_MOVER_ExternalHospital": 25.1
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.01402,
+            "loo_ci_lo": 0.00641,
+            "loo_ci_hi": 0.02163,
+            "loo_p": 0.000304,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.01346,
+            "loo_ci_lo": 0.00587,
+            "loo_ci_hi": 0.02106,
+            "loo_p": 0.000511,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.0145,
+            "loo_ci_lo": 0.00582,
+            "loo_ci_hi": 0.02319,
+            "loo_p": 0.001065,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.01281,
+            "loo_ci_lo": 0.00458,
+            "loo_ci_hi": 0.02103,
+            "loo_p": 0.002279,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.01607,
+            "loo_ci_lo": 0.00775,
+            "loo_ci_hi": 0.02439,
+            "loo_p": 0.000154,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00785,
+          "se": 0.00247,
+          "ci_lo": -0.01268,
+          "ci_hi": -0.00301,
+          "p_value": 0.001467,
+          "Q_stat": 5.2103,
+          "I2_pct": 23.2,
+          "tau2": 7.3e-06,
+          "pi_lo": -0.01947,
+          "pi_hi": 0.00378,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 15.6,
+            "E2_Mixed_MedSurg_ICU": 9.6,
+            "E3_Medical_ICU": 16.1,
+            "E4_Coronary_Care_Unit": 17.6,
+            "E5_UCI_MOVER_ExternalHospital": 41.2
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00801,
+            "loo_ci_lo": -0.01402,
+            "loo_ci_hi": -0.00199,
+            "loo_p": 0.0091,
+            "loo_I2_pct": 37.9
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00631,
+            "loo_ci_lo": -0.01065,
+            "loo_ci_hi": -0.00196,
+            "loo_p": 0.004425,
+            "loo_I2_pct": 7.6
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.0078,
+            "loo_ci_lo": -0.01373,
+            "loo_ci_hi": -0.00188,
+            "loo_p": 0.009824,
+            "loo_I2_pct": 35.7
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00788,
+            "loo_ci_lo": -0.01392,
+            "loo_ci_hi": -0.00184,
+            "loo_p": 0.010557,
+            "loo_I2_pct": 36.1
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.0113,
+            "loo_ci_lo": -0.01699,
+            "loo_ci_hi": -0.00561,
+            "loo_p": 0.0001,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R1_8PC_Gated_LF_vs_Naive_Fixed64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.0093,
+          "se": 0.00317,
+          "ci_lo": 0.00308,
+          "ci_hi": 0.01552,
+          "p_value": 0.003391,
+          "Q_stat": 2.2217,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.00308,
+          "pi_hi": 0.01552,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 12.0,
+            "E2_Mixed_MedSurg_ICU": 12.1,
+            "E3_Medical_ICU": 31.2,
+            "E4_Coronary_Care_Unit": 21.3,
+            "E5_UCI_MOVER_ExternalHospital": 23.4
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.00976,
+            "loo_ci_lo": 0.00313,
+            "loo_ci_hi": 0.0164,
+            "loo_p": 0.003895,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00941,
+            "loo_ci_lo": 0.00278,
+            "loo_ci_hi": 0.01605,
+            "loo_p": 0.005407,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.00989,
+            "loo_ci_lo": 0.00239,
+            "loo_ci_hi": 0.01739,
+            "loo_p": 0.009737,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00692,
+            "loo_ci_lo": -9e-05,
+            "loo_ci_hi": 0.01393,
+            "loo_p": 0.053035,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.01054,
+            "loo_ci_lo": 0.00343,
+            "loo_ci_hi": 0.01764,
+            "loo_p": 0.00366,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00575,
+          "se": 0.00175,
+          "ci_lo": -0.00917,
+          "ci_hi": -0.00232,
+          "p_value": 0.001012,
+          "Q_stat": 3.0854,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.00917,
+          "pi_hi": -0.00232,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 14.8,
+            "E2_Mixed_MedSurg_ICU": 8.7,
+            "E3_Medical_ICU": 13.2,
+            "E4_Coronary_Care_Unit": 14.3,
+            "E5_UCI_MOVER_ExternalHospital": 48.9
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00596,
+            "loo_ci_lo": -0.00969,
+            "loo_ci_hi": -0.00222,
+            "loo_p": 0.001782,
+            "loo_I2_pct": 0.6
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00534,
+            "loo_ci_lo": -0.00892,
+            "loo_ci_hi": -0.00175,
+            "loo_p": 0.003552,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00547,
+            "loo_ci_lo": -0.00915,
+            "loo_ci_hi": -0.00179,
+            "loo_p": 0.003571,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00485,
+            "loo_ci_lo": -0.00855,
+            "loo_ci_hi": -0.00115,
+            "loo_p": 0.010222,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00815,
+            "loo_ci_lo": -0.01294,
+            "loo_ci_hi": -0.00335,
+            "loo_p": 0.000865,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R2a_Adapt_Gated_LF_vs_Naive_Fixed64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00989,
+          "se": 0.00306,
+          "ci_lo": 0.00388,
+          "ci_hi": 0.01589,
+          "p_value": 0.001252,
+          "Q_stat": 2.162,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.00388,
+          "pi_hi": 0.01589,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 13.0,
+            "E2_Mixed_MedSurg_ICU": 13.1,
+            "E3_Medical_ICU": 30.3,
+            "E4_Coronary_Care_Unit": 20.7,
+            "E5_UCI_MOVER_ExternalHospital": 23.0
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.01027,
+            "loo_ci_lo": 0.00383,
+            "loo_ci_hi": 0.01671,
+            "loo_p": 0.001779,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.01006,
+            "loo_ci_lo": 0.00361,
+            "loo_ci_hi": 0.0165,
+            "loo_p": 0.002214,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.01026,
+            "loo_ci_lo": 0.00306,
+            "loo_ci_hi": 0.01745,
+            "loo_p": 0.005191,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00769,
+            "loo_ci_lo": 0.00095,
+            "loo_ci_hi": 0.01444,
+            "loo_p": 0.025343,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.0112,
+            "loo_ci_lo": 0.00435,
+            "loo_ci_hi": 0.01804,
+            "loo_p": 0.001342,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00625,
+          "se": 0.00169,
+          "ci_lo": -0.00956,
+          "ci_hi": -0.00295,
+          "p_value": 0.000211,
+          "Q_stat": 3.6386,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.00956,
+          "pi_hi": -0.00295,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 15.7,
+            "E2_Mixed_MedSurg_ICU": 9.2,
+            "E3_Medical_ICU": 13.3,
+            "E4_Coronary_Care_Unit": 14.0,
+            "E5_UCI_MOVER_ExternalHospital": 47.9
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00685,
+            "loo_ci_lo": -0.01106,
+            "loo_ci_hi": -0.00264,
+            "loo_p": 0.001416,
+            "loo_I2_pct": 17.4
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00583,
+            "loo_ci_lo": -0.0093,
+            "loo_ci_hi": -0.00235,
+            "loo_p": 0.001004,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00624,
+            "loo_ci_lo": -0.01017,
+            "loo_ci_hi": -0.0023,
+            "loo_p": 0.001883,
+            "loo_I2_pct": 11.8
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00537,
+            "loo_ci_lo": -0.00894,
+            "loo_ci_hi": -0.0018,
+            "loo_p": 0.003174,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.0089,
+            "loo_ci_lo": -0.01348,
+            "loo_ci_hi": -0.00432,
+            "loo_p": 0.00014,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R2b_Adapt_Concat_vs_Naive_Fixed64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00586,
+          "se": 0.00258,
+          "ci_lo": 0.0008,
+          "ci_hi": 0.01092,
+          "p_value": 0.023162,
+          "Q_stat": 3.2423,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.0008,
+          "pi_hi": 0.01092,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 13.9,
+            "E2_Mixed_MedSurg_ICU": 13.8,
+            "E3_Medical_ICU": 30.2,
+            "E4_Coronary_Care_Unit": 18.5,
+            "E5_UCI_MOVER_ExternalHospital": 23.6
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.00732,
+            "loo_ci_lo": 0.00187,
+            "loo_ci_hi": 0.01278,
+            "loo_p": 0.008482,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00583,
+            "loo_ci_lo": 0.00014,
+            "loo_ci_hi": 0.01152,
+            "loo_p": 0.044514,
+            "loo_I2_pct": 7.5
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.00461,
+            "loo_ci_lo": -0.00145,
+            "loo_ci_hi": 0.01066,
+            "loo_p": 0.136006,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00458,
+            "loo_ci_lo": -0.00103,
+            "loo_ci_hi": 0.01019,
+            "loo_p": 0.109351,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.00671,
+            "loo_ci_lo": 0.00092,
+            "loo_ci_hi": 0.01249,
+            "loo_p": 0.023112,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00381,
+          "se": 0.0015,
+          "ci_lo": -0.00676,
+          "ci_hi": -0.00086,
+          "p_value": 0.011308,
+          "Q_stat": 4.3323,
+          "I2_pct": 7.7,
+          "tau2": 9e-07,
+          "pi_lo": -0.00951,
+          "pi_hi": 0.00189,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 17.5,
+            "E2_Mixed_MedSurg_ICU": 10.7,
+            "E3_Medical_ICU": 13.8,
+            "E4_Coronary_Care_Unit": 13.1,
+            "E5_UCI_MOVER_ExternalHospital": 45.0
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00461,
+            "loo_ci_lo": -0.00763,
+            "loo_ci_hi": -0.00158,
+            "loo_p": 0.002818,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00382,
+            "loo_ci_lo": -0.0075,
+            "loo_ci_hi": -0.00014,
+            "loo_p": 0.041819,
+            "loo_I2_pct": 28.5
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00325,
+            "loo_ci_lo": -0.00647,
+            "loo_ci_hi": -2e-05,
+            "loo_p": 0.048496,
+            "loo_I2_pct": 9.8
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00305,
+            "loo_ci_lo": -0.006,
+            "loo_ci_hi": -0.0001,
+            "loo_p": 0.042385,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00478,
+            "loo_ci_lo": -0.00917,
+            "loo_ci_hi": -0.00038,
+            "loo_p": 0.033282,
+            "loo_I2_pct": 22.6
+          }
+        ]
+      }
+    },
+    "R3a_BlockReg_LR8_vs_Naive_IsoLR64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.02219,
+          "se": 0.00475,
+          "ci_lo": 0.01288,
+          "ci_hi": 0.03151,
+          "p_value": 3e-06,
+          "Q_stat": 1.6088,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.01288,
+          "pi_hi": 0.03151,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 11.2,
+            "E2_Mixed_MedSurg_ICU": 14.2,
+            "E3_Medical_ICU": 31.8,
+            "E4_Coronary_Care_Unit": 24.8,
+            "E5_UCI_MOVER_ExternalHospital": 18.0
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.02199,
+            "loo_ci_lo": 0.01211,
+            "loo_ci_hi": 0.03188,
+            "loo_p": 1.3e-05,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.02297,
+            "loo_ci_lo": 0.01292,
+            "loo_ci_hi": 0.03303,
+            "loo_p": 8e-06,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.02544,
+            "loo_ci_lo": 0.01417,
+            "loo_ci_hi": 0.03672,
+            "loo_p": 1e-05,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.01989,
+            "loo_ci_lo": 0.00915,
+            "loo_ci_hi": 0.03063,
+            "loo_p": 0.000284,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.021,
+            "loo_ci_lo": 0.01071,
+            "loo_ci_hi": 0.03129,
+            "loo_p": 6.3e-05,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.0102,
+          "se": 0.00229,
+          "ci_lo": -0.01469,
+          "ci_hi": -0.0057,
+          "p_value": 9e-06,
+          "Q_stat": 1.2526,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.01469,
+          "pi_hi": -0.0057,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 13.6,
+            "E2_Mixed_MedSurg_ICU": 9.8,
+            "E3_Medical_ICU": 15.5,
+            "E4_Coronary_Care_Unit": 14.0,
+            "E5_UCI_MOVER_ExternalHospital": 47.1
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00999,
+            "loo_ci_lo": -0.01482,
+            "loo_ci_hi": -0.00515,
+            "loo_p": 5.2e-05,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.01008,
+            "loo_ci_lo": -0.01481,
+            "loo_ci_hi": -0.00535,
+            "loo_p": 3e-05,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00996,
+            "loo_ci_lo": -0.01485,
+            "loo_ci_hi": -0.00507,
+            "loo_p": 6.5e-05,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00942,
+            "loo_ci_lo": -0.01427,
+            "loo_ci_hi": -0.00458,
+            "loo_p": 0.000138,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.01238,
+            "loo_ci_lo": -0.01856,
+            "loo_ci_hi": -0.0062,
+            "loo_p": 8.6e-05,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R3b_BlockWeight_XGB_vs_Naive_TunedXGB64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00248,
+          "se": 0.00097,
+          "ci_lo": 0.00058,
+          "ci_hi": 0.00439,
+          "p_value": 0.010621,
+          "Q_stat": 2.3078,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.00058,
+          "pi_hi": 0.00439,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 12.2,
+            "E2_Mixed_MedSurg_ICU": 8.1,
+            "E3_Medical_ICU": 14.9,
+            "E4_Coronary_Care_Unit": 11.5,
+            "E5_UCI_MOVER_ExternalHospital": 53.4
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.00243,
+            "loo_ci_lo": 0.0004,
+            "loo_ci_hi": 0.00446,
+            "loo_p": 0.019122,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00245,
+            "loo_ci_lo": 0.00047,
+            "loo_ci_hi": 0.00444,
+            "loo_p": 0.015429,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.0025,
+            "loo_ci_lo": 0.00043,
+            "loo_ci_hi": 0.00456,
+            "loo_p": 0.017658,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00199,
+            "loo_ci_lo": -4e-05,
+            "loo_ci_hi": 0.00401,
+            "loo_p": 0.054488,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.00355,
+            "loo_ci_lo": 0.00076,
+            "loo_ci_hi": 0.00634,
+            "loo_p": 0.012601,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00127,
+          "se": 0.0005,
+          "ci_lo": -0.00224,
+          "ci_hi": -0.00029,
+          "p_value": 0.010743,
+          "Q_stat": 4.5361,
+          "I2_pct": 11.8,
+          "tau2": 2e-07,
+          "pi_lo": -0.00341,
+          "pi_hi": 0.00087,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 13.4,
+            "E2_Mixed_MedSurg_ICU": 6.4,
+            "E3_Medical_ICU": 6.7,
+            "E4_Coronary_Care_Unit": 7.5,
+            "E5_UCI_MOVER_ExternalHospital": 66.0
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00117,
+            "loo_ci_lo": -0.0023,
+            "loo_ci_hi": -5e-05,
+            "loo_p": 0.0408,
+            "loo_I2_pct": 13.2
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.0014,
+            "loo_ci_lo": -0.00264,
+            "loo_ci_hi": -0.00016,
+            "loo_p": 0.026534,
+            "loo_I2_pct": 26.4
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00143,
+            "loo_ci_lo": -0.0027,
+            "loo_ci_hi": -0.00017,
+            "loo_p": 0.026659,
+            "loo_I2_pct": 27.6
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.0009,
+            "loo_ci_lo": -0.00163,
+            "loo_ci_hi": -0.00016,
+            "loo_p": 0.016721,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.0025,
+            "loo_ci_lo": -0.0041,
+            "loo_ci_hi": -0.0009,
+            "loo_p": 0.00222,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R3c_StrongDownwt_XGB_vs_Naive_TunedXGB64": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00276,
+          "se": 0.00108,
+          "ci_lo": 0.00064,
+          "ci_hi": 0.00487,
+          "p_value": 0.010759,
+          "Q_stat": 3.9154,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": 0.00064,
+          "pi_hi": 0.00487,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 11.0,
+            "E2_Mixed_MedSurg_ICU": 7.8,
+            "E3_Medical_ICU": 16.2,
+            "E4_Coronary_Care_Unit": 7.8,
+            "E5_UCI_MOVER_ExternalHospital": 57.1
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.00318,
+            "loo_ci_lo": 0.00028,
+            "loo_ci_hi": 0.00608,
+            "loo_p": 0.031412,
+            "loo_I2_pct": 23.3
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00304,
+            "loo_ci_lo": 0.00027,
+            "loo_ci_hi": 0.00581,
+            "loo_p": 0.031193,
+            "loo_I2_pct": 22.1
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.00331,
+            "loo_ci_lo": 0.00025,
+            "loo_ci_hi": 0.00638,
+            "loo_p": 0.034126,
+            "loo_I2_pct": 23.4
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00216,
+            "loo_ci_lo": -4e-05,
+            "loo_ci_hi": 0.00437,
+            "loo_p": 0.054402,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.00421,
+            "loo_ci_lo": 0.00098,
+            "loo_ci_hi": 0.00744,
+            "loo_p": 0.010643,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00194,
+          "se": 0.00081,
+          "ci_lo": -0.00352,
+          "ci_hi": -0.00035,
+          "p_value": 0.016782,
+          "Q_stat": 6.1138,
+          "I2_pct": 34.6,
+          "tau2": 1.1e-06,
+          "pi_lo": -0.00621,
+          "pi_hi": 0.00233,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 19.0,
+            "E2_Mixed_MedSurg_ICU": 11.0,
+            "E3_Medical_ICU": 12.5,
+            "E4_Coronary_Care_Unit": 8.6,
+            "E5_UCI_MOVER_ExternalHospital": 49.0
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00198,
+            "loo_ci_lo": -0.004,
+            "loo_ci_hi": 4e-05,
+            "loo_p": 0.054429,
+            "loo_I2_pct": 40.1
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00193,
+            "loo_ci_lo": -0.00378,
+            "loo_ci_hi": -9e-05,
+            "loo_p": 0.040291,
+            "loo_I2_pct": 43.8
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.0021,
+            "loo_ci_lo": -0.00408,
+            "loo_ci_hi": -0.00013,
+            "loo_p": 0.03712,
+            "loo_I2_pct": 47.6
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00097,
+            "loo_ci_lo": -0.00177,
+            "loo_ci_hi": -0.00018,
+            "loo_p": 0.016696,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00307,
+            "loo_ci_lo": -0.005,
+            "loo_ci_hi": -0.00115,
+            "loo_p": 0.001756,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R1_8PC_Gated_LF_vs_Tabular_k0": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00057,
+          "se": 0.0004,
+          "ci_lo": -0.00022,
+          "ci_hi": 0.00136,
+          "p_value": 0.156198,
+          "Q_stat": 9.391,
+          "I2_pct": 57.4,
+          "tau2": 4e-07,
+          "pi_lo": -0.00176,
+          "pi_hi": 0.0029,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 16.6,
+            "E2_Mixed_MedSurg_ICU": 2.2,
+            "E3_Medical_ICU": 9.6,
+            "E4_Coronary_Care_Unit": 27.9,
+            "E5_UCI_MOVER_ExternalHospital": 43.6
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 9e-05,
+            "loo_ci_lo": -0.00032,
+            "loo_ci_hi": 0.0005,
+            "loo_p": 0.659071,
+            "loo_I2_pct": 16.9
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00046,
+            "loo_ci_lo": -0.00028,
+            "loo_ci_hi": 0.0012,
+            "loo_p": 0.22125,
+            "loo_I2_pct": 58.5
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.00058,
+            "loo_ci_lo": -0.00031,
+            "loo_ci_hi": 0.00147,
+            "loo_p": 0.203029,
+            "loo_I2_pct": 65.9
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00093,
+            "loo_ci_lo": -0.00044,
+            "loo_ci_hi": 0.00231,
+            "loo_p": 0.183911,
+            "loo_I2_pct": 65.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.001,
+            "loo_ci_lo": 3e-05,
+            "loo_ci_hi": 0.00197,
+            "loo_p": 0.043794,
+            "loo_I2_pct": 23.9
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00054,
+          "se": 0.00028,
+          "ci_lo": -0.00108,
+          "ci_hi": 1e-05,
+          "p_value": 0.055642,
+          "Q_stat": 20.3443,
+          "I2_pct": 80.3,
+          "tau2": 2e-07,
+          "pi_lo": -0.00229,
+          "pi_hi": 0.00122,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 25.3,
+            "E2_Mixed_MedSurg_ICU": 2.9,
+            "E3_Medical_ICU": 8.0,
+            "E4_Coronary_Care_Unit": 29.1,
+            "E5_UCI_MOVER_ExternalHospital": 34.7
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00038,
+            "loo_ci_lo": -0.00095,
+            "loo_ci_hi": 0.00018,
+            "loo_p": 0.185053,
+            "loo_I2_pct": 73.7
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00045,
+            "loo_ci_lo": -0.00097,
+            "loo_ci_hi": 7e-05,
+            "loo_p": 0.087273,
+            "loo_I2_pct": 81.8
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00056,
+            "loo_ci_lo": -0.00115,
+            "loo_ci_hi": 4e-05,
+            "loo_p": 0.066351,
+            "loo_I2_pct": 85.1
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00057,
+            "loo_ci_lo": -0.00136,
+            "loo_ci_hi": 0.00022,
+            "loo_p": 0.154868,
+            "loo_I2_pct": 77.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00073,
+            "loo_ci_lo": -0.00108,
+            "loo_ci_hi": -0.00038,
+            "loo_p": 4.5e-05,
+            "loo_I2_pct": 4.9
+          }
+        ]
+      }
+    },
+    "R1_8PC_Gated_LF_vs_8PC_Fixed_g1": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00013,
+          "se": 0.00014,
+          "ci_lo": -0.00014,
+          "ci_hi": 0.0004,
+          "p_value": 0.332481,
+          "Q_stat": 8.237,
+          "I2_pct": 51.4,
+          "tau2": 0.0,
+          "pi_lo": -0.00065,
+          "pi_hi": 0.00091,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 15.7,
+            "E2_Mixed_MedSurg_ICU": 4.0,
+            "E3_Medical_ICU": 13.1,
+            "E4_Coronary_Care_Unit": 29.4,
+            "E5_UCI_MOVER_ExternalHospital": 37.9
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -1e-05,
+            "loo_ci_lo": -0.00019,
+            "loo_ci_hi": 0.00018,
+            "loo_p": 0.949768,
+            "loo_I2_pct": 17.3
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 9e-05,
+            "loo_ci_lo": -0.00017,
+            "loo_ci_hi": 0.00034,
+            "loo_p": 0.501032,
+            "loo_I2_pct": 50.9
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.00015,
+            "loo_ci_lo": -0.00017,
+            "loo_ci_hi": 0.00047,
+            "loo_p": 0.364105,
+            "loo_I2_pct": 62.4
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00024,
+            "loo_ci_lo": -0.0002,
+            "loo_ci_hi": 0.00069,
+            "loo_p": 0.281594,
+            "loo_I2_pct": 62.9
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.00026,
+            "loo_ci_lo": -6e-05,
+            "loo_ci_hi": 0.00058,
+            "loo_p": 0.106726,
+            "loo_I2_pct": 27.7
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -9e-05,
+          "se": 6e-05,
+          "ci_lo": -0.0002,
+          "ci_hi": 2e-05,
+          "p_value": 0.10598,
+          "Q_stat": 20.581,
+          "I2_pct": 80.6,
+          "tau2": 0.0,
+          "pi_lo": -0.00045,
+          "pi_hi": 0.00027,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 25.1,
+            "E2_Mixed_MedSurg_ICU": 2.9,
+            "E3_Medical_ICU": 7.8,
+            "E4_Coronary_Care_Unit": 29.7,
+            "E5_UCI_MOVER_ExternalHospital": 34.4
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -6e-05,
+            "loo_ci_lo": -0.00017,
+            "loo_ci_hi": 6e-05,
+            "loo_p": 0.317699,
+            "loo_I2_pct": 74.1
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -8e-05,
+            "loo_ci_lo": -0.00019,
+            "loo_ci_hi": 3e-05,
+            "loo_p": 0.159496,
+            "loo_I2_pct": 82.9
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.0001,
+            "loo_ci_lo": -0.00022,
+            "loo_ci_hi": 2e-05,
+            "loo_p": 0.104853,
+            "loo_I2_pct": 85.4
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.0001,
+            "loo_ci_lo": -0.00026,
+            "loo_ci_hi": 7e-05,
+            "loo_p": 0.250304,
+            "loo_I2_pct": 76.7
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00013,
+            "loo_ci_lo": -0.0002,
+            "loo_ci_hi": -7e-05,
+            "loo_p": 0.000113,
+            "loo_I2_pct": 3.8
+          }
+        ]
+      }
+    },
+    "R1_8PC_Gated_LF_vs_8PC_DirectConcat": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.0008,
+          "se": 0.0013,
+          "ci_lo": -0.00175,
+          "ci_hi": 0.00336,
+          "p_value": 0.53755,
+          "Q_stat": 0.8229,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.00175,
+          "pi_hi": 0.00336,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 18.4,
+            "E2_Mixed_MedSurg_ICU": 15.7,
+            "E3_Medical_ICU": 16.6,
+            "E4_Coronary_Care_Unit": 34.5,
+            "E5_UCI_MOVER_ExternalHospital": 14.7
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.00058,
+            "loo_ci_lo": -0.00225,
+            "loo_ci_hi": 0.00341,
+            "loo_p": 0.687073,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00075,
+            "loo_ci_lo": -0.00204,
+            "loo_ci_hi": 0.00353,
+            "loo_p": 0.598992,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.0011,
+            "loo_ci_lo": -0.0017,
+            "loo_ci_hi": 0.0039,
+            "loo_p": 0.442937,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00034,
+            "loo_ci_lo": -0.00282,
+            "loo_ci_hi": 0.0035,
+            "loo_p": 0.834361,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.00115,
+            "loo_ci_lo": -0.00162,
+            "loo_ci_hi": 0.00392,
+            "loo_p": 0.416903,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00078,
+          "se": 0.0007,
+          "ci_lo": -0.00215,
+          "ci_hi": 0.0006,
+          "p_value": 0.268405,
+          "Q_stat": 1.3913,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.00215,
+          "pi_hi": 0.0006,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 19.8,
+            "E2_Mixed_MedSurg_ICU": 10.5,
+            "E3_Medical_ICU": 8.6,
+            "E4_Coronary_Care_Unit": 21.9,
+            "E5_UCI_MOVER_ExternalHospital": 39.3
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00042,
+            "loo_ci_lo": -0.00196,
+            "loo_ci_hi": 0.00111,
+            "loo_p": 0.5903,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.0007,
+            "loo_ci_lo": -0.00216,
+            "loo_ci_hi": 0.00075,
+            "loo_p": 0.343403,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.00077,
+            "loo_ci_lo": -0.00221,
+            "loo_ci_hi": 0.00067,
+            "loo_p": 0.295342,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00101,
+            "loo_ci_lo": -0.00257,
+            "loo_ci_hi": 0.00055,
+            "loo_p": 0.202793,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00107,
+            "loo_ci_lo": -0.00283,
+            "loo_ci_hi": 0.0007,
+            "loo_p": 0.236614,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    },
+    "R3a_BlockReg_LR8_vs_Tuned_LR_k0": {
+      "delta_auroc": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": 0.00112,
+          "se": 0.00126,
+          "ci_lo": -0.00134,
+          "ci_hi": 0.00358,
+          "p_value": 0.370845,
+          "Q_stat": 1.4444,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.00134,
+          "pi_hi": 0.00358,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 6.8,
+            "E2_Mixed_MedSurg_ICU": 3.7,
+            "E3_Medical_ICU": 24.6,
+            "E4_Coronary_Care_Unit": 28.1,
+            "E5_UCI_MOVER_ExternalHospital": 36.8
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": 0.00117,
+            "loo_ci_lo": -0.00138,
+            "loo_ci_hi": 0.00372,
+            "loo_p": 0.368703,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": 0.00087,
+            "loo_ci_lo": -0.00163,
+            "loo_ci_hi": 0.00338,
+            "loo_p": 0.494709,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": 0.00077,
+            "loo_ci_lo": -0.00207,
+            "loo_ci_hi": 0.0036,
+            "loo_p": 0.596682,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": 0.00154,
+            "loo_ci_lo": -0.00136,
+            "loo_ci_hi": 0.00444,
+            "loo_p": 0.297428,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": 0.00139,
+            "loo_ci_lo": -0.00171,
+            "loo_ci_hi": 0.00448,
+            "loo_p": 0.379582,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      },
+      "delta_logloss": {
+        "pooled_5cohort": {
+          "k_cohorts": 5,
+          "pooled_est": -0.00076,
+          "se": 0.00055,
+          "ci_lo": -0.00184,
+          "ci_hi": 0.00031,
+          "p_value": 0.165058,
+          "Q_stat": 1.9205,
+          "I2_pct": 0.0,
+          "tau2": 0.0,
+          "pi_lo": -0.00184,
+          "pi_hi": 0.00031,
+          "weights_pct": {
+            "E1_NonCardiac_Surgical_ICU": 6.8,
+            "E2_Mixed_MedSurg_ICU": 2.3,
+            "E3_Medical_ICU": 9.2,
+            "E4_Coronary_Care_Unit": 16.5,
+            "E5_UCI_MOVER_ExternalHospital": 65.2
+          }
+        },
+        "leave_one_out": [
+          {
+            "dropped_cohort": "E1_NonCardiac_Surgical_ICU",
+            "loo_est": -0.00077,
+            "loo_ci_lo": -0.00188,
+            "loo_ci_hi": 0.00035,
+            "loo_p": 0.177535,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E2_Mixed_MedSurg_ICU",
+            "loo_est": -0.00066,
+            "loo_ci_lo": -0.00175,
+            "loo_ci_hi": 0.00043,
+            "loo_p": 0.236039,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E3_Medical_ICU",
+            "loo_est": -0.0007,
+            "loo_ci_lo": -0.00183,
+            "loo_ci_hi": 0.00043,
+            "loo_p": 0.223332,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E4_Coronary_Care_Unit",
+            "loo_est": -0.00069,
+            "loo_ci_lo": -0.00186,
+            "loo_ci_hi": 0.00049,
+            "loo_p": 0.254124,
+            "loo_I2_pct": 0.0
+          },
+          {
+            "dropped_cohort": "E5_UCI_MOVER_ExternalHospital",
+            "loo_est": -0.00138,
+            "loo_ci_lo": -0.00321,
+            "loo_ci_hi": 0.00044,
+            "loo_p": 0.136855,
+            "loo_I2_pct": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "max_aggregate_csv_rows": 168
+}

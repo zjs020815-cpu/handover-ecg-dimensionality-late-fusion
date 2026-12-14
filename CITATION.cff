@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use this code, locked benchmark protocol, or the handover_dim_audit five-gate toolkit, please cite the accompanying study."
-title: "When and Why Frozen High-Dimensional ECG Foundation Embeddings Degrade Surgical Handover Models: Multi-Encoder Evidence, Mitigation, and Five-Gate Governance"
+message: "If you use this code, locked benchmark protocols, or the handover_dim_audit five-gate toolkit, please cite the accompanying study."
+title: "Validating Dimensionality Control for Frozen ECG Foundation Embeddings Across Three Hospital Systems"
 type: software
-version: 3.3.0
-date-released: 2026-12-13
+version: 4.0.0
+date-released: 2026-12-14
 license: MIT
 repository-code: "https://github.com/zjs020815-cpu/handover-ecg-dimensionality-late-fusion"
 authors:
@@ -31,5 +31,5 @@ keywords:
   - acute kidney injury
   - multimodal fusion
   - dimensionality reduction
+  - external confirmatory validation
   - model governance
-  - Firth penalized likelihood

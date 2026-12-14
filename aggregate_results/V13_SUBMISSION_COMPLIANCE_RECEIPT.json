@@ -1,0 +1,31 @@
+{
+  "version": "V13_v4.0.0_NPJ_PRIMARY_CMPB_SYNCED_6GATE_SEALED",
+  "gate1_live_api_refs_verified": 54,
+  "gate1_audit_date": "2026-12-14",
+  "privacy_zero_patient_rows_pass": true,
+  "privacy_max_aggregate_csv_rows": 336,
+  "npj_title_words": 12,
+  "npj_abstract_words": 132,
+  "cmpb_abstract_words": 245,
+  "main_prose_words_excl_tables": 7634,
+  "main_text_words_incl_tables": 9111,
+  "main_tables_count": 5,
+  "supp_tables_count": 23,
+  "main_figures_count": 5,
+  "supp_figures_count": 4,
+  "references_count": 54,
+  "vancouver_sequential_order_pass": true,
+  "highlights_char_lengths": [
+    79,
+    74,
+    83,
+    80,
+    74
+  ],
+  "clean_room_paths": 0,
+  "banned_phrases": 0,
+  "docx_leaks_and_cross_journal": 0,
+  "pdf_type3_and_blanks": 0,
+  "pytest_w_error_pass": true,
+  "aggregate_verify_pass": true
+}

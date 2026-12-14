@@ -1,0 +1,107 @@
+{
+  "protocol_id": "STUDY43_V13_EXTERNAL_CONFIRMATORY_PROTOCOL_v1.0",
+  "created_at_local": "2026-12-13T16:30:00+08:00",
+  "pre_specification_statement": "Locked and SHA-256 stamped BEFORE computing any outcome labels, extracting any embeddings, or fitting any models on Route 1 (untouched zero-overlap MIMIC-IV non-CVICU cohorts) or Route 2 (UCI MOVER external hospital perioperative cohort). Zero hyperparameter, threshold, or rule selection is permitted on external cohorts.",
+  "route1_cohorts": {
+    "source_database": "MIMIC-IV v3.1 + MIMIC-IV-ECG v1.0 (strictly read-only)",
+    "strict_exclusion_of_prior_study_patients": "subject_id NOT IN Study43_5617_CVICU_master",
+    "landmark_T0": "intime + 24.0 h (earliest eligible ICU stay per unique patient)",
+    "inclusion_criteria": [
+      "ICU LOS >= 24.0 h",
+      "dischtime is NaT or dischtime >= T0",
+      "deathtime is NaT or deathtime > T0",
+      "At least 1 recorded bedside vital sign (HR/MAP/SBP/SpO2) in [intime, T0] with storetime <= T0",
+      "At least 1 valid 500-Hz 12-lead ECG in [intime, T0] (nearest to T0 selected if multiple)",
+      "No pre-T0 therapeutic RRT (same or prior admission) and no prior-admission chronic dialysis/ESRD ICD code",
+      "Baseline pre-T0 serum creatinine < 4.0 mg/dL (or missing)",
+      "One unique row per biological patient (earliest eligible stay)"
+    ],
+    "mutually_exclusive_clinical_services": {
+      "E1_NonCardiac_Surgical_ICU": [
+        "Surgical Intensive Care Unit (SICU)",
+        "Trauma SICU (TSICU)",
+        "Neuro Surgical Intensive Care Unit (Neuro SICU)"
+      ],
+      "E2_Mixed_MedSurg_ICU": [
+        "Medical/Surgical Intensive Care Unit (MICU/SICU)"
+      ],
+      "E3_Medical_ICU": [
+        "Medical Intensive Care Unit (MICU)"
+      ],
+      "E4_Coronary_Care_Unit": [
+        "Coronary Care Unit (CCU)"
+      ]
+    },
+    "primary_outcome": "post_t0_major_adverse_30d (death_post_t0_30d | post_t0_new_rrt_30d | post_t0_new_stage2_3_aki; 100% identical to Study43 MIMIC-IV)",
+    "tabular_features": "Identical Study43 Stage 2 non-cardiac-procedure feature set: demographics, 11 prior-admission comorbidities, 24h vitals (storetime<=T0), terminal-6h hemodynamics & TWA-MAP<65, 24h labs (storetime<=T0), pre_t0_base_cr, t0_peak_cr, already_aki_stage1/2_at_t0, ecg_lead_time_hr"
+  },
+  "frozen_encoders": [
+    {
+      "id": "ef12",
+      "name": "Native 12-Lead ECGFounder (1D-RegNet, 1024-d, 0% MIMIC overlap)",
+      "role": "Primary zero-overlap external encoder"
+    },
+    {
+      "id": "code",
+      "name": "CODE 12-Lead ResNet1d (640-d mean+std pooled, 0% MIMIC overlap)",
+      "role": "Co-primary zero-overlap second architecture family"
+    },
+    {
+      "id": "hubert",
+      "name": "HuBERT-ECG-small (8-layer 12-lead SSL Transformer, 512-d)",
+      "role": "Disclosed in-domain unlabeled SSL upper-bound comparator"
+    }
+  ],
+  "locked_rules_to_verify": {
+    "R1_Locked_8PC_Gated_LF": {
+      "description": "Study43 Stage 3: fold-internal full-SVD k=8 ECG probe + calibration-gated late fusion (gamma in {0, 0.15, 0.30, 0.50, 0.75, 1.0, 1.25}, penalty 0.02*beta_w^2, bit-for-bit fallback on gamma=0)",
+      "closer_comparators": [
+        "R1b_Locked_8PC_FixedGamma1 (same k=8 late fusion, fixed gamma=1.0)",
+        "R1c_Locked_8PC_DirectConcat (same k=8 direct concatenation into locked 70/30 ensemble)"
+      ]
+    },
+    "R2_Adaptive_Capacity_Rule": {
+      "formula": "k_star = clip(floor(N_events_train / 20), 4, 16)",
+      "rationale": "Enforces >= 20 training events per frozen ECG PC derived strictly from Study43 r = k/N_events scaling prior to viewing external cohorts",
+      "modes": [
+        "R2a_Adaptive_k_Gated_LF",
+        "R2b_Adaptive_k_DirectConcat"
+      ]
+    },
+    "R3a_Locked_BlockReg_LR_8cfg": {
+      "description": "V12.4 deduplicated 8-distinct-candidate differential block-regularized LR at k=64: C_tab locked at fold k=0 optimum from LR_GRID=[0.001, 0.003, 0.01, 0.03, 0.1, 0.25, 0.75, 2.0]; C_ecg tuned in inner 3-fold CV over [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.25]"
+    },
+    "R3b_Locked_BlockWeight_XGB": {
+      "description": "V12.4 XGBoost feature_weights at k=64: w_tab=1.0, inner 3-fold CV w_ecg in [1.0, 0.5, 0.25, 0.10, 0.05, 0.01], plus fixed StrongDownwt w_ecg=0.01"
+    },
+    "R4_Toolkit_handover_dim_audit_v1_1_0": {
+      "description": "Unmodified MIT-licensed handover_dim_audit v1.1.0 five-gate automated decision audit"
+    }
+  },
+  "naive_high_dim_comparators": [
+    "Naive_Fixed64_70_30 (locked Study43 70/30 ensemble on Tabular + 64-PC)",
+    "Naive_TunedOptBlend64 (equal-budget 8-XGB + 8-isotropic-LR OptBlend on Tabular + 64-PC)",
+    "Naive_IsoLR64 (equal-budget 8-config isotropic L2-LR on Tabular + 64-PC)",
+    "Naive_TunedXGB64 (equal-budget 8-config isotropic XGBoost on Tabular + 64-PC)"
+  ],
+  "evaluation_regimes": {
+    "Regime_A_Natural_Full_Cohort": {
+      "locked_split": "60% train / 20% cal / 20% locked test stratified on anchor_year_group x outcome (seed=42)",
+      "repeated_stability_splits": "10 patient-isolated stratified 60/20/20 splits (seeds 101..110) per cohort to measure win-rate, mean+-SD loss reduction, and 5th-percentile worst-case protection"
+    },
+    "Regime_B_Matched_LowEvent_Handover": {
+      "description": "Pre-specified stratified training subsampling to N_events_train = 175 (matching Study43 MIMIC-IV CVICU 174 events & VitalDB 190 events; skipped only if cohort natural train events <= 175) across 10 independent patient-isolated splits (seeds 201..210), directly testing low-event surgical handover transferability"
+    }
+  },
+  "statistical_inference": {
+    "paired_bootstrap_reps": 2000,
+    "bootstrap_seed": 42,
+    "multiplicity_correction": "Holm step-down across the 4 independent cohorts per primary rule-vs-comparator family",
+    "meta_analysis": "DerSimonian-Laird random-effects meta-analysis across the 4 independent cohorts for Delta-AUROC and Delta-LogLoss (Model - Comparator; negative Log-Loss = better), reporting pooled estimate, 95% CI, I^2, tau^2, and 95% prediction interval",
+    "stability_metrics": [
+      "Fraction of repeated splits where Locked Rule beats Naive k=64 on AUROC and on Log-Loss",
+      "Mean +- SD and 5th-percentile (worst-case) Delta-AUROC and 95th-percentile (worst-case) Delta-LogLoss",
+      "Non-inferiority check vs Tabular k=0 (Delta-AUROC and Delta-LogLoss)"
+    ]
+  }
+}
