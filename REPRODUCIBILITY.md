@@ -1,39 +1,34 @@
-# Reproducibility & Clean-Environment Execution Guide (`v4.0.0`)
+# Reproducibility Guide — Study43 V14 (`v4.1.0`)
 
-## 1. Two-Tier Reproducibility Scope
+This repository distributes **zero patient-level rows** (`max_csv_rows <= 400` across all aggregate CSVs). Every published aggregate table, meta-analysis estimate, and multi-panel publication figure can be verified or rebuilt locally without clinical database credentials.
 
-- **Tier A — Fully Open, Zero-Credential Verification (No Patient Data Needed)**:
-  1. **Standalone 5-Gate Governance Toolkit (`handover_dim_audit` v1.1.0)**: Runs end-to-end synthetic null-signal and strong-signal audits and passes all `10/10` strict `pytest -W error` unit/regression tests.
-  2. **Locked Aggregate & Hash-Lock Verification (`Reproducibility_Scripts/v13_00_verify_all_aggregate_tables.py`)**: Verifies SHA-256 cryptographic locks of both pre-registered external confirmatory protocols (`FROZEN_EXTERNAL_PROTOCOL.json`, `FROZEN_ROUTE2_MOVER_PROTOCOL.json`), strict privacy caps (`max_rows <= 400`, zero patient rows), RFC-8259 JSON compliance, and exact 5-cohort cross-hospital meta-analysis and 130-split stability metrics.
-  3. **Publication Figure Rebuild (`Reproducibility_Scripts/v13_02_build_all_10_figures_v13.R`)**: Rebuilds all 10 manuscript figures (Graphical Abstract, Main Figures 1–5, Supplementary Figures S1–S4) in PDF, SVG, and 600-DPI PNG directly from de-identified, strictly aggregate CSV/JSON files (`max_rows <= 400`, zero patient-level rows).
-- **Tier B — Credentialed Full Patient-Level Recomputation (VitalDB + PhysioNet MIMIC-IV v3.1 / ECG v1.0 / Echo v1.0.1 + UCI Medical Center MOVER)**:
-  - Individual-level EHR records, waveforms, and per-patient predictions are NEVER redistributed (strict compliance with PhysioNet and UCI MOVER Data Use Agreements).
-  - Qualified investigators with approved dataset credentials can regenerate all discovery (`N = 10,766`) and five-cohort external confirmatory (`N = 19,886`) cohorts, 4-encoder embeddings, and locked aggregate JSON/CSVs using the dependency-closed scripts in `Reproducibility_Scripts/` and `Reproducibility_Scripts/external_confirmatory/`.
-
-## 2. Environment Setup & Zero-Credential Checks
+## 1. Environment Setup (Python 3.11+ & R 4.4+)
 
 ```bash
-# Python >= 3.10 (verified on Python 3.11.13)
-pip install -r Reproducibility_Scripts/requirements.txt
-pip install -e ./Software_Toolkit_handover_dim_audit
-
-# 1. Run all 10 toolkit tests with warnings promoted to errors
-pytest -W error Software_Toolkit_handover_dim_audit/tests/test_handover_dim_audit.py
-
-# 2. Verify locked aggregate tables and external protocol SHA-256 locks
-python Reproducibility_Scripts/v13_00_verify_all_aggregate_tables.py
-
-# 3. Rebuild all 10 publication figures cleanly in-place (R >= 4.4; verified on R 4.5.1)
-Rscript Reproducibility_Scripts/v13_02_build_all_10_figures_v13.R \
-  --data-dir=./Source_Data_Locked_Aggregates \
-  --out-dir=./rebuilt_figures_clean
+pip install -r requirements.txt
+pip install -e ./handover_dim_audit
 ```
 
-**R packages required for figure reproduction**:
-`ggplot2`, `patchwork`, `dplyr`, `tidyr`, `readr`, `scales`, `jsonlite`, `ragg`, `svglite`, `grid`.
+Required R packages for figure regeneration: `ggplot2`, `dplyr`, `tidyr`, `readr`, `patchwork`, `scales`, `stringr`, `grid`.
 
-## 3. Pre-Registered Hash-Locked External Confirmatory Protocols (`N = 19,886`)
+## 2. Automated Verification & Unit Tests (Zero Credentials Required)
 
-Archived verbatim under `Source_Data_Locked_Aggregates/results_locked/` (or `aggregate_results/results_locked/`):
-- `FROZEN_EXTERNAL_PROTOCOL.json` (`SHA-256 = 3f736e2c2676f3fe364ada4fdf53508e2fa7ad40f6fc0e955397761003c8fadb`): Four zero-overlap MIMIC-IV non-CVICU services (`E1–E4`, `N = 12,899`, `2,827` events) × three frozen 12-lead encoders (`12-Lead ECGFounder`, `CODE 12-Lead ResNet1d`, `HuBERT-ECG-small`).
-- `FROZEN_ROUTE2_MOVER_PROTOCOL.json` (`SHA-256 = e28d56390c6fe9e0af099e6e4907b7f7cdb643815157f6c5d3ca0b442d7a025c`): UCI Medical Center MOVER third-hospital surgical handover cohort (`E5`, `N = 6,987`, `445` events; median ECG lead `2.54 min` pre-`OUT_OR_DTTM`, `1-Lead ECGFounder`).
+```bash
+# Run bundled pre-deployment audit toolkit tests (strict zero-warning mode)
+pytest -W error handover_dim_audit/tests
+
+# Run portable static + LIVE RECOMPUTATION verifier (independently recomputes
+# DerSimonian-Laird, Modified Knapp-Hartung df=k-1, t_{df=k-2} prediction intervals,
+# and 4-cohort Holm-adjusted P values directly from per-cohort contrast CSVs)
+python scripts_v12/v14_00_verify_all_aggregate_tables.py
+
+# Regenerate all 10 publication figures (PDF, SVG, 600-DPI PNG)
+Rscript scripts_v12/v14_02_build_all_10_figures_v14.R
+```
+
+## 3. End-to-End Clinical Cohort Rebuilds (Credentialed Data Access)
+
+- **Discovery cohorts** (`N = 10,766`): VitalDB (`https://vitaldb.net`) and MIMIC-IV v3.1 + MIMIC-IV-ECG v1.0 (`PhysioNet`, credentialed access; ICD-9 `30500` alcohol-abuse coding fix applied in `01_build_clean_mimic_handover_cohort.py`).
+- **External modeling-rule validation cohorts** (`N = 19,886`):
+  - Four non-CVICU MIMIC-IV v3.1 services (`E1–E4`, `N = 12,899`, zero subject overlap with CVICU; clean prior-admission comorbidity extraction in `external_confirmatory/01_build_route1_noncvicu_cohorts.py`).
+  - Independent third-hospital UCI Medical Center MOVER cohort (`E5`, `N = 6,987`; `https://mover.ics.uci.edu`, signed DUA; all 10 undated `patient_history.csv` comorbidities excluded from primary modeling; unified discovery-matched post-PCA z-standardization clipped to ±8 in `external_confirmatory/v14_02_test_unified_scaling_and_clean_e5.py`).

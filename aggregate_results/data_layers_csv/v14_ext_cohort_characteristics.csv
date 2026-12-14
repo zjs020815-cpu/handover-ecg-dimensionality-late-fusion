@@ -1,0 +1,6 @@
+cohort_id,display_name,hospital,ecg_encoder,n_total,events_total,event_rate_pct,events_train,events_test,k_adapt,age_median,male_pct,clean_smoking_pct,base_cr_pct,post7d_cr_pct,true_paired_7d_cr_pct,n_tabular_features,ecg_lead_time_median
+E1_NonCardiac_Surgical_ICU,E1: MIMIC-IV Non-Cardiac SICU/TSICU/Neuro-SICU,"BIDMC (Boston, USA — Non-CVICU)",12-Lead ECGFounder + CODE + HuBERT,3296,614,18.63,368,123,16,66.0,57.4,11.68,99.3,96.97,96.3,101,16.08 h
+E2_Mixed_MedSurg_ICU,E2: MIMIC-IV Mixed MICU/SICU,"BIDMC (Boston, USA — Non-CVICU)",12-Lead ECGFounder + CODE + HuBERT,2792,683,24.46,409,137,16,67.0,51.7,17.91,99.64,95.67,95.52,101,17.15 h
+E3_Medical_ICU,E3: MIMIC-IV Medical ICU (MICU),"BIDMC (Boston, USA — Non-CVICU)",12-Lead ECGFounder + CODE + HuBERT,3510,932,26.55,559,187,16,66.0,54.9,15.38,99.74,97.41,97.32,101,16.25 h
+E4_Coronary_Care_Unit,E4: MIMIC-IV Coronary Care Unit (CCU),"BIDMC (Boston, USA — Non-CVICU)",12-Lead ECGFounder + CODE + HuBERT,3301,598,18.12,358,120,16,73.0,57.1,12.09,98.67,97.67,96.55,101,10.34 h
+E5_Clean_NoUndatedHist,E5: UCI Medical Center MOVER (Clean Time-Verifiable),"UCI Medical Center (California, USA)",1-Lead ECGFounder (180->500 Hz),6987,445,6.37,268,89,13,56.0,51.5,,35.38,58.44,27.29,33,2.54 min
