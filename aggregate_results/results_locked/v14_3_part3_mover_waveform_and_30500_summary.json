@@ -1,0 +1,125 @@
+{
+  "mover_65_and_281_audit": {
+    "schema_audit": {
+      "patient_history_columns": [
+        "mrn",
+        "diagnosis_code",
+        "dx_name"
+      ],
+      "patient_history_has_any_date_col": false,
+      "patient_labs_columns": [
+        "LOG_ID",
+        "MRN",
+        "ENC_TYPE_NM",
+        "Lab Code",
+        "Lab Name",
+        "Observation Value",
+        "Measurement Units",
+        "Reference Range",
+        "Abnormal Flag",
+        "Collection Datetime"
+      ],
+      "patient_labs_has_result_or_report_time_col": [
+        "Collection Datetime"
+      ]
+    },
+    "exclusion_reconciliation": {
+      "n_adult_ga_asa14_unique_mrn": 34078,
+      "build_method_excluded_total": 1423,
+      "build_method_cr4_any": 1143,
+      "build_method_hist_only": 280,
+      "unified_filter_excluded_total": 1356,
+      "unified_filter_cr4_any": 1075,
+      "unified_filter_hist_only": 281,
+      "discrepant_cr_gt25_total": 70,
+      "discrepant_cr_gt25_not_in_hist": 68,
+      "discrepant_cr_gt25_also_in_hist": 2,
+      "discrepant_trigger_val_min": 26.1,
+      "discrepant_trigger_val_median": 73.95,
+      "discrepant_trigger_val_max": 9999999.0,
+      "discrepant_trigger_lab_names": {
+        "Creatinine": 70
+      },
+      "discrepant_trigger_lab_codes": {
+        "2161-8": 61,
+        "2160-0": 6,
+        "38483-4": 2,
+        "20624-3": 1
+      },
+      "discrepant_trigger_units": {
+        "MG/DL": 64,
+        "mg/dL": 6
+      },
+      "discrepant_not_hist_with_valid_serum_cr_lt4": 66,
+      "discrepant_not_hist_missing_valid_serum_cr": 2,
+      "discrepant_not_hist_aki_s13_n": 22,
+      "discrepant_not_hist_death_n": 1,
+      "discrepant_not_hist_expected_wave_matched_n": 14.5
+    },
+    "undated_hist_only_audit": {
+      "n_under_build_order": 280,
+      "n_under_unified_filter": 281,
+      "known_valid_cr_lt4_n": 150,
+      "missing_valid_cr_n": 131,
+      "known_cr_median": 2.65,
+      "known_cr_iqr": [
+        1.5,
+        3.3
+      ],
+      "known_cr_lt1p5_n": 37,
+      "known_cr_1p5_to_4_n": 113,
+      "aki_s13_n": 115,
+      "in_hosp_death_n": 5,
+      "inpatient_pct": 63.7,
+      "in_cached_wave_embeddings_n": 0,
+      "expected_wave_matched_n_at_21p4pct": 60.1,
+      "expected_pct_of_e5_6987": 0.86
+    },
+    "final_e5_6987_scr_integrity": {
+      "n_final_e5": 6987,
+      "n_pre_creatinine_lt_0p1": 0,
+      "n_pre_creatinine_gt_25": 0,
+      "n_pre_t0_base_cr_ge_4": 0,
+      "min_pre_creatinine": 0.2,
+      "max_pre_creatinine": 3.9
+    },
+    "elapsed_s": 66.8
+  },
+  "mover_waveform_timing_audit": {
+    "n_e5_patients": 6987,
+    "shard_ecg10s_shapes": {
+      "part1": [
+        2328,
+        1800
+      ],
+      "part2": [
+        9,
+        1800
+      ],
+      "part3": [
+        4650,
+        1800
+      ]
+    },
+    "n_nonfinite_segments": 0,
+    "n_segments_with_10_trailing_zeros": 3,
+    "lead_time_sec_min": 1.02,
+    "lead_time_sec_p01": 1.02,
+    "lead_time_sec_p05": 1.2,
+    "lead_time_sec_p10": 1.44,
+    "lead_time_min_p25": 0.034,
+    "lead_time_min_median": 2.545,
+    "lead_time_min_p75": 7.325,
+    "lead_time_min_max": 749.774,
+    "n_lt_1s": 0,
+    "n_lt_2s": 1720,
+    "n_lt_5s": 2610,
+    "n_lt_10s": 2668,
+    "n_lt_60s": 2966,
+    "pct_ge_10s_before_out_or": 61.81,
+    "pct_ge_60s_before_out_or": 57.55
+  },
+  "discovery_30500_max_abs_delta_auroc": 0.00011,
+  "discovery_30500_max_abs_delta_logloss": 2e-05,
+  "total_elapsed_s": 168.0
+}

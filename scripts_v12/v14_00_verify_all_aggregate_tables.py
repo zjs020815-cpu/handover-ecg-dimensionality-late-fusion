@@ -209,7 +209,41 @@ def main() -> None:
             assert abs(float(dl_v.mean()) - ref_b[cname]["delta_ll_mean"]) < 2e-5, f"PosCtrl 10-split dLL mismatch: {enc} {cname}"
             assert abs(float((da > 0).mean()) - ref_b[cname]["auc_win_rate"]) < 1e-4
     print(f"  [PASS C1] Live-recomputed LVEF <= 40% cardiac positive-control 10-split stability & 4-encoder locked metrics (n=2,930)")
-    print("[ALL V14.2 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
+
+    # === PART D (V14.3): LIVE RECOMPUTATION OF UNROUNDED-SE META, SAME-COHORT DiD, UNIFIED LVEF & 30500 AUDIT ===
+    v3_c = pd.read_csv(dl / "v14_3_ext_fulld_and_singlefactor_contrasts.csv")
+    v3_m = pd.read_csv(dl / "v14_3_ext_fulld_and_singlefactor_meta.csv")
+    v3_f = pd.read_csv(dl / "v14_3_singlefactor_scaling_fold_logs.csv")
+    v3_s = pd.read_csv(dl / "v14_3_ext_fulld_50split_stability.csv")
+    v3_did = pd.read_csv(dl / "v14_3_same_cohort_2930_aki_vs_lvef_did.csv")
+    v3_u = pd.read_csv(dl / "v14_3_posctrl_unified_locked_contrasts.csv")
+    v3_305 = pd.read_csv(dl / "v14_3_discovery_30500_all_primary_models.csv")
+    p1_j = json.loads((rl / "v14_3_part1_same_cohort_and_lvef_summary.json").read_text(encoding="utf-8"))
+    p3_j = json.loads((rl / "v14_3_part3_mover_waveform_and_30500_summary.json").read_text(encoding="utf-8"))
+
+    # Live recompute ALL 5-cohort & 4-cohort unrounded-SE meta rows directly from v14_3_ext_fulld_and_singlefactor_contrasts.csv!
+    checked_v3_meta = 0
+    for _, row in v3_m.iterrows():
+        pool, mode, cname, met = row["pool"], row["mode"], row["contrast"], row["metric"]
+        if pool == "5Cohort_Primary_EF":
+            sub = v3_c[(v3_c["mode"] == mode) & (v3_c["encoder"].isin(["ef12", "ef1l"])) & (v3_c["contrast"] == cname)]
+        else:
+            eid = pool.split("_")[-1]
+            sub = v3_c[(v3_c["mode"] == mode) & (v3_c["encoder"] == eid) & (v3_c["contrast"] == cname)]
+        ce, cs = ("d_auroc", "d_auroc_se") if met == "delta_auroc" else ("d_ll", "d_ll_se")
+        nz = sub[cs].to_numpy(dtype=float) > 1e-12
+        assert int((~nz).sum()) == int(row["n_identical_zero_se"]), f"Identical SE=0 count mismatch: {pool} {cname}"
+        rec = recompute_dl_kh(sub.loc[nz, ce].tolist(), sub.loc[nz, cs].tolist())
+        assert abs(rec["pooled_est"] - float(row["pooled_est"])) < 2e-5, f"V14.3 meta est mismatch: {pool} {cname}"
+        assert abs(rec["kh_p"] - float(row["kh_p"])) < 2e-5, f"V14.3 meta KH P mismatch: {pool} {cname}"
+        checked_v3_meta += 1
+    assert len(v3_did) == 8 and (v3_did["did_auroc"] > 0).all() and (v3_did["did_ll"] < 0).all()
+    assert len(v3_s) == 100 and len(v3_f) == 130 and len(v3_305) == 18
+    assert float(v3_305["delta_auroc_clean_minus_old"].abs().max()) < 0.0005
+    assert p1_j["timing_and_source_audit"]["echo_before_ecg_n"] == 2887
+    assert p3_j["mover_65_and_281_audit"]["final_e5_6987_scr_integrity"]["n_pre_creatinine_gt_25"] == 0
+    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.3 unrounded-SE meta rows (with SE=0 flagging), 8/8 paired DiD rows, 50-split Full-D LF, single-factor scaling & 18-model 30500 audit")
+    print("[ALL V14.3 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,22 @@
+{
+  "release_version": "v4.3.0 (V14.3)",
+  "primary_journal": "npj Digital Medicine",
+  "backup_journal": "Computer Methods and Programs in Biomedicine (CMPB)",
+  "npj_title": "Dimensionality control mitigates performance loss when fusing frozen electrocardiographic embeddings with clinical models",
+  "npj_title_words": 13,
+  "npj_abstract_words": 145,
+  "cmpb_abstract_words": 220,
+  "main_prose_words": 8999,
+  "main_figures": 6,
+  "supplementary_tables": 20,
+  "supplementary_figures": 5,
+  "same_cohort_paired_did_n": 2930,
+  "cardiac_positive_control_lvef_n": 2930,
+  "references_live_verified": 56,
+  "layer3_prose_layout_exit": 0,
+  "layer3_numeric_invariance_exit": 0,
+  "max_aggregate_csv_rows": 364,
+  "pytest_status": "..........                                                               [100%]\n10 passed in 22.12s",
+  "live_aggregate_verifier_exit": 0,
+  "all_6_forensic_gates_passed": true
+}

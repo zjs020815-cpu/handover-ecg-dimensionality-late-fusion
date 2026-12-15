@@ -1156,11 +1156,10 @@ save_pub_figure(p_s2, "Supplementary_Figure_S2_Ablation_SupervisedProj_and_Profi
 
 
 # ==============================================================================
-# 8. FIGURE 5 (V14 MAIN): UNIFIED POST-PCA 5-COHORT CROSS-HOSPITAL META-ANALYSIS
-#    (MODIFIED KNAPP-HARTUNG df=4), DIRECT 8-PC VS 64-PC, REPEATED-SPLIT
-#    STABILITY HEATMAP & CLEAN 5-COHORT TOOLKIT AUDIT (224 x 204 mm)
+# 8. FIGURE 5 (V14.3 MAIN): UNIFIED POST-PCA 5-COHORT CROSS-HOSPITAL META-ANALYSIS
+#    (MODIFIED KNAPP-HARTUNG df=4, INCL. FULL-D RIDGE GATED LF), STABILITY & AUDIT
 # ==============================================================================
-cat("[8/9] Building Figure 5 (V14 Unified Post-PCA Cross-Cohort Modeling-Rule Validation)...\n")
+cat("[8/12] Building Figure 5 (V14.3 Unified Post-PCA Cross-Cohort Validation incl. Full-D LF)...\n")
 
 v14_meta5  <- read_csv(file.path(dl_dir, "v14_ext_5cohort_meta_and_loo.csv"), show_col_types = FALSE)
 v14_for5   <- read_csv(file.path(dl_dir, "v14_ext_5cohort_forest_points.csv"), show_col_types = FALSE)
@@ -1171,14 +1170,17 @@ v14_st_r1  <- bind_rows(
 )
 v14_st_e5  <- read_csv(file.path(dl_dir, "v14_ext_e5_10split_stability_postpca.csv"), show_col_types = FALSE)
 v14_tk5    <- read_csv(file.path(dl_dir, "v14_ext_5cohort_toolkit_gates.csv"), show_col_types = FALSE)
-v14_r1meta <- read_csv(file.path(dl_dir, "v14_ext_route1_3encoder_meta.csv"), show_col_types = FALSE)
 v14_loo    <- read_csv(file.path(dl_dir, "v14_ext_5cohort_loo_panel.csv"), show_col_types = FALSE)
 v14_e5var  <- read_csv(file.path(dl_dir, "v14_ext_e5_6variants_contrasts.csv"), show_col_types = FALSE)
-v14_scale  <- read_csv(file.path(dl_dir, "v14_ext_scaling_comparison_meta.csv"), show_col_types = FALSE)
 v14_m_lt   <- read_csv(file.path(dl_dir, "v14_ext_mover_leadtime_hist.csv"), show_col_types = FALSE)
+
+v3_ext_c   <- read_csv(file.path(dl_dir, "v14_3_ext_fulld_and_singlefactor_contrasts.csv"), show_col_types = FALSE)
+v3_ext_m   <- read_csv(file.path(dl_dir, "v14_3_ext_fulld_and_singlefactor_meta.csv"), show_col_types = FALSE)
+v3_fd_st   <- read_csv(file.path(dl_dir, "v14_3_ext_fulld_50split_stability.csv"), show_col_types = FALSE)
 
 ctr_map <- c(
   "Direct_8PC_Concat_vs_64PC_Concat"         = "Direct 8-PC Concat vs 64-PC Concat",
+  "FullD_GatedLF_vs_Naive_Fixed64"           = "Full-D Ridge Gated LF vs Fixed 64-PC",
   "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "8-PC Gated LF vs Tuned OptBlend 64-PC",
   "R2a_Adapt_Gated_LF_vs_Naive_Fixed64"      = "Adaptive k* LF vs Fixed 64-PC",
   "R3a_BlockReg_LR8_vs_Naive_IsoLR64"        = "Block-Reg LR vs Isotropic LR 64-PC"
@@ -1193,8 +1195,34 @@ coh_map <- c(
 )
 coh_levels <- rev(unname(coh_map))
 
+# Build Full-D forest rows with inverse-variance weights directly from v3_ext_c
+fd_for_rows <- list()
+for (mk in c("delta_auroc", "delta_logloss")) {
+  sub_fd <- v3_ext_c %>%
+    filter(mode == "singlefactor_postpca_ON", encoder %in% c("ef12", "ef1l"), contrast == "FullD_GatedLF_vs_Naive_Fixed64")
+  if (mk == "delta_auroc") {
+    es <- sub_fd$d_auroc; se <- sub_fd$d_auroc_se; lo <- sub_fd$d_auroc_lo; hi <- sub_fd$d_auroc_hi
+  } else {
+    es <- sub_fd$d_ll; se <- sub_fd$d_ll_se; lo <- sub_fd$d_ll_lo; hi <- sub_fd$d_ll_hi
+  }
+  w_inv <- 1.0 / (se^2)
+  wt_pct <- 100.0 * w_inv / sum(w_inv)
+  fd_for_rows[[mk]] <- tibble::tibble(
+    metric = mk, contrast = "FullD_GatedLF_vs_Naive_Fixed64", cohort = sub_fd$cohort,
+    est = es, ci_lo = lo, ci_hi = hi, weight_pct = wt_pct, is_pooled = FALSE
+  )
+}
+v14_for5_all <- bind_rows(v14_for5, bind_rows(fd_for_rows))
+v3_fd_meta <- v3_ext_m %>%
+  filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "FullD_GatedLF_vs_Naive_Fixed64") %>%
+  select(contrast, metric, pooled_est, kh_ci_lo, kh_ci_hi, kh_p, I2_pct)
+v14_meta5_all <- bind_rows(
+  v14_meta5 %>% select(contrast, metric, pooled_est, kh_ci_lo, kh_ci_hi, kh_p, I2_pct),
+  v3_fd_meta
+)
+
 build_forest_v14 <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims, flip_better_left = FALSE) {
-  pts <- v14_for5 %>%
+  pts <- v14_for5_all %>%
     filter(metric == metric_key, contrast %in% names(ctr_map), !is_pooled) %>%
     transmute(
       ctr_lbl = factor(ctr_map[contrast], levels = unname(ctr_map)),
@@ -1203,7 +1231,7 @@ build_forest_v14 <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims
       wt = weight_pct,
       grp = ifelse(cohort == "E5_Clean_NoUndatedHist", "Clean UCI MOVER", "MIMIC-IV Non-CVICU")
     )
-  pld <- v14_meta5 %>%
+  pld <- v14_meta5_all %>%
     filter(metric == metric_key, contrast %in% names(ctr_map)) %>%
     transmute(
       ctr_lbl = factor(ctr_map[contrast], levels = unname(ctr_map)),
@@ -1218,33 +1246,33 @@ build_forest_v14 <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims
 
   ggplot(df_all, aes(x = est, y = row_lbl, color = grp, shape = grp)) +
     geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
-    geom_errorbar(aes(xmin = pmax(lo, xlims[1]), xmax = pmin(hi, xlims[2])), width = 0.24, linewidth = 0.55, orientation = "y") +
-    geom_point(aes(size = wt), stroke = 0.7) +
+    geom_errorbar(aes(xmin = pmax(lo, xlims[1]), xmax = pmin(hi, xlims[2])), width = 0.24, linewidth = 0.52, orientation = "y") +
+    geom_point(aes(size = wt), stroke = 0.68) +
     geom_text(
       data = pld,
       aes(x = ifelse(flip_better_left, xlims[2] - 0.0003, xlims[2] - 0.0008), y = row_lbl, label = lbl_meta),
-      inherit.aes = FALSE, hjust = 1, size = 1.72, fontface = "bold", color = C_TEAL, family = FONT_FAM
+      inherit.aes = FALSE, hjust = 1, size = 1.66, fontface = "bold", color = C_TEAL, family = FONT_FAM
     ) +
     facet_wrap(~ ctr_lbl, ncol = 1, scales = "free_y") +
     scale_color_manual(values = c("MIMIC-IV Non-CVICU" = C_NAVY, "Clean UCI MOVER" = C_CRIM, "Pooled RE (KH 95% CI)" = C_TEAL), name = NULL) +
     scale_shape_manual(values = c("MIMIC-IV Non-CVICU" = 15, "Clean UCI MOVER" = 17, "Pooled RE (KH 95% CI)" = 18), name = NULL) +
-    scale_size_continuous(range = c(1.6, 3.2), guide = "none") +
+    scale_size_continuous(range = c(1.5, 3.0), guide = "none") +
     scale_x_continuous(limits = xlims) +
     labs(title = panel_title, subtitle = panel_sub, x = xlab_txt, y = NULL) +
-    theme_v12(6.4) +
+    theme_v12(6.2) +
     theme(
       strip.background = element_rect(fill = "#F1F5F9", color = NA),
-      strip.text = element_text(size = 6.1, face = "bold", color = C_INK, hjust = 0, margin = margin(2, 3, 2, 3), family = FONT_FAM),
-      legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4),
-      legend.key.width = unit(3.5, "mm"),
-      panel.spacing.y = unit(2.0, "mm")
+      strip.text = element_text(size = 5.9, face = "bold", color = C_INK, hjust = 0, margin = margin(1.8, 3, 1.8, 3), family = FONT_FAM),
+      legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3),
+      legend.key.width = unit(3.4, "mm"),
+      panel.spacing.y = unit(1.6, "mm")
     )
 }
 
 p5a <- build_forest_v14(
   "delta_auroc",
   "a   5-Cohort Exploratory Synthesis: Delta-AUROC (Unified Post-PCA)",
-  "Clean E1-E4 (no 30500) + Clean E5 (no undated history); pooled CIs use Modified KH (df=4)",
+  "Clean E1-E4 (no 30500) + Clean E5 (no undated history); Modified KH (df=4)",
   "Delta-AUROC (Rule minus 64-PC; > 0 favors Rule)",
   c(-0.016, 0.068), flip_better_left = FALSE
 )
@@ -1257,7 +1285,7 @@ p5b <- build_forest_v14(
   c(-0.032, 0.022), flip_better_left = TRUE
 )
 
-# Panel c: Repeated-Split Stability Heatmap (Unified Post-PCA Z-Score across 50 unique splits / 130 correlated evals)
+# Panel c: Repeated-Split Stability Heatmap
 hm_metrics <- c(
   "Direct_8C_vs_Fix64_dAUC"       = "8-PC Concat (AUC)",
   "R1_8LF_vs_Fix64_dAUC"          = "8-PC LF (AUC)",
@@ -1267,18 +1295,14 @@ hm_metrics <- c(
   "R3a_BlkLR8_vs_IsoLR64_dLL"     = "BlockReg LR (LL)",
   "R3c_DownwtXGB_vs_FixXGB64_dLL" = "Downwt XGB (LL)"
 )
-
-# Aggregate per-encoder rows cleanly from v14_st_r1 & v14_st_e5 + v14_stab!
 hm_r1 <- v14_st_r1 %>%
   filter(contrast_metric %in% names(hm_metrics)) %>%
   group_by(encoder, regime, contrast_metric) %>%
   summarise(total_evals = sum(n_splits), total_wins = sum(wins), .groups = "drop") %>%
   mutate(grp_lbl = recode(encoder, "ef12" = "MIMIC EF-12L (40)", "code" = "MIMIC CODE (40)", "hubert" = "MIMIC HuBERT* (40)"))
-
 hm_e5 <- v14_st_e5 %>%
   filter(cohort == "E5_Clean_NoUndatedHist", contrast_metric %in% names(hm_metrics)) %>%
   transmute(regime = regime, contrast_metric = contrast_metric, total_evals = n_splits, total_wins = wins, grp_lbl = "Clean MOVER (10)")
-
 hm_pool <- v14_stab %>%
   filter(contrast_metric %in% names(hm_metrics)) %>%
   transmute(
@@ -1288,7 +1312,6 @@ hm_pool <- v14_stab %>%
       "All_4Encoders_5Cohorts_130correlated_evals"  = "All 4 Enc (130 eval)"
     )
   )
-
 grp_order <- c("MIMIC EF-12L (40)", "MIMIC CODE (40)", "MIMIC HuBERT* (40)", "Clean MOVER (10)", "ECGFounder (50 uniq)", "All 4 Enc (130 eval)")
 hm_df <- bind_rows(hm_r1 %>% select(regime, contrast_metric, total_evals, total_wins, grp_lbl), hm_e5, hm_pool) %>%
   mutate(
@@ -1341,14 +1364,14 @@ tk_long <- tk_main %>%
     is_mover = cohort == "E5_UCI_MOVER_Clean_NoUndatedHist"
   )
 
-p5d_t0 <- v14_meta5 %>% filter(contrast == "R1_8PC_Gated_LF_vs_Tabular_k0", metric == "delta_auroc")
-p5d_g1 <- v14_meta5 %>% filter(contrast == "R1_8PC_Gated_LF_vs_8PC_Fixed_g1", metric == "delta_auroc")
-p5d_8c <- v14_meta5 %>% filter(contrast == "R1_8PC_Gated_LF_vs_8PC_DirectConcat", metric == "delta_auroc")
+p5d_fd0 <- v3_ext_m %>% filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "FullD_GatedLF_vs_Tab0", metric == "delta_auroc")
+p5d_t0  <- v3_ext_m %>% filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "R1_8PC_GatedLF_vs_Tab0", metric == "delta_auroc")
+p5d_br0 <- v3_ext_m %>% filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "R3a_BlockReg_LR8_vs_Tab_IsoLR0", metric == "delta_auroc")
 p5d_box_lbl <- sprintf(
-  "5-Cohort Safety & Mechanism Parity (KH df=4):\n8-PC LF vs Tab k=0: %+.4f (KH P=%.3f)\nvs Fixed g=1: %+.4f (P=%.3f) | vs 8-PC Concat: %+.4f (P=%.3f)",
+  "5-Cohort Baseline Parity (Unrounded SE, KH df=4):\nFull-D LF vs Tab k=0: %+.4f (P=%.3f)\n8-PC LF vs Tab k=0: %+.4f (P=%.3f) | BlkLR vs LR0: %+.4f (P=%.3f)",
+  p5d_fd0$pooled_est[1], p5d_fd0$kh_p[1],
   p5d_t0$pooled_est[1], p5d_t0$kh_p[1],
-  p5d_g1$pooled_est[1], p5d_g1$kh_p[1],
-  p5d_8c$pooled_est[1], p5d_8c$kh_p[1]
+  p5d_br0$pooled_est[1], p5d_br0$kh_p[1]
 )
 
 p5d <- ggplot(tk_long, aes(x = k_lbl, y = auroc, group = coh_short, color = coh_short, linewidth = is_mover)) +
@@ -1357,7 +1380,7 @@ p5d <- ggplot(tk_long, aes(x = k_lbl, y = auroc, group = coh_short, color = coh_
   annotate("rect", xmin = 0.72, xmax = 3.28, ymin = 0.696, ymax = 0.728, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.4) +
   annotate("text", x = 2.0, y = 0.712,
            label = p5d_box_lbl,
-           size = 1.46, fontface = "bold", color = C_NAVY, lineheight = 1.15, family = FONT_FAM) +
+           size = 1.40, fontface = "bold", color = C_NAVY, lineheight = 1.15, family = FONT_FAM) +
   scale_color_manual(values = c(
     "E1 SICU (-0.015 PASS)" = C_AMBER,
     "E2 Med-Surg (PASS)" = C_SKY,
@@ -1376,44 +1399,213 @@ p5d <- ggplot(tk_long, aes(x = k_lbl, y = auroc, group = coh_short, color = coh_
   theme_v12(6.3) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.2), legend.key.width = unit(3.2, "mm"))
 
-p_fig5 <- ((p5a | p5b) / ((p5c | p5d) + plot_layout(widths = c(1.30, 0.90)))) + plot_layout(heights = c(1.24, 0.96))
-save_pub_figure(p_fig5, "Figure_5_External_Confirmatory_5Cohort_Meta_and_Stability", 224, 202)
+p_fig5 <- ((p5a | p5b) / ((p5c | p5d) + plot_layout(widths = c(1.30, 0.90)))) + plot_layout(heights = c(1.36, 0.92))
+save_pub_figure(p_fig5, "Figure_5_External_Confirmatory_5Cohort_Meta_and_Stability", 224, 214)
 
 # ==============================================================================
-# 9. SUPPLEMENTARY FIGURE S4 (V14): POST-PCA VS RAW-PCA SCALING DIAGNOSTIC,
-#    5-COHORT LOO (KH CIs), CLEAN UCI MOVER 6-VARIANT SENSITIVITY & LEAD-TIME
+# 9. NEW MAIN FIGURE 6 (V14.3): WITHIN-PATIENT TWO-TASK DIRECTIONAL REVERSAL
+#    & CROSS-REGIME PERFORMANCE OF DATA-ADAPTIVE SAFEGUARDS (224 x 188 mm)
 # ==============================================================================
-cat("[9/9] Building Supplementary Figure S4 (V14 Scaling, LOO, Clean E5 Sensitivities & Lead-Time)...\n")
+cat("[9/12] Building NEW Main Figure 6 (Within-Patient Two-Task Reversal & Adaptive Safeguards)...\n")
 
-# Panel a: Tier 1 (E1-E4, N=12,899) 3-Encoder Comparison: Unified Post-PCA vs Raw-PCA
-s4a_ctrs <- c(
-  "Direct_8PC_Concat_vs_64PC_Concat"         = "Direct 8-PC vs 64-PC",
-  "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "8-PC LF vs TunOpt64",
-  "R3a_BlockReg_LR8_vs_Naive_IsoLR64"        = "Block-Reg LR vs IsoLR64"
+did_df  <- read_csv(file.path(dl_dir, "v14_3_same_cohort_2930_aki_vs_lvef_did.csv"), show_col_types = FALSE)
+swp_v3  <- read_csv(file.path(dl_dir, "v14_3_posctrl_unified_dim_sweep.csv"), show_col_types = FALSE)
+
+enc4_map <- c(
+  "ECGFounder_12Lead"       = "12-Lead ECGFounder\n(1,024-d, 0% MIMIC)",
+  "CODE_12Lead_ResNet1d"    = "CODE 12-Lead ResNet\n(640-d, 0% MIMIC)",
+  "ECGFounder_1Lead_LeadII" = "1-Lead ECGFounder\n(1,024-d, 0% MIMIC)",
+  "HuBERT_ECG_Small_12Lead" = "HuBERT-ECG-small*\n(512-d, MIMIC SSL)"
 )
-ps4a_df <- v14_r1meta %>%
-  filter(contrast %in% names(s4a_ctrs), metric == "delta_auroc") %>%
+
+# Panel a: Same-Cohort (n=2,930; 622 Test) Direct 8 vs 64 Sign Reversal
+did_dir <- did_df %>% filter(arm == "Fixed_70_30_Direct_8_vs_64")
+p6a_df <- bind_rows(
+  did_dir %>% transmute(enc = factor(enc4_map[encoder], levels = rev(unname(enc4_map))),
+                        task = "Prospective 30d AKI/MAKE (37 test ev)",
+                        delta = task1_delta_auroc),
+  did_dir %>% transmute(enc = factor(enc4_map[encoder], levels = rev(unname(enc4_map))),
+                        task = "Previously Documented LVEF ≤ 40% (79 test ev)",
+                        delta = task2_delta_auroc)
+) %>% mutate(
+  task = factor(task, levels = c("Prospective 30d AKI/MAKE (37 test ev)", "Previously Documented LVEF ≤ 40% (79 test ev)")),
+  lbl_x = ifelse(delta >= 0, delta + 0.004, delta - 0.004),
+  hj = ifelse(delta >= 0, 0, 1)
+)
+
+p6a <- ggplot(p6a_df, aes(x = delta, y = enc, fill = task)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.45) +
+  geom_col(position = position_dodge(width = 0.66), width = 0.56, color = C_INK, linewidth = 0.30) +
+  geom_text(aes(x = lbl_x, hjust = hj, label = sprintf("%+.3f", delta)),
+            position = position_dodge(width = 0.66), size = 1.72, fontface = "bold", color = C_INK, family = FONT_FAM) +
+  scale_fill_manual(values = c(
+    "Prospective 30d AKI/MAKE (37 test ev)" = C_TEAL,
+    "Previously Documented LVEF ≤ 40% (79 test ev)" = C_CRIM
+  ), name = NULL) +
+  scale_x_continuous(limits = c(-0.098, 0.106), breaks = seq(-0.08, 0.08, 0.04)) +
+  labs(title = "a   Same-Cohort (n = 2,930) Fixed 70/30 Direct 8 vs 64 Reversal",
+       subtitle = "Identical 622 test patients & 72 features; 4/4 encoders invert sign (LVEF 10-split: 20/20 favor 64)",
+       x = "Held-Out Test Delta-AUROC (Direct 8-PC minus Direct 64-PC)", y = NULL) +
+  theme_v12(6.4) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4)) +
+  guides(fill = guide_legend(nrow = 2))
+
+# Panel b: Same-Patient Paired Difference-in-Differences (AKI minus LVEF)
+p6b_df <- did_df %>%
   mutate(
-    c_lbl = factor(s4a_ctrs[contrast], levels = rev(unname(s4a_ctrs))),
-    e_lbl = factor(recode(encoder_or_e5, "ef12" = "12L ECGFounder", "code" = "CODE 12L ResNet1d", "hubert" = "HuBERT-ECG*"),
-                   levels = c("12L ECGFounder", "CODE 12L ResNet1d", "HuBERT-ECG*")),
-    s_lbl = ifelse(scaling_mode == "post_pca_zscore_clip8", "Unified Post-PCA z-Score", "Raw PCA Scores")
+    enc = factor(enc4_map[encoder], levels = rev(unname(enc4_map))),
+    arm_lbl = factor(recode(arm,
+      "Fixed_70_30_Direct_8_vs_64" = "Direct 8-PC vs 64-PC",
+      "Gated_8PC_LF_vs_Fixed_64"   = "8-PC Gated LF vs Fix64"
+    ), levels = c("Direct 8-PC vs 64-PC", "8-PC Gated LF vs Fix64")),
+    p_str = ifelse(did_auroc_p < 0.001, "P<0.001", sprintf("P=%.3f", did_auroc_p)),
+    lbl = sprintf("%+.3f (%s)", did_auroc, p_str)
   )
 
-ps4a <- ggplot(ps4a_df, aes(x = pooled_est, y = c_lbl, color = s_lbl, shape = s_lbl)) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
-  geom_errorbar(aes(xmin = dl_ci_lo, xmax = dl_ci_hi), width = 0.24, linewidth = 0.52, position = position_dodge(width = 0.50), orientation = "y") +
-  geom_point(size = 1.9, position = position_dodge(width = 0.50)) +
-  facet_wrap(~ e_lbl, ncol = 1) +
-  scale_color_manual(values = c("Unified Post-PCA z-Score" = C_TEAL, "Raw PCA Scores" = C_AMBER), name = NULL) +
-  scale_shape_manual(values = c("Unified Post-PCA z-Score" = 16, "Raw PCA Scores" = 17), name = NULL) +
-  labs(title = "a   Preprocessing Audit: Post-PCA z-Score vs Raw PCA (E1-E4)",
-       subtitle = "Post-PCA z-score removes raw-scale distortion & strengthens CODE",
-       x = "4-Cohort Pooled Delta-AUROC (DL 95% CI)", y = NULL) +
-  theme_v12(6.3) +
+p6b <- ggplot(p6b_df, aes(x = did_auroc, y = enc, color = arm_lbl, shape = arm_lbl)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.45) +
+  geom_errorbar(aes(xmin = did_auroc_ci_lo, xmax = did_auroc_ci_hi), width = 0.24, linewidth = 0.55,
+                position = position_dodge(width = 0.56), orientation = "y") +
+  geom_point(size = 2.05, position = position_dodge(width = 0.56), fill = "white", stroke = 0.70) +
+  geom_text(aes(x = did_auroc_ci_hi + 0.005, label = lbl), position = position_dodge(width = 0.56),
+            hjust = 0, size = 1.62, fontface = "bold", show.legend = FALSE, family = FONT_FAM) +
+  annotate("rect", xmin = -0.005, xmax = 0.262, ymin = 0.08, ymax = 0.56, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.35) +
+  annotate("text", x = 0.128, y = 0.32,
+           label = "Paired Log-Loss DiD (all 4/4 significant):\nDirect −0.017 to −0.033 (P ≤ 0.016) | Gated LF −0.015 to −0.033 (P ≤ 0.026)",
+           size = 1.44, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
+  scale_color_manual(values = c("Direct 8-PC vs 64-PC" = C_NAVY, "8-PC Gated LF vs Fix64" = C_VIOLET), name = NULL) +
+  scale_shape_manual(values = c("Direct 8-PC vs 64-PC" = 16, "8-PC Gated LF vs Fix64" = 18), name = NULL) +
+  scale_x_continuous(limits = c(-0.020, 0.275), breaks = seq(0.00, 0.20, 0.05)) +
+  scale_y_discrete(expand = expansion(add = c(1.05, 0.45))) +
+  labs(title = "b   Same-Patient Paired Difference-in-Differences (AKI − LVEF)",
+       subtitle = "2,000 paired patient bootstraps; 8/8 encoder-arm pairs significant (AUROC & Log-Loss)",
+       x = "Paired DiD Delta-AUROC: [AKI(8−64)] − [LVEF(8−64)] (95% CI)", y = NULL) +
+  theme_v12(6.4) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
+
+# Panel c: Unified 9-Point Probe Grid Sweep (k=0..256 + Full-D* Ridge Gated LF) on LVEF <= 40%
+swp_lvls <- c("0", "4", "8", "16", "32", "64", "128", "256", "Full-D*")
+p6c_df <- swp_v3 %>%
+  mutate(
+    enc_lbl = factor(recode(encoder, "ECGFounder_12Lead" = "12-Lead ECGFounder", "CODE_12Lead_ResNet1d" = "CODE 12-Lead ResNet1d"),
+                     levels = c("12-Lead ECGFounder", "CODE 12-Lead ResNet1d")),
+    k_lbl = factor(ifelse(arm == "FullD_Ridge_Gated_LF", "Full-D*", as.character(k_pca)), levels = swp_lvls),
+    arm_lbl = recode(arm,
+                     "Gated_LateFusion"        = "Gated Late Fusion (k-PC)",
+                     "FullD_Ridge_Gated_LF"    = "Full-D Ridge Gated LF",
+                     "DirectConcat_Fixed70_30" = "Direct Concat 70/30",
+                     "BlockReg_LR"             = "Adaptive Block-Reg LR",
+                     "DirectConcat_IsoLR"      = "Direct Concat Iso-LR")
+  )
+p6c_lines <- p6c_df %>% filter(arm != "FullD_Ridge_Gated_LF")
+p6c_full  <- p6c_df %>% filter(arm == "FullD_Ridge_Gated_LF")
+
+p6c <- ggplot(p6c_lines, aes(x = k_lbl, y = test_auroc, color = arm_lbl, linetype = arm_lbl, shape = arm_lbl, group = arm_lbl)) +
+  geom_line(linewidth = 0.68) +
+  geom_point(size = 1.65, fill = "white", stroke = 0.62) +
+  geom_point(data = p6c_full, aes(x = k_lbl, y = test_auroc), inherit.aes = FALSE, color = C_TEAL, shape = 8, size = 2.6, stroke = 0.95) +
+  geom_text(data = p6c_full, aes(x = k_lbl, y = test_auroc + 0.011, label = sprintf("%.3f", test_auroc)),
+            inherit.aes = FALSE, size = 1.72, fontface = "bold", color = C_TEAL, family = FONT_FAM) +
+  facet_wrap(~ enc_lbl, nrow = 1) +
+  scale_color_manual(values = c("Gated Late Fusion (k-PC)" = C_TEAL, "Direct Concat 70/30" = C_NAVY, "Adaptive Block-Reg LR" = C_VIOLET, "Direct Concat Iso-LR" = C_AMBER), name = NULL) +
+  scale_linetype_manual(values = c("Gated Late Fusion (k-PC)" = "solid", "Direct Concat 70/30" = "solid", "Adaptive Block-Reg LR" = "dashed", "Direct Concat Iso-LR" = "dotdash"), name = NULL) +
+  scale_shape_manual(values = c("Gated Late Fusion (k-PC)" = 16, "Direct Concat 70/30" = 15, "Adaptive Block-Reg LR" = 18, "Direct Concat Iso-LR" = 21), name = NULL) +
+  scale_y_continuous(limits = c(0.665, 0.870), breaks = seq(0.68, 0.86, 0.04)) +
+  labs(title = "c   Unified-Grid LVEF ≤ 40% Sweep (k = 0..256 + Full-D*)",
+       subtitle = "Inverted-U tail-variance dip at k=256 avoided by *Full-D Ridge Gated LF",
+       x = "Appended Post-PCA z-Scored PCs (*Full-D = zero-PCA Ridge Gated LF)", y = "Held-Out Test AUROC") +
+  theme_v12(6.4) +
   theme(strip.background = element_rect(fill = "#F1F5F9", color = NA),
-        strip.text = element_text(size = 6.0, face = "bold", color = C_INK, family = FONT_FAM),
-        legend.position = "bottom", legend.margin = margin(t = -3))
+        strip.text = element_text(size = 6.1, face = "bold", color = C_INK, family = FONT_FAM),
+        axis.text.x = element_text(size = 5.1, angle = 32, hjust = 1, vjust = 1),
+        legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.2)) +
+  guides(color = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
+
+# Panel d: External 5-Cohort Full-D Ridge Gated LF Validation (vs Fixed 64-PC & vs Tabular k=0)
+p6d_pts <- v3_ext_c %>%
+  filter(mode == "singlefactor_postpca_ON", encoder %in% c("ef12", "ef1l"),
+         contrast %in% c("FullD_GatedLF_vs_Naive_Fixed64", "FullD_GatedLF_vs_Tab0")) %>%
+  transmute(
+    row_lbl = factor(coh_map[cohort], levels = coh_levels),
+    ctr = recode(contrast,
+      "FullD_GatedLF_vs_Naive_Fixed64" = "Full-D Ridge Gated LF vs Fixed 64-PC",
+      "FullD_GatedLF_vs_Tab0"          = "Full-D Ridge Gated LF vs Tabular k=0"
+    ),
+    est = d_auroc, lo = d_auroc_lo, hi = d_auroc_hi
+  )
+p6d_pld <- v3_ext_m %>%
+  filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", metric == "delta_auroc",
+         contrast %in% c("FullD_GatedLF_vs_Naive_Fixed64", "FullD_GatedLF_vs_Tab0")) %>%
+  transmute(
+    row_lbl = factor(coh_map["Pooled_5Cohort_RE_KH"], levels = coh_levels),
+    ctr = recode(contrast,
+      "FullD_GatedLF_vs_Naive_Fixed64" = "Full-D Ridge Gated LF vs Fixed 64-PC",
+      "FullD_GatedLF_vs_Tab0"          = "Full-D Ridge Gated LF vs Tabular k=0"
+    ),
+    est = pooled_est, lo = kh_ci_lo, hi = kh_ci_hi
+  )
+p6d_df <- bind_rows(p6d_pts, p6d_pld) %>%
+  mutate(ctr = factor(ctr, levels = c("Full-D Ridge Gated LF vs Fixed 64-PC", "Full-D Ridge Gated LF vs Tabular k=0")))
+
+p6d <- ggplot(p6d_df, aes(x = est, y = row_lbl, color = ctr, shape = ctr)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.45) +
+  geom_errorbar(aes(xmin = pmax(lo, -0.014), xmax = pmin(hi, 0.056)), width = 0.24, linewidth = 0.54,
+                position = position_dodge(width = 0.54), orientation = "y") +
+  geom_point(size = 2.05, position = position_dodge(width = 0.54), fill = "white", stroke = 0.70) +
+  annotate("rect", xmin = 0.021, xmax = 0.061, ymin = 0.55, ymax = 2.48, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.38) +
+  annotate("text", x = 0.041, y = 1.52,
+           label = "External Full-D LF (N=19,886):\nvs Fix64: +0.0092 (KH P=0.036)\nΔLL -0.0062 (KH P=0.022)\n50-split: 40/50 Nat | 47/50 175ev\nvs Tab0: +0.0006 (KH P=0.222)\nSingle-factor z-PCA: floor 60→17%",
+           size = 1.42, fontface = "bold", color = C_NAVY, lineheight = 1.14, family = FONT_FAM) +
+  scale_color_manual(values = c(
+    "Full-D Ridge Gated LF vs Fixed 64-PC" = C_TEAL,
+    "Full-D Ridge Gated LF vs Tabular k=0" = C_NAVY
+  ), name = NULL) +
+  scale_shape_manual(values = c(
+    "Full-D Ridge Gated LF vs Fixed 64-PC" = 16,
+    "Full-D Ridge Gated LF vs Tabular k=0" = 21
+  ), name = NULL) +
+  scale_x_continuous(limits = c(-0.015, 0.062), breaks = seq(-0.01, 0.06, 0.01)) +
+  labs(title = "d   External 5-Cohort Full-D Ridge Gated LF Validation (E1–E5)",
+       subtitle = "Beats Fixed 64-PC in 5/5 primary (13/13 total) external cohorts & holds Tab0 parity",
+       x = "Held-Out Test Delta-AUROC (95% Boot CI / Pooled KH df=4)", y = NULL) +
+  theme_v12(6.3) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
+  guides(color = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
+
+p_fig6 <- (p6a | p6b) / (p6c | p6d) + plot_layout(heights = c(1.0, 1.04))
+save_pub_figure(p_fig6, "Figure_6_TwoTask_Directional_Reversal_and_Adaptive_Safeguards", 224, 188)
+
+# ==============================================================================
+# 10. SUPPLEMENTARY FIGURE S4 (V14.3): PURE SINGLE-FACTOR POST-PCA ISOLATION,
+#     5-COHORT LOO, CLEAN MOVER ORIGINAL-MODEL vs RETRAINED SUBSETS & LEAD-TIME
+# ==============================================================================
+cat("[10/12] Building Supplementary Figure S4 (Single-Factor Scaling, LOO, Clean E5 & Timing)...\n")
+
+# Panel a: Pure Single-Factor Post-PCA z-Score ON vs OFF (Block-Reg LR vs IsoLR64, identical +-8 tab clip & 9-pt grid)
+ps4a_df <- v3_ext_m %>%
+  filter(contrast == "R3a_BlockReg_LR8_vs_Naive_IsoLR64", metric == "delta_auroc") %>%
+  mutate(
+    pool_lbl = factor(recode(pool,
+      "5Cohort_Primary_EF" = "5-Cohort Primary EF (E1-E5)",
+      "4Cohort_E14_ef12"   = "E1-E4: 12L ECGFounder",
+      "4Cohort_E14_code"   = "E1-E4: CODE 12L ResNet1d",
+      "4Cohort_E14_hubert" = "E1-E4: HuBERT-ECG*"
+    ), levels = rev(c("5-Cohort Primary EF (E1-E5)", "E1-E4: 12L ECGFounder", "E1-E4: CODE 12L ResNet1d", "E1-E4: HuBERT-ECG*"))),
+    s_lbl = ifelse(mode == "singlefactor_postpca_ON", "Post-PCA z-Score ON (16.9% floor)", "Post-PCA z-Score OFF (60.0% floor)")
+  )
+
+ps4a <- ggplot(ps4a_df, aes(x = pooled_est, y = pool_lbl, color = s_lbl, shape = s_lbl)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
+  geom_errorbar(aes(xmin = kh_ci_lo, xmax = kh_ci_hi), width = 0.24, linewidth = 0.54, position = position_dodge(width = 0.54), orientation = "y") +
+  geom_point(size = 2.05, position = position_dodge(width = 0.54)) +
+  scale_color_manual(values = c("Post-PCA z-Score ON (16.9% floor)" = C_TEAL, "Post-PCA z-Score OFF (60.0% floor)" = C_AMBER), name = NULL) +
+  scale_shape_manual(values = c("Post-PCA z-Score ON (16.9% floor)" = 16, "Post-PCA z-Score OFF (60.0% floor)" = 17), name = NULL) +
+  labs(title = "a   Pure Single-Factor Post-PCA z-Score Audit (65 Folds)",
+       subtitle = "Identical ±8 tabular clip, 9-pt grid & 4-fold CV; CODE triples (+0.0022→+0.0071)",
+       x = "Block-Reg LR vs IsoLR64 Pooled Delta-AUROC (KH 95% CI)", y = NULL) +
+  theme_v12(6.3) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
+  guides(color = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
 
 # Panel b: 5-Cohort Leave-One-Out Sensitivity (Modified KH CIs)
 loo_map <- c(
@@ -1446,25 +1638,38 @@ ps4b <- ggplot(ps4b_df, aes(x = est, y = sc_lbl, color = c_lbl, shape = c_lbl)) 
   scale_color_manual(values = c("8-PC LF vs TunOpt64" = C_CRIM, "Direct 8-PC vs 64-PC" = C_TEAL, "Block-Reg LR vs IsoLR64" = C_VIOLET), name = NULL) +
   scale_shape_manual(values = c("8-PC LF vs TunOpt64" = 16, "Direct 8-PC vs 64-PC" = 15, "Block-Reg LR vs IsoLR64" = 18), name = NULL) +
   labs(title = "b   5-Cohort Leave-One-Out Sensitivity (Modified KH CIs)",
-       subtitle = "Directional stability across every cohort drop (unified post-PCA)",
+       subtitle = "All point estimates positive; df=3 CIs cross 0 in 5/5 (Direct), 1/5 (LF), 2/5 (BlkLR)",
        x = "Leave-One-Out Pooled Delta-AUROC (KH 95% CI)", y = NULL) +
-  theme_v12(6.4) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
+  theme_v12(6.3) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
 
-# Panel c: Clean UCI MOVER (E5) 6 Time-Verifiable Sensitivity Variants (Unified Post-PCA)
-e5_lbl_map <- c(
-  "E5_Clean_NoUndatedHist"        = "Clean Primary (n=6,987)",
-  "E5_Clean_NoHist_NoECGHR"       = "No ECG-HR Tabular (n=6,987)",
-  "E5_Clean_NoHist_PreInORLabs"   = "Strictly Pre-IN_OR Labs (n=6,987)",
-  "E5_Clean_NoHist_KnownBaseCr"   = "Known Base SCr<4 (n=2,472)",
-  "E5_Clean_NoHist_Paired7dSCr"   = "Paired 7d SCr (n=1,907)",
-  "E5_Clean_NoHist_SevereOutcome" = "Severe S2-3/Death (85 ev)"
-)
-ps4c_df <- v14_e5var %>%
-  filter(scaling_mode == "post_pca_zscore_clip8", subset_tag == "Full_LockedTest",
-         cohort %in% names(e5_lbl_map),
+# Panel c: Clean UCI MOVER (E5) Original-Model Test Subsets AND Retrained Variants
+ps4c_raw <- v14_e5var %>%
+  filter(scaling_mode == "post_pca_zscore_clip8",
          contrast %in% c("Direct_8PC_Concat_vs_64PC_Concat", "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64", "R3a_BlockReg_LR8_vs_Naive_IsoLR64")) %>%
   mutate(
-    v_lbl = factor(e5_lbl_map[cohort], levels = rev(unname(e5_lbl_map))),
+    v_key = paste0(cohort, "|", subset_tag),
+    v_lbl = recode(v_key,
+      "E5_Clean_NoUndatedHist|Full_LockedTest"        = "Clean Primary (n=6,987)",
+      "E5_Clean_NoUndatedHist|KnownBaseCr_TestSubset" = "Orig Model: Known BaseCr (492)",
+      "E5_Clean_NoUndatedHist|Paired7dSCr_TestSubset" = "Orig Model: Paired 7d SCr (381)",
+      "E5_Clean_NoHist_NoECGHR|Full_LockedTest"       = "Retrain: No ECG-HR (6,987)",
+      "E5_Clean_NoHist_PreInORLabs|Full_LockedTest"   = "Retrain: Pre-IN_OR Labs (6,987)",
+      "E5_Clean_NoHist_KnownBaseCr|Full_LockedTest"   = "Retrain: Known BaseCr (2,472)",
+      "E5_Clean_NoHist_Paired7dSCr|Full_LockedTest"   = "Retrain: Paired 7d SCr (1,907)",
+      "E5_Clean_NoHist_SevereOutcome|Full_LockedTest" = "Severe S2-3/Death (γ=0 fallback)"
+    )
+  ) %>%
+  filter(v_lbl %in% c(
+    "Clean Primary (n=6,987)", "Orig Model: Known BaseCr (492)", "Orig Model: Paired 7d SCr (381)",
+    "Retrain: No ECG-HR (6,987)", "Retrain: Pre-IN_OR Labs (6,987)",
+    "Retrain: Known BaseCr (2,472)", "Retrain: Paired 7d SCr (1,907)", "Severe S2-3/Death (γ=0 fallback)"
+  )) %>%
+  mutate(
+    v_lbl = factor(v_lbl, levels = rev(c(
+      "Clean Primary (n=6,987)", "Orig Model: Known BaseCr (492)", "Orig Model: Paired 7d SCr (381)",
+      "Retrain: No ECG-HR (6,987)", "Retrain: Pre-IN_OR Labs (6,987)",
+      "Retrain: Known BaseCr (2,472)", "Retrain: Paired 7d SCr (1,907)", "Severe S2-3/Death (γ=0 fallback)"
+    ))),
     c_lbl = recode(contrast,
       "Direct_8PC_Concat_vs_64PC_Concat"         = "Direct 8-PC vs 64-PC",
       "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64" = "8-PC LF vs TunOpt64",
@@ -1472,49 +1677,49 @@ ps4c_df <- v14_e5var %>%
     )
   )
 
-ps4c <- ggplot(ps4c_df, aes(x = d_auroc, y = v_lbl, color = c_lbl, shape = c_lbl)) +
+ps4c <- ggplot(ps4c_raw, aes(x = d_auroc, y = v_lbl, color = c_lbl, shape = c_lbl)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
-  geom_errorbar(aes(xmin = pmax(d_auroc_lo, -0.045), xmax = pmin(d_auroc_hi, 0.095)), width = 0.24, linewidth = 0.50, position = position_dodge(width = 0.55), orientation = "y") +
-  geom_point(size = 1.9, position = position_dodge(width = 0.55)) +
+  geom_errorbar(aes(xmin = pmax(d_auroc_lo, -0.045), xmax = pmin(d_auroc_hi, 0.095)), width = 0.24, linewidth = 0.48, position = position_dodge(width = 0.56), orientation = "y") +
+  geom_point(size = 1.85, position = position_dodge(width = 0.56)) +
   scale_color_manual(values = c("Direct 8-PC vs 64-PC" = C_TEAL, "8-PC LF vs TunOpt64" = C_CRIM, "Block-Reg LR vs IsoLR64" = C_VIOLET), name = NULL) +
   scale_shape_manual(values = c("Direct 8-PC vs 64-PC" = 15, "8-PC LF vs TunOpt64" = 16, "Block-Reg LR vs IsoLR64" = 18), name = NULL) +
   scale_x_continuous(limits = c(-0.046, 0.096)) +
-  labs(title = "c   Clean UCI MOVER (E5): 6 Time-Verifiable Sensitivities",
-       subtitle = "Zero undated history; Known-BaseCr & Paired-SCr show stronger gains",
+  labs(title = "c   Clean UCI MOVER: Original-Model Subsets vs Retrained Variants",
+       subtitle = "Original-model subsets trend positive (NS); retrained smaller subsets amplify 64-PC loss",
        x = "Held-Out Test Delta-AUROC (95% Paired Bootstrap CI)", y = NULL) +
-  theme_v12(6.4) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
+  theme_v12(6.2) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
 
-# Panel d: UCI MOVER Pre-Handover ECG Lead-Time Distribution & Exact Non-Speculative Cohort Accounting
+# Panel d: UCI MOVER Pre-Handover ECG Packet Lead-Time Distribution & Exact Accounting
 v14_m_lt$lead_time_bin <- factor(v14_m_lt$lead_time_bin, levels = v14_m_lt$lead_time_bin)
 ps4d <- ggplot(v14_m_lt, aes(x = lead_time_bin, y = n_patients)) +
   geom_col(fill = C_SAND, color = C_CRIM, linewidth = 0.35, width = 0.78) +
   geom_text(aes(label = sprintf("%d", n_patients)), vjust = -0.35, size = 1.78, color = C_INK, fontface = "bold", family = FONT_FAM) +
-  annotate("rect", xmin = 4.15, xmax = 9.48, ymin = 1380, ymax = 3150, fill = "#F8FAFC", color = C_NAVY, linewidth = 0.4) +
-  annotate("text", x = 6.82, y = 2265,
-           label = "UCI MOVER Cohort & Waveform Accounting\nPre-excl GA ASA I-IV unique MRN: 34,078\nExcl. 1,421 ESRD/Cr>=4 (only 281 [0.82%] hist)\nPost-excl eligible MRN: 32,657\nStreamed 307 GB (3 shards, 0% disk extract)\nAttrition: shard + linkage + physical ECG QC\nClean QRS handovers: N = 6,987 (21.4%)\nKnown base SCr: 2,472 | Paired 7d: 1,907\nMedian ECG lead: 2.54 min pre-OUT_OR",
-           size = 1.54, color = C_INK, lineheight = 1.12, family = FONT_FAM) +
-  scale_y_continuous(limits = c(0, 3300), expand = expansion(mult = c(0, 0.04))) +
-  labs(title = "d   UCI MOVER Pre-Handover ECG Lead Time & Ascertainment",
-       subtitle = "Clean 10-s QRS window <= OUT_OR - 1s (0% post-OUT_OR leakage)",
-       x = "Time from Clean 10-s GE_ECG to OUT_OR_DTTM (minutes)", y = "Unique surgical patients (n)") +
-  theme_v12(6.4) +
-  theme(axis.text.x = element_text(angle = 28, hjust = 1, size = 5.7))
+  annotate("rect", xmin = 4.05, xmax = 9.52, ymin = 1320, ymax = 3180, fill = "#F8FAFC", color = C_NAVY, linewidth = 0.4) +
+  annotate("text", x = 6.78, y = 2250,
+           label = "UCI MOVER Cohort & Packet QC Audit\nEligible GA ASA I-IV unique MRN: 34,078\nExcl. audit: 1,075 SCr 4-25 + 281 hist-only\n+ 68 pre-filter Cr>25 (61 urine 2161-8; 2 hist)\n0 out-of-range Cr in final E5 (0.2-3.9 mg/dL)\nPacket QC: 10 clean pkts (gap≤2.5s,\n≥1,750 pts, last pkt ≤OUT_OR-1s; min 1.02s)\nClean QRS handovers: N = 6,987 (21.4%)\nMedian final-pkt lead: 2.54 min pre-OUT_OR",
+           size = 1.46, color = C_INK, lineheight = 1.11, family = FONT_FAM) +
+  scale_y_continuous(limits = c(0, 3320), expand = expansion(mult = c(0, 0.04))) +
+  labs(title = "d   UCI MOVER Final-Packet Lead Time & Exclusion Reconciliation",
+       subtitle = "61.8% ≥10s & 57.6% ≥60s pre-OUT_OR (packet-level QC, collection-time labs)",
+       x = "Time from Final Clean ECG Packet to OUT_OR_DTTM (minutes)", y = "Unique surgical patients (n)") +
+  theme_v12(6.3) +
+  theme(axis.text.x = element_text(angle = 28, hjust = 1, size = 5.6))
 
 p_s4 <- (ps4a | ps4b) / (ps4c | ps4d)
-save_pub_figure(p_s4, "Supplementary_Figure_S4_Route1_3Encoder_Meta_MOVER_QC_and_LOO", 220, 186)
+save_pub_figure(p_s4, "Supplementary_Figure_S4_Route1_3Encoder_Meta_MOVER_QC_and_LOO", 224, 188)
 
 # ==============================================================================
-# 10. SUPPLEMENTARY FIGURE S5 (V14.2): HIGH-ECG-SIGNAL CARDIAC POSITIVE CONTROL
-#     (LVEF <= 40%, n = 2,930, 419 EVENTS; 4 ENCODERS, SWEEP, 10-SPLIT, SENS)
+# 11. SUPPLEMENTARY FIGURE S5 (V14.3): UNIFIED-GRID PREVIOUSLY DOCUMENTED
+#     LVEF <= 40% POSITIVE CONTROL (n = 2,930; 98.5% PRE-ECG ECHO; HOLM-4)
 # ==============================================================================
-cat("[10/10] Building Supplementary Figure S5 (High-Signal Cardiac Positive Control LVEF <= 40%)...\n")
+cat("[11/12] Building Supplementary Figure S5 (Unified-Grid Previously Documented LVEF <= 40%)...\n")
 
-pc_met <- read_csv(file.path(dl_dir, "v14_2_posctrl_locked_4encoders_metrics.csv"), show_col_types = FALSE)
-pc_swp <- read_csv(file.path(dl_dir, "v14_2_posctrl_dim_sweep.csv"), show_col_types = FALSE)
-pc_stb <- read_csv(file.path(dl_dir, "v14_2_posctrl_10split_stability.csv"), show_col_types = FALSE)
-pc_j   <- jsonlite::fromJSON(file.path(res_dir, "v14_2_posctrl_lvef_summary.json"))
+pc_met <- read_csv(file.path(dl_dir, "v14_3_posctrl_unified_locked_metrics.csv"), show_col_types = FALSE)
+pc_swp <- read_csv(file.path(dl_dir, "v14_3_posctrl_unified_dim_sweep.csv"), show_col_types = FALSE)
+pc_stb <- read_csv(file.path(dl_dir, "v14_3_posctrl_unified_10split_stability.csv"), show_col_types = FALSE)
+pc_j   <- jsonlite::fromJSON(file.path(res_dir, "v14_3_part1_same_cohort_and_lvef_summary.json"))
 
-# Panel a: 4-Encoder Locked-Test AUROC Comparison (n = 622, 79 events)
+# Panel a: 4-Encoder Unified-Grid Locked-Test AUROC (n = 622, 79 events)
 pc_enc_map <- c(
   "ECGFounder_12Lead"       = "12-Lead ECGFounder\n(1,024-d, 0% MIMIC)",
   "CODE_12Lead_ResNet1d"    = "CODE 12-Lead ResNet\n(640-d, 0% MIMIC)",
@@ -1523,8 +1728,8 @@ pc_enc_map <- c(
 )
 pc_mod_map <- c(
   "fulld_gated_lf"        = "Full-D Ridge Gated LF",
+  "k64_gated_lf"          = "64-PC Gated LF",
   "r1_8pc_gated_lf"       = "8-PC Gated LF (R1)",
-  "naive_fixed64"         = "Naive Fixed 64-PC",
   "r3a_blockreg_lr_8cfg"  = "Adaptive Block-Reg LR",
   "r3a_forced_heavy_c001" = "Forced C_ecg=0.001"
 )
@@ -1541,87 +1746,65 @@ ps5a <- ggplot(ps5a_df, aes(x = auroc, y = enc_lbl, color = mod_lbl, shape = mod
   annotate("text", x = 0.7195, y = 4.42, hjust = 0, label = "Tab k=0 (0.718)", size = 1.72, color = C_SLATE, fontface = "bold", family = FONT_FAM) +
   scale_color_manual(values = c(
     "Full-D Ridge Gated LF" = C_TEAL,
+    "64-PC Gated LF"        = C_NAVY,
     "8-PC Gated LF (R1)"    = C_AMBER,
-    "Naive Fixed 64-PC"     = C_NAVY,
     "Adaptive Block-Reg LR" = C_VIOLET,
     "Forced C_ecg=0.001"    = C_CRIM
   ), name = NULL) +
   scale_shape_manual(values = c(
     "Full-D Ridge Gated LF" = 16,
+    "64-PC Gated LF"        = 15,
     "8-PC Gated LF (R1)"    = 17,
-    "Naive Fixed 64-PC"     = 15,
     "Adaptive Block-Reg LR" = 18,
     "Forced C_ecg=0.001"    = 4
   ), name = NULL) +
   scale_x_continuous(limits = c(0.708, 0.866), breaks = seq(0.72, 0.86, 0.02)) +
-  labs(title = "a   4-Encoder Positive Control: LVEF ≤ 40% (n = 622, 79 ev)",
-       subtitle = "Full-D LF & Adaptive Block-Reg retain gain; Forced C=0.001 & CODE 8-PC truncate",
+  labs(title = "a   Previously Documented LVEF ≤ 40% (Unified 9-Pt Grid, n=622)",
+       subtitle = "98.5% pre-ECG echo; Block-Reg beats Iso64 3/4 Holm P≤0.042; Forced C=.001 4/4 loss",
        x = "Held-Out Test AUROC (LVEF ≤ 40%)", y = NULL) +
-  theme_v12(6.5) +
-  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4)) +
+  theme_v12(6.4) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
   guides(color = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
 
-# Panel b: Dimension Sweep k = 0..256 + Full-D Ridge Gated LF on Primary 12-Lead Encoders
-swp_lvls <- c("0", "4", "8", "16", "32", "64", "128", "256", "Full-D*")
-ps5b_df <- pc_swp %>%
+# Panel b: Unified 9-Point Probe Grid: 8-PC vs 64-PC vs Full-D Standalone & Gated LF Across All 4 Encoders
+ps5b_df <- pc_met %>%
+  filter(encoder %in% names(pc_enc_map), model %in% c("probe_8pc", "probe_64pc", "probe_fulld", "r1_8pc_gated_lf", "k64_gated_lf", "fulld_gated_lf")) %>%
   mutate(
-    enc_lbl = factor(recode(encoder, "ECGFounder_12Lead" = "12-Lead ECGFounder", "CODE_12Lead_ResNet1d" = "CODE 12-Lead ResNet1d"),
-                     levels = c("12-Lead ECGFounder", "CODE 12-Lead ResNet1d")),
-    k_lbl = factor(ifelse(arm == "FullD_Ridge_Gated_LF", "Full-D*", as.character(k_pca)), levels = swp_lvls),
-    arm_lbl = recode(arm,
-                     "Gated_LateFusion"        = "Gated Late Fusion (k-PC)",
-                     "FullD_Ridge_Gated_LF"    = "Full-D Ridge Gated LF",
-                     "DirectConcat_Fixed70_30" = "Direct Concat 70/30",
-                     "BlockReg_LR"             = "Adaptive Block-Reg LR",
-                     "DirectConcat_IsoLR"      = "Direct Concat Iso-LR")
+    enc_lbl = factor(recode(encoder,
+      "ECGFounder_12Lead" = "12L ECGFounder", "CODE_12Lead_ResNet1d" = "CODE 12L",
+      "ECGFounder_1Lead_LeadII" = "1L ECGFounder", "HuBERT_ECG_Small_12Lead" = "HuBERT*"
+    ), levels = c("12L ECGFounder", "CODE 12L", "1L ECGFounder", "HuBERT*")),
+    dim_lbl = factor(case_when(
+      grepl("8pc", model)      ~ "8-PC",
+      grepl("64pc|k64", model) ~ "64-PC",
+      TRUE                     ~ "Full-D"
+    ), levels = c("8-PC", "64-PC", "Full-D")),
+    fam_lbl = ifelse(grepl("^probe_", model), "Standalone ECG Probe", "Calibration-Gated LF")
   )
-ps5b_lines <- ps5b_df %>% filter(arm != "FullD_Ridge_Gated_LF")
-ps5b_full  <- ps5b_df %>% filter(arm == "FullD_Ridge_Gated_LF")
 
-ps5b <- ggplot(ps5b_lines, aes(x = k_lbl, y = test_auroc, color = arm_lbl, linetype = arm_lbl, shape = arm_lbl, group = arm_lbl)) +
-  geom_line(linewidth = 0.68) +
-  geom_point(size = 1.65, fill = "white", stroke = 0.62) +
-  geom_point(data = ps5b_full, aes(x = k_lbl, y = test_auroc), inherit.aes = FALSE, color = C_TEAL, shape = 8, size = 2.6, stroke = 0.95) +
-  geom_text(data = ps5b_full, aes(x = k_lbl, y = test_auroc + 0.011, label = sprintf("%.3f", test_auroc)),
-            inherit.aes = FALSE, size = 1.72, fontface = "bold", color = C_TEAL, family = FONT_FAM) +
+ps5b <- ggplot(ps5b_df, aes(x = dim_lbl, y = auroc, color = fam_lbl, shape = fam_lbl, group = fam_lbl)) +
+  geom_line(linewidth = 0.72) +
+  geom_point(size = 2.0, fill = "white", stroke = 0.70) +
   facet_wrap(~ enc_lbl, nrow = 1) +
-  scale_color_manual(values = c(
-    "Gated Late Fusion (k-PC)" = C_TEAL,
-    "Direct Concat 70/30"      = C_NAVY,
-    "Adaptive Block-Reg LR"    = C_VIOLET,
-    "Direct Concat Iso-LR"     = C_AMBER
-  ), name = NULL) +
-  scale_linetype_manual(values = c(
-    "Gated Late Fusion (k-PC)" = "solid",
-    "Direct Concat 70/30"      = "solid",
-    "Adaptive Block-Reg LR"    = "dashed",
-    "Direct Concat Iso-LR"     = "dotdash"
-  ), name = NULL) +
-  scale_shape_manual(values = c(
-    "Gated Late Fusion (k-PC)" = 16,
-    "Direct Concat 70/30"      = 15,
-    "Adaptive Block-Reg LR"    = 18,
-    "Direct Concat Iso-LR"     = 21
-  ), name = NULL) +
-  scale_y_continuous(limits = c(0.665, 0.870), breaks = seq(0.68, 0.86, 0.04)) +
-  labs(title = "b   Dimension Sweep on High-Signal LVEF ≤ 40% (k = 0..256 + Full-D*)",
-       subtitle = "Peak at k=32-128 & dip at k=256; *Full-D Ridge Gated LF avoids low-k & high-k loss",
-       x = "Appended ECG PCs (*Full-D = zero-PCA Ridge Gated LF)", y = "Held-Out Test AUROC") +
-  theme_v12(6.5) +
+  scale_color_manual(values = c("Calibration-Gated LF" = C_TEAL, "Standalone ECG Probe" = C_NAVY), name = NULL) +
+  scale_shape_manual(values = c("Calibration-Gated LF" = 16, "Standalone ECG Probe" = 21), name = NULL) +
+  scale_y_continuous(limits = c(0.64, 0.865), breaks = seq(0.65, 0.85, 0.05)) +
+  labs(title = "b   Unified 9-Pt Grid Probes & Gated LF (8-PC vs 64-PC vs Full-D)",
+       subtitle = "3/4 peak at Full-D; 1-Lead ECGFounder peaks at 64-PC (0.840 vs 0.830, Holm P=0.104)",
+       x = "ECG Embedding Representation (Zero Pre-PCA Clipping)", y = "Held-Out Test AUROC") +
+  theme_v12(6.4) +
   theme(strip.background = element_rect(fill = "#F1F5F9", color = NA),
-        strip.text = element_text(size = 6.2, face = "bold", color = C_INK, family = FONT_FAM),
-        axis.text.x = element_text(size = 5.2, angle = 32, hjust = 1, vjust = 1),
-        legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
-  guides(color = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
+        strip.text = element_text(size = 5.9, face = "bold", color = C_INK, family = FONT_FAM),
+        legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
 
-# Panel c: 10-Split Patient-Isolated Stability (Seeds 101-110)
+# Panel c: Unified 10-Split Patient-Isolated Stability (Seeds 101-110, incl. Direct 8 vs 64!)
 stb_specs <- list(
-  list(lbl = "Full-D LF vs Tab k=0",         a = "fulld_gated_lf_auc",       b = "tab_fixed70_30_auc"),
-  list(lbl = "8-PC LF (R1) vs Tab k=0",      a = "r1_8pc_gated_lf_auc",      b = "tab_fixed70_30_auc"),
-  list(lbl = "Full-D LF vs 8-PC LF (R1)",    a = "fulld_gated_lf_auc",       b = "r1_8pc_gated_lf_auc"),
-  list(lbl = "Full-D LF vs Naive Fixed64",   a = "fulld_gated_lf_auc",       b = "naive_fixed64_auc"),
-  list(lbl = "Block-Reg LR vs IsoLR64",      a = "r3a_blockreg_lr_8cfg_auc", b = "naive_iso_lr64_auc"),
-  list(lbl = "Block-Reg LR vs Forced C=.001",a = "r3a_blockreg_lr_8cfg_auc", b = "r3a_forced_heavy_c001_auc")
+  list(lbl = "Direct 8-PC vs Direct 64-PC",   a = "r1c_8pc_concat_auc",       b = "naive_fixed64_auc"),
+  list(lbl = "Full-D LF vs 64-PC Gated LF",   a = "fulld_gated_lf_auc",       b = "k64_gated_lf_auc"),
+  list(lbl = "Full-D LF vs Naive Fixed64",    a = "fulld_gated_lf_auc",       b = "naive_fixed64_auc"),
+  list(lbl = "Full-D LF vs 8-PC LF (R1)",     a = "fulld_gated_lf_auc",       b = "r1_8pc_gated_lf_auc"),
+  list(lbl = "Block-Reg LR vs IsoLR64",       a = "r3a_blockreg_lr_8cfg_auc", b = "naive_iso_lr64_auc"),
+  list(lbl = "Block-Reg LR vs Forced C=.001", a = "r3a_blockreg_lr_8cfg_auc", b = "r3a_forced_heavy_c001_auc")
 )
 ps5c_rows <- list()
 for (enc_id in c("ECGFounder_12Lead", "CODE_12Lead_ResNet1d")) {
@@ -1630,10 +1813,7 @@ for (enc_id in c("ECGFounder_12Lead", "CODE_12Lead_ResNet1d")) {
     dv <- sub_e[[sp$a]] - sub_e[[sp$b]]
     ps5c_rows[[length(ps5c_rows) + 1]] <- tibble::tibble(
       enc_lbl = ifelse(enc_id == "ECGFounder_12Lead", "12-Lead ECGFounder", "CODE 12-Lead ResNet1d"),
-      ctr_lbl = sp$lbl,
-      mean_d  = mean(dv),
-      sd_d    = sd(dv),
-      wins    = sum(dv > 0)
+      ctr_lbl = sp$lbl, mean_d = mean(dv), sd_d = sd(dv), wins = sum(dv > 0)
     )
   }
 }
@@ -1641,7 +1821,9 @@ ps5c_df <- bind_rows(ps5c_rows) %>%
   mutate(
     ctr_lbl = factor(ctr_lbl, levels = rev(sapply(stb_specs, `[[`, "lbl"))),
     enc_lbl = factor(enc_lbl, levels = c("12-Lead ECGFounder", "CODE 12-Lead ResNet1d")),
-    lbl_txt = sprintf("%+.3f (%d/10)", mean_d, wins)
+    lbl_txt = sprintf("%+.3f (%d/10)", mean_d, wins),
+    lbl_x = ifelse(mean_d >= 0, mean_d + sd_d + 0.004, mean_d - sd_d - 0.004),
+    hj = ifelse(mean_d >= 0, 0, 1)
   )
 
 ps5c <- ggplot(ps5c_df, aes(x = mean_d, y = ctr_lbl, color = enc_lbl, shape = enc_lbl)) +
@@ -1649,39 +1831,39 @@ ps5c <- ggplot(ps5c_df, aes(x = mean_d, y = ctr_lbl, color = enc_lbl, shape = en
   geom_errorbar(aes(xmin = mean_d - sd_d, xmax = mean_d + sd_d), width = 0.24, linewidth = 0.54,
                 position = position_dodge(width = 0.58), orientation = "y") +
   geom_point(size = 1.95, position = position_dodge(width = 0.58), fill = "white", stroke = 0.68) +
-  geom_text(aes(x = mean_d + sd_d + 0.004, label = lbl_txt), position = position_dodge(width = 0.58),
-            hjust = 0, size = 1.56, fontface = "bold", show.legend = FALSE, family = FONT_FAM) +
+  geom_text(aes(x = lbl_x, hjust = hj, label = lbl_txt), position = position_dodge(width = 0.58),
+            size = 1.50, fontface = "bold", show.legend = FALSE, family = FONT_FAM) +
   scale_color_manual(values = c("12-Lead ECGFounder" = C_TEAL, "CODE 12-Lead ResNet1d" = C_NAVY), name = NULL) +
   scale_shape_manual(values = c("12-Lead ECGFounder" = 16, "CODE 12-Lead ResNet1d" = 15), name = NULL) +
-  scale_x_continuous(limits = c(-0.015, 0.205), breaks = c(0.00, 0.05, 0.10, 0.15)) +
-  labs(title = "c   10-Split Patient-Isolated Stability (Seeds 101-110)",
-       subtitle = "Mean +/- SD Delta-AUROC & win rate; Full-D LF beats Fix64 8-9/10 & 8-PC 9-10/10",
+  scale_x_continuous(limits = c(-0.145, 0.185), breaks = c(-0.10, -0.05, 0.00, 0.05, 0.10, 0.15)) +
+  labs(title = "c   Unified 10-Split Stability (Seeds 101–110)",
+       subtitle = "Direct 8-PC loses 20/20 (100%) to 64-PC; Forced C=.001 loses 20/20 to Block-Reg",
        x = "10-Split Mean Delta-AUROC (+/- SD)", y = NULL) +
-  theme_v12(6.4) +
-  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.5))
+  theme_v12(6.3) +
+  theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
 
-# Panel d: 3 Sensitivity Benchmarks (12-Lead ECGFounder) + Regime-Adaptive Penalty Flip Summary
+# Panel d: Unified 3 Sensitivities (12-Lead ECGFounder) + Exact 10x / 30x Adaptive Penalty Shift Box
 sens_list <- list(
-  list(k = "Primary_LVEF_le40",     lbl = "Primary LVEF ≤ 40%\n(72 tab feats; 79 test ev)",
-       m = pc_j$part_a_locked_4encoders$ECGFounder_12Lead$metrics),
-  list(k = "Sens_NoCHF_LVEF_le40",  lbl = "Omit Prior CHF ICD\n(71 tab feats; 79 test ev)",
-       m = pc_j$part_c_sensitivities$Sens_NoCHF_LVEF_le40$metrics),
-  list(k = "Sens_LVEF_lt50",        lbl = "Broader LVEF < 50%\n(735 ev; 158 test ev)",
-       m = pc_j$part_c_sensitivities$Sens_LVEF_lt50$metrics),
-  list(k = "Sens_Echo30d_LVEF_le40",lbl = "30-Day Proximal Echo\n(n=2,279; 70 test ev)",
-       m = pc_j$part_c_sensitivities$Sens_Echo30d_LVEF_le40$metrics)
+  list(k = "Primary_LVEF_le40",      lbl = "Primary LVEF ≤ 40%\n(72 tab feats; 79 test ev)",
+       m = pc_j$part_a_lvef_4encoders$ECGFounder_12Lead$metrics),
+  list(k = "Sens_NoCHF_LVEF_le40",   lbl = "Omit Prior CHF ICD\n(71 tab feats; 79 test ev)",
+       m = pc_j$part_d_sensitivities$Sens_NoCHF_LVEF_le40$metrics),
+  list(k = "Sens_LVEF_lt50",         lbl = "Broader LVEF < 50%\n(735 ev; 158 test ev)",
+       m = pc_j$part_d_sensitivities$Sens_LVEF_lt50$metrics),
+  list(k = "Sens_Echo30d_LVEF_le40", lbl = "30-Day Proximal Echo\n(n=2,279; 70 test ev)",
+       m = pc_j$part_d_sensitivities$Sens_Echo30d_LVEF_le40$metrics)
 )
 ps5d_rows <- list()
 for (s in sens_list) {
-  for (mk in c("tab_fixed70_30", "r1_8pc_gated_lf", "naive_fixed64", "fulld_gated_lf", "r3a_blockreg_lr_8cfg")) {
+  for (mk in c("tab_fixed70_30", "r1c_8pc_concat", "naive_fixed64", "r3a_blockreg_lr_8cfg", "fulld_gated_lf")) {
     ps5d_rows[[length(ps5d_rows) + 1]] <- tibble::tibble(
       s_lbl = s$lbl,
       arm = recode(mk,
                    "tab_fixed70_30"       = "Tabular Baseline (k=0)",
-                   "r1_8pc_gated_lf"      = "8-PC Gated LF (R1)",
-                   "naive_fixed64"        = "Naive Fixed 64-PC",
-                   "fulld_gated_lf"       = "Full-D Ridge Gated LF",
-                   "r3a_blockreg_lr_8cfg" = "Adaptive Block-Reg LR"),
+                   "r1c_8pc_concat"       = "Direct 8-PC Concat",
+                   "naive_fixed64"        = "Direct 64-PC Concat",
+                   "r3a_blockreg_lr_8cfg" = "Adaptive Block-Reg LR",
+                   "fulld_gated_lf"       = "Full-D Ridge Gated LF"),
       auroc = s$m[[mk]]$auroc
     )
   }
@@ -1689,39 +1871,38 @@ for (s in sens_list) {
 ps5d_df <- bind_rows(ps5d_rows) %>%
   mutate(
     s_lbl = factor(s_lbl, levels = rev(sapply(sens_list, `[[`, "lbl"))),
-    arm   = factor(arm, levels = c("Tabular Baseline (k=0)", "8-PC Gated LF (R1)", "Naive Fixed 64-PC", "Adaptive Block-Reg LR", "Full-D Ridge Gated LF"))
+    arm   = factor(arm, levels = c("Tabular Baseline (k=0)", "Direct 8-PC Concat", "Direct 64-PC Concat", "Adaptive Block-Reg LR", "Full-D Ridge Gated LF"))
   )
 
 ps5d <- ggplot(ps5d_df, aes(x = auroc, y = s_lbl, color = arm, shape = arm)) +
   geom_point(size = 2.1, position = position_dodge(width = 0.62), fill = "white", stroke = 0.70) +
-  annotate("rect", xmin = 0.702, xmax = 0.816, ymin = 0.54, ymax = 1.44, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.38) +
-  annotate("text", x = 0.759, y = 0.99,
-           label = "Regime-Adaptive Shift (Zero Retuning):\nAKI/MAKE: med C_ecg=0.001 < C_tab=0.03\nLVEF ≤ 40%: med C_ecg=0.030 > C_tab=0.01\n(30x flip!) | Cal gate gamma=1.0-1.25 (10/10)",
-           size = 1.42, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
+  annotate("rect", xmin = 0.698, xmax = 0.808, ymin = 0.54, ymax = 1.46, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.38) +
+  annotate("text", x = 0.753, y = 1.00,
+           label = "Adaptive Block-Reg Flip:\n12L EF AKI: med C_ecg=0.003\nPooled AKI: med C_ecg=0.001\nLVEF ≤ 40%: C_ecg=0.030 (5/5)\n(10x same-enc / 30x pooled)",
+           size = 1.38, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
   scale_color_manual(values = c(
     "Tabular Baseline (k=0)" = C_SLATE,
-    "8-PC Gated LF (R1)"     = C_AMBER,
-    "Naive Fixed 64-PC"      = C_NAVY,
+    "Direct 8-PC Concat"     = C_AMBER,
+    "Direct 64-PC Concat"    = C_NAVY,
     "Adaptive Block-Reg LR"  = C_VIOLET,
     "Full-D Ridge Gated LF"  = C_TEAL
   ), name = NULL) +
   scale_shape_manual(values = c(
     "Tabular Baseline (k=0)" = 21,
-    "8-PC Gated LF (R1)"     = 17,
-    "Naive Fixed 64-PC"      = 15,
+    "Direct 8-PC Concat"     = 17,
+    "Direct 64-PC Concat"    = 15,
     "Adaptive Block-Reg LR"  = 18,
     "Full-D Ridge Gated LF"  = 16
   ), name = NULL) +
   scale_x_continuous(limits = c(0.675, 0.862), breaks = seq(0.68, 0.86, 0.04)) +
-  labs(title = "d   Sensitivities (12-Lead ECGFounder) & Adaptive Shift",
-       subtitle = "Full-D LF leads across No-CHF, LVEF < 50%, & 30-day proximal echo",
+  labs(title = "d   Sensitivities (12L ECGFounder) & 10x / 30x Penalty Flip",
+       subtitle = "Full-D LF vs Tab0 P<0.001 in all 3; Direct 64 > 8 in all 3 sensitivities",
        x = "Held-Out Test AUROC", y = NULL) +
-  theme_v12(6.4) +
+  theme_v12(6.3) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.2)) +
   guides(color = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
 
-p_s5 <- (ps5a | ps5b) / (ps5c | ps5d) + plot_layout(heights = c(1.04, 1.0))
-save_pub_figure(p_s5, "Supplementary_Figure_S5_Cardiac_Positive_Control_LVEF", 224, 186)
+p_s5 <- (ps5a | ps5b) / (ps5c | ps5d) + plot_layout(heights = c(1.02, 1.0))
+save_pub_figure(p_s5, "Supplementary_Figure_S5_Cardiac_Positive_Control_LVEF", 224, 188)
 
-cat("ALL 11 V14.2 PUBLICATION FIGURES GENERATED SUCCESSFULLY!\n")
-
+cat("ALL 12 V14.3 PUBLICATION FIGURES GENERATED SUCCESSFULLY!\n")
