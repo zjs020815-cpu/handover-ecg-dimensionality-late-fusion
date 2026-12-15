@@ -1213,11 +1213,12 @@ for (mk in c("delta_auroc", "delta_logloss")) {
   )
 }
 v14_for5_all <- bind_rows(v14_for5, bind_rows(fd_for_rows))
+v3_unrnd_ctrs <- c("Direct_8PC_Concat_vs_64PC_Concat", "FullD_GatedLF_vs_Naive_Fixed64", "R3a_BlockReg_LR8_vs_Naive_IsoLR64")
 v3_fd_meta <- v3_ext_m %>%
-  filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "FullD_GatedLF_vs_Naive_Fixed64") %>%
+  filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast %in% v3_unrnd_ctrs) %>%
   select(contrast, metric, pooled_est, kh_ci_lo, kh_ci_hi, kh_p, I2_pct)
 v14_meta5_all <- bind_rows(
-  v14_meta5 %>% select(contrast, metric, pooled_est, kh_ci_lo, kh_ci_hi, kh_p, I2_pct),
+  v14_meta5 %>% filter(!(contrast %in% v3_unrnd_ctrs)) %>% select(contrast, metric, pooled_est, kh_ci_lo, kh_ci_hi, kh_p, I2_pct),
   v3_fd_meta
 )
 

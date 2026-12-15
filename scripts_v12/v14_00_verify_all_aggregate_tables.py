@@ -2,7 +2,7 @@
 """
 v14_00_verify_all_aggregate_tables.py
 
-Portable, zero-credential stranger verification script for Study43 V14.4 (v4.4.0).
+Portable, zero-credential stranger verification script for Study43 V14.4.1 (v4.4.1).
 Automatically locates aggregate tables across ALL package layouts (including
 03_Locked_Aggregate_Tables, Source_Data_Locked_Aggregates, aggregate_results,
 and 05_LOCKED_TABLES_AND_RESULTS), and strictly separates:
@@ -248,8 +248,28 @@ def main() -> None:
     assert info["final_primary_events"] == 435 and info["final_severe_events"] == 70
     assert info["final_primary_events_serum2160_only"] == 423 and info["final_severe_events_serum2160_only"] == 67
     assert info["final_pre_cr_min_max"] == [0.2, 3.9]
-    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.4 unrounded-SE meta rows (with SE=0 flagging), 8/8 paired DiD rows, 50-split Full-D LF, single-factor scaling, 18-model 30500 audit & blood-only E5 (N=7,002) receipt")
-    print("[ALL V14.4 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
+    # V14.4.1 unit, per-LOINC event attribution & exact unrounded g=1 delta log-loss live recomputation
+    v41_j = json.loads((rl / "v14_4_1_mover_specimen_unit_and_event_attribution_audit.json").read_text(encoding="utf-8"))
+    ua = v41_j["mover_raw_measurement_units_audit"]
+    assert ua["n_blood_only_labs_audited"] == 11 and ua["unit_mixing_detected_any_lab"] is False and ua["missing_unit_rows"] == 0
+    assert ua["total_matching_rows_all_mover"] == 6893638 and ua["total_matching_rows_e5_7002"] == 820685
+    pa = v41_j["mover_per_loinc_event_attribution_crosstab"]["primary_outcome_reconciliation_6987_to_7002"]
+    sa = v41_j["mover_per_loinc_event_attribution_crosstab"]["severe_outcome_reconciliation_6987_to_7002"]
+    assert pa["removed_false_positive_urine_loinc_2161_8"] == 7 and pa["removed_false_positive_body_fluid_loinc_12190_5"] == 6
+    assert pa["prior_v14_3_primary_events_6987"] - pa["total_removed_non_blood_false_positives"] + pa["added_from_15_waveform_matched_newly_eligible"] == 435
+    assert sa["removed_false_positive_urine_loinc_2161_8"] == 13 and sa["removed_false_positive_body_fluid_loinc_12190_5"] == 2
+    assert sa["prior_v14_3_severe_events_6987"] - sa["total_removed_non_blood_false_positives"] + sa["added_from_15_waveform_matched_newly_eligible"] == 70
+    g1_blk = v41_j["table_s16_row22_exact_unrounded_g1_delta_logloss"]
+    g1_rec = recompute_dl_kh(
+        [x["d_ll"] for x in g1_blk["per_cohort_unrounded_inputs"]],
+        [x["d_ll_se"] for x in g1_blk["per_cohort_unrounded_inputs"]],
+    )
+    g1_ref = g1_blk["meta_5cohort_unrounded"]
+    assert abs(g1_rec["pooled_est"] - g1_ref["pooled_est"]) < 1e-5
+    assert abs(g1_rec["kh_p"] - g1_ref["kh_p"]) < 2e-4
+    assert abs(g1_rec["kh_ci_lo"] - g1_ref["kh_ci_lo"]) < 1e-5 and abs(g1_rec["kh_ci_hi"] - g1_ref["kh_ci_hi"]) < 1e-5
+    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.4.1 unrounded-SE meta rows (with SE=0 flagging), exact unrounded g=1 dLL meta, 11-lab raw MOVER unit audit (6,893,638 rows, 0 mixing), per-LOINC attribution (7+6 / 13+2), 8/8 paired DiD, 50-split Full-D LF, 18-model 30500 audit & blood-only E5 (N=7,002)")
+    print("[ALL V14.4.1 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
 
 
 if __name__ == "__main__":

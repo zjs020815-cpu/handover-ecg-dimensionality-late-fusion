@@ -1,0 +1,285 @@
+{
+  "release_tag": "v4.4.1",
+  "audit_scope": "Strictly non-patient aggregate verification of UCI MOVER blood-only laboratory Measurement Units, per-LOINC false-positive event attribution, Table S18B sensitivity branch provenance, and exact unrounded 5-cohort g=1 delta log-loss meta-analysis.",
+  "zero_patient_level_rows": true,
+  "mover_raw_measurement_units_audit": {
+    "source_archive": "UCI MOVER EPIC_EMR.tar.gz -> patient_labs.csv (streamed read-only)",
+    "n_blood_only_labs_audited": 11,
+    "total_matching_rows_all_mover": 6893638,
+    "total_matching_rows_e5_7002": 820685,
+    "missing_unit_rows": 0,
+    "unit_mixing_detected_any_lab": false,
+    "canonical_unit_per_lab": {
+      "anion_gap": "mmol/l",
+      "bicarb": "mmol/l",
+      "bilirubin": "mg/dl",
+      "bun": "mg/dl",
+      "calcium": "mg/dl",
+      "chloride": "mmol/l",
+      "creatinine": "mg/dl",
+      "glucose": "mg/dl",
+      "hemoglobin": "g/dl",
+      "potassium": "mmol/l",
+      "sodium": "mmol/l"
+    },
+    "loinc_unit_breakdown": [
+      {
+        "lab": "calcium",
+        "loinc": "17861-6",
+        "unit": "mg/dL",
+        "n_all_mover": 680486,
+        "n_e5_7002": 82331
+      },
+      {
+        "lab": "bilirubin",
+        "loinc": "1975-2",
+        "unit": "mg/dL",
+        "n_all_mover": 226782,
+        "n_e5_7002": 24808
+      },
+      {
+        "lab": "bicarb",
+        "loinc": "2028-9",
+        "unit": "mmol/L",
+        "n_all_mover": 679176,
+        "n_e5_7002": 82161
+      },
+      {
+        "lab": "chloride",
+        "loinc": "2069-3",
+        "unit": "MMOL/L",
+        "n_all_mover": 1,
+        "n_e5_7002": 0
+      },
+      {
+        "lab": "chloride",
+        "loinc": "2069-3",
+        "unit": "mmol/L",
+        "n_all_mover": 16661,
+        "n_e5_7002": 1154
+      },
+      {
+        "lab": "chloride",
+        "loinc": "2075-0",
+        "unit": "mmol/L",
+        "n_all_mover": 679176,
+        "n_e5_7002": 82161
+      },
+      {
+        "lab": "creatinine",
+        "loinc": "2160-0",
+        "unit": "mg/dL",
+        "n_all_mover": 724536,
+        "n_e5_7002": 84553
+      },
+      {
+        "lab": "glucose",
+        "loinc": "2339-0",
+        "unit": "MG/DL",
+        "n_all_mover": 87951,
+        "n_e5_7002": 10594
+      },
+      {
+        "lab": "glucose",
+        "loinc": "2345-7",
+        "unit": "MG/DL",
+        "n_all_mover": 16662,
+        "n_e5_7002": 1154
+      },
+      {
+        "lab": "glucose",
+        "loinc": "2345-7",
+        "unit": "mg/dL",
+        "n_all_mover": 679445,
+        "n_e5_7002": 82181
+      },
+      {
+        "lab": "potassium",
+        "loinc": "2823-3",
+        "unit": "mmol/L",
+        "n_all_mover": 699978,
+        "n_e5_7002": 83642
+      },
+      {
+        "lab": "sodium",
+        "loinc": "2947-0",
+        "unit": "MMOL/L",
+        "n_all_mover": 76718,
+        "n_e5_7002": 8640
+      },
+      {
+        "lab": "sodium",
+        "loinc": "2947-0",
+        "unit": "mmol/L",
+        "n_all_mover": 2,
+        "n_e5_7002": 0
+      },
+      {
+        "lab": "sodium",
+        "loinc": "2951-2",
+        "unit": "mmol/L",
+        "n_all_mover": 747134,
+        "n_e5_7002": 88771
+      },
+      {
+        "lab": "bun",
+        "loinc": "3094-0",
+        "unit": "mg/dL",
+        "n_all_mover": 727832,
+        "n_e5_7002": 84725
+      },
+      {
+        "lab": "anion_gap",
+        "loinc": "33037-3",
+        "unit": "mmol/L",
+        "n_all_mover": 679145,
+        "n_e5_7002": 82165
+      },
+      {
+        "lab": "creatinine",
+        "loinc": "38483-4",
+        "unit": "MG/DL",
+        "n_all_mover": 3216,
+        "n_e5_7002": 116
+      },
+      {
+        "lab": "potassium",
+        "loinc": "6298-4",
+        "unit": "MMOL/L",
+        "n_all_mover": 83379,
+        "n_e5_7002": 9793
+      },
+      {
+        "lab": "potassium",
+        "loinc": "6298-4",
+        "unit": "mmol/L",
+        "n_all_mover": 237,
+        "n_e5_7002": 3
+      },
+      {
+        "lab": "hemoglobin",
+        "loinc": "718-7",
+        "unit": "G/DL",
+        "n_all_mover": 85121,
+        "n_e5_7002": 11733
+      }
+    ]
+  },
+  "mover_per_loinc_event_attribution_crosstab": {
+    "eligible_pool_accounting": {
+      "unique_adult_ga_asa_i_iv": 34078,
+      "excluded_blood_cr_4_to_25": 1069,
+      "excluded_undated_esrd_history_only": 280,
+      "total_excluded": 1349,
+      "blood_only_eligible_remaining": 32729,
+      "newly_eligible_vs_prior_32657": 72,
+      "waveform_matched_from_72_newly_eligible": 15,
+      "final_clean_blood_e5_n": 7002
+    },
+    "pre_exit_baseline_creatinine_scope": {
+      "variable": "pre_creatinine (observed pre-exit blood creatinine within 30d prior to OUT_OR)",
+      "min_mg_dl": 0.2,
+      "max_mg_dl": 3.9,
+      "note": "Observed 0.2 to 3.9 mg/dL applies strictly to pre-exit baseline blood creatinine (pre_creatinine), not postoperative creatinine values."
+    },
+    "primary_outcome_reconciliation_6987_to_7002": {
+      "prior_v14_3_primary_events_6987": 445,
+      "removed_false_positive_urine_loinc_2161_8": 7,
+      "removed_false_positive_body_fluid_loinc_12190_5": 6,
+      "total_removed_non_blood_false_positives": 13,
+      "clean_blood_base_6987_primary_events": 432,
+      "added_from_15_waveform_matched_newly_eligible": 3,
+      "final_v14_4_primary_events_7002": 435
+    },
+    "severe_outcome_reconciliation_6987_to_7002": {
+      "prior_v14_3_severe_events_6987": 85,
+      "removed_false_positive_urine_loinc_2161_8": 13,
+      "removed_false_positive_body_fluid_loinc_12190_5": 2,
+      "total_removed_non_blood_false_positives": 15,
+      "clean_blood_base_6987_severe_events": 70,
+      "added_from_15_waveform_matched_newly_eligible": 0,
+      "final_v14_4_severe_events_7002": 70
+    }
+  },
+  "table_s18b_sensitivity_branch_provenance": {
+    "row5_pre_inor_labs": {
+      "branch_id": "E5_Clean_NoHist_PreInORLabs",
+      "clinical_builder_script": "scripts_v12/external_confirmatory/v14_4_01b_rebuild_clean_blood_mover_clinical.py",
+      "modeling_script": "scripts_v12/external_confirmatory/v14_4_02_recompute_clean_e5_and_meta.py",
+      "strict_blood_only_loincs_enforced": true,
+      "pre_aggregation_physio_range_filter_enforced": true,
+      "lab_name_substring_fallback_used": false,
+      "n_total": 7002,
+      "n_test": 1401,
+      "test_events": 87
+    },
+    "row6_serum_2160_only": {
+      "branch_id": "E5_Clean_NoHist_Serum2160Only",
+      "clinical_builder_script": "scripts_v12/external_confirmatory/v14_4_01b_rebuild_clean_blood_mover_clinical.py",
+      "modeling_script": "scripts_v12/external_confirmatory/v14_4_02_recompute_clean_e5_and_meta.py",
+      "creatinine_loincs_allowed": [
+        "2160-0"
+      ],
+      "excluded_poc_whole_blood_loinc": "38483-4",
+      "n_total": 7002,
+      "primary_events": 423,
+      "severe_events": 67,
+      "n_test": 1401,
+      "test_events": 85,
+      "gamma_star_selected": 0.15
+    }
+  },
+  "table_s16_row22_exact_unrounded_g1_delta_logloss": {
+    "contrast": "R1_8PC_Gated_LF_vs_8PC_Fixed_g1",
+    "metric": "delta_logloss",
+    "reason_for_unrounded_archive": "In 5-decimal locked CSVs, E5 d_ll (-4.256e-6) and d_ll_se (2.543e-6; raw paired bootstrap P=0.092; gamma*=1.25 vs fixed g=1.0) rounded to 0.00000, triggering a 1e-8 SE floor in older CSV-level recomputation. Exact unrounded E1-E5 paired bootstrap values eliminate the 0-SE artifact and confirm predictions are close rather than identical.",
+    "per_cohort_unrounded_inputs": [
+      {
+        "cohort": "E1_NonCardiac_Surgical_ICU",
+        "d_ll": -0.00014770078,
+        "d_ll_se": 5.0303292e-05
+      },
+      {
+        "cohort": "E2_Mixed_MedSurg_ICU",
+        "d_ll": -0.00052084954,
+        "d_ll_se": 0.00028494411
+      },
+      {
+        "cohort": "E3_Medical_ICU",
+        "d_ll": -3.3513339e-05,
+        "d_ll_se": 0.00015340016
+      },
+      {
+        "cohort": "E4_Coronary_Care_Unit",
+        "d_ll": -2.065444e-05,
+        "d_ll_se": 7.5559094e-06
+      },
+      {
+        "cohort": "E5_Clean_NoUndatedHist",
+        "d_ll": -4.25595659014899e-06,
+        "d_ll_se": 2.5433706202391765e-06,
+        "d_ll_p_raw": 0.092
+      }
+    ],
+    "meta_5cohort_unrounded": {
+      "pooled_est": -2e-05,
+      "kh_ci_lo": -8e-05,
+      "kh_ci_hi": 4e-05,
+      "kh_p": 0.3514,
+      "dl_p": 0.106,
+      "t_pi_lo": -0.0001,
+      "t_pi_hi": 5e-05,
+      "I2_pct": 74.1,
+      "weights_pct": [
+        6.2,
+        0.2,
+        0.7,
+        43.4,
+        49.5
+      ],
+      "loo_est_min": -9e-05,
+      "loo_est_max": -1e-05,
+      "loo_kh_p_max": 0.4315
+    }
+  }
+}
