@@ -213,7 +213,7 @@ ga_left <- ggplot() +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 0.25, ymax = 2.10, fill = "#FFF7ED", color = C_AMBER, linewidth = 0.5) +
   annotate("text", x = 5, y = 1.62, label = "Unified Post-PCA Cross-Cohort Rules & Recalibration", fontface = "bold", size = 2.05, color = C_AMBER, family = FONT_FAM) +
-  annotate("text", x = 5, y = 0.85, label = sprintf("5-Cohort KH: Full-D LF +0.011 (P=0.026); 8-PC LF +0.013 (P=0.017); BlkReg +0.008 (P=0.031)\nRecal cuts log-loss (P=%.3f vs unad.; P=%.3f vs uncal ECG)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.36, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 0.85, label = sprintf("5-Cohort KH: Full-D LF +0.0105 (P=0.026); 8-PC LF +0.0131 (P=0.017); BlkReg +0.0081 (P=0.031)\nRecal cuts log-loss (P=%.3f vs unad.; P=%.3f vs uncal ECG)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.32, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
   labs(title = "1. Multi-Encoder & Governance Scope") +
   theme_void(base_family = FONT_FAM) +
   theme(plot.title = element_text(size = 7.7, face = "bold", color = C_INK, margin = margin(b = 3), family = FONT_FAM),

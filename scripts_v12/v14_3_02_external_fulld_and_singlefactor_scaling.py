@@ -49,19 +49,23 @@ from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore")
 
-STUDY43 = Path(os.environ.get("STUDY43_ROOT", os.environ.get("STUDY43_ROOT", ".")))
+STUDY43 = Path(os.environ.get("STUDY43_ROOT", "."))
 V13_ROOT = STUDY43 / "Study43_External_Confirmatory_V13"
 R1_DIR = V13_ROOT / "01_ROUTE1_MIMIC_NONCVICU"
 R1_CACHE = R1_DIR / "cache"
 R2_CACHE = V13_ROOT / "02_ROUTE2_UCI_MOVER_PROBE" / "cache"
 V14_REAUDIT = V13_ROOT / "04_V14_FORENSIC_REAUDIT"
 OUT = STUDY43 / "work_v14_3_forensic_recompute"
-OUT.mkdir(parents=True, exist_ok=True)
 
-sys.path.insert(0, str(R1_DIR))
-sys.path.insert(0, str(V14_REAUDIT))
+_EXT_CONF_DIR = Path(__file__).resolve().parent / "external_confirmatory"
+for _p in (_EXT_CONF_DIR, R1_DIR, V14_REAUDIT):
+    if _p.exists() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 r1m = importlib.import_module("03_run_route1_blind_confirmatory")
-v14m = importlib.import_module("02_test_unified_scaling_and_clean_e5")
+try:
+    v14m = importlib.import_module("v14_02_test_unified_scaling_and_clean_e5")
+except ModuleNotFoundError:
+    v14m = importlib.import_module("02_test_unified_scaling_and_clean_e5")
 
 UNIFIED_PROBE_C_GRID = [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.25, 1.0]
 
@@ -364,6 +368,7 @@ def run_ext_single_split(
 
 
 def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     print("=== V14.3 PART 2: EXTERNAL E1-E5 FULL-D RIDGE GATED LF & PURE SINGLE-FACTOR POST-PCA SCALING ===")
     df_r1, enc_mats = v14m.load_clean_e14()

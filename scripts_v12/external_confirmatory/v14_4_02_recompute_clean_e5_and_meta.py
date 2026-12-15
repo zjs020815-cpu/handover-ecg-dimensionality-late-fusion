@@ -39,14 +39,28 @@ V14_4_MASTER = Path(os.environ.get("STUDY43_MASTER_DIR", "."))
 V14_4_DL = V14_4_MASTER / "05_LOCKED_TABLES_AND_RESULTS" / "data_layers_csv"
 V14_4_RES = V14_4_MASTER / "05_LOCKED_TABLES_AND_RESULTS" / "results_locked"
 
-sys.path.insert(0, str(ROOT / "01_ROUTE1_MIMIC_NONCVICU"))
-sys.path.insert(0, str(V14_REAUDIT))
-sys.path.insert(0, str(V14_4_MASTER / "06_CODE_AND_WINDOWS_SCRIPTS" / "handover_dim_audit"))
-sys.path.insert(0, str(V14_4_MASTER / "06_CODE_AND_WINDOWS_SCRIPTS" / "scripts_v12"))
+_THIS_DIR = Path(__file__).resolve().parent
+_SCRIPTS_V12_DIR = _THIS_DIR.parent
+_CODE_ROOT_DIR = _SCRIPTS_V12_DIR.parent
+for _p in (
+    _THIS_DIR,
+    _SCRIPTS_V12_DIR,
+    _CODE_ROOT_DIR / "handover_dim_audit",
+    _CODE_ROOT_DIR / "Software_Toolkit_handover_dim_audit",
+    ROOT / "01_ROUTE1_MIMIC_NONCVICU",
+    V14_REAUDIT,
+    V14_4_MASTER / "06_CODE_AND_WINDOWS_SCRIPTS" / "handover_dim_audit",
+    V14_4_MASTER / "06_CODE_AND_WINDOWS_SCRIPTS" / "scripts_v12",
+):
+    if _p.exists() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 import importlib
 r1m = importlib.import_module("03_run_route1_blind_confirmatory")
-v14m = importlib.import_module("02_test_unified_scaling_and_clean_e5")
+try:
+    v14m = importlib.import_module("v14_02_test_unified_scaling_and_clean_e5")
+except ModuleNotFoundError:
+    v14m = importlib.import_module("02_test_unified_scaling_and_clean_e5")
 v143_p2 = importlib.import_module("v14_3_02_external_fulld_and_singlefactor_scaling")
 from handover_dim_audit.gates import run_full_five_gate_audit  # noqa: E402
 

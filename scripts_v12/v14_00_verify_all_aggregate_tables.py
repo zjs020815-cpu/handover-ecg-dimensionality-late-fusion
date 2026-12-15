@@ -2,7 +2,7 @@
 """
 v14_00_verify_all_aggregate_tables.py
 
-Portable, zero-credential stranger verification script for Study43 V14.4.1 (v4.4.1).
+Portable, zero-credential stranger verification script for Study43 V14.4.2 (v4.4.2).
 Automatically locates aggregate tables across ALL package layouts (including
 03_Locked_Aggregate_Tables, Source_Data_Locked_Aggregates, aggregate_results,
 and 05_LOCKED_TABLES_AND_RESULTS), and strictly separates:
@@ -268,8 +268,8 @@ def main() -> None:
     assert abs(g1_rec["pooled_est"] - g1_ref["pooled_est"]) < 1e-5
     assert abs(g1_rec["kh_p"] - g1_ref["kh_p"]) < 2e-4
     assert abs(g1_rec["kh_ci_lo"] - g1_ref["kh_ci_lo"]) < 1e-5 and abs(g1_rec["kh_ci_hi"] - g1_ref["kh_ci_hi"]) < 1e-5
-    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.4.1 unrounded-SE meta rows (with SE=0 flagging), exact unrounded g=1 dLL meta, 11-lab raw MOVER unit audit (6,893,638 rows, 0 mixing), per-LOINC attribution (7+6 / 13+2), 8/8 paired DiD, 50-split Full-D LF, 18-model 30500 audit & blood-only E5 (N=7,002)")
-    print("[ALL V14.4.1 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
+    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.4.2 unrounded-SE meta rows (with SE=0 flagging), exact unrounded g=1 dLL meta, 11-lab raw MOVER unit audit (6,893,638 rows, 0 mixing), per-LOINC attribution (7+6 / 13+2), 8/8 paired DiD, 50-split Full-D LF, 18-model 30500 audit & blood-only E5 (N=7,002)")
+    print("[ALL V14.4.2 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
 
 
 if __name__ == "__main__":

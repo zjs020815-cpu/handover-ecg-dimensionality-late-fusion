@@ -1,4 +1,4 @@
-# Reproducibility Guide — Release `v4.4.1`
+# Reproducibility Guide — Release `v4.4.2`
 
 This repository distributes **zero patient-level rows** (`max_csv_rows <= 400` across all 91 aggregate CSVs; maximum 364 rows). Every published aggregate table, meta-analysis estimate, and multi-panel publication figure can be verified or rebuilt locally without clinical database credentials.
 
