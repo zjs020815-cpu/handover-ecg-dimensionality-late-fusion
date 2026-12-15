@@ -181,7 +181,35 @@ def main() -> None:
     tk = pd.read_csv(dl / "v14_ext_5cohort_toolkit_gates.csv")
     assert len(tk) >= 5
     print(f"  [PASS B4] 50-unique-split & 130-correlated-eval stability + clean 5-cohort toolkit ledger verified")
-    print("[ALL V14 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
+
+    # === PART C (V14.2): LIVE RECOMPUTATION OF CARDIAC POSITIVE-CONTROL (LVEF <= 40%) ===
+    pc_sum = json.loads((rl / "v14_2_posctrl_lvef_summary.json").read_text(encoding="utf-8"))
+    assert pc_sum["cohort_summary"]["n_total"] == 2930 and pc_sum["cohort_summary"]["events_train_le40"] == 264
+    pc_m = pd.read_csv(dl / "v14_2_posctrl_locked_4encoders_metrics.csv")
+    pc_c = pd.read_csv(dl / "v14_2_posctrl_locked_4encoders_contrasts.csv")
+    pc_s = pd.read_csv(dl / "v14_2_posctrl_10split_stability.csv")
+    pc_w = pd.read_csv(dl / "v14_2_posctrl_dim_sweep.csv")
+    assert len(pc_m) == 104 and len(pc_c) == 72 and len(pc_s) == 20 and len(pc_w) == 66
+    # Live recompute 10-split stability means & win rates directly from raw 10-split CSV!
+    for enc in ("ECGFounder_12Lead", "CODE_12Lead_ResNet1d"):
+        sub = pc_s[pc_s["encoder"] == enc]
+        assert len(sub) == 10
+        ref_b = pc_sum["part_b_10split_stability"][enc]["contrasts_10split"]
+        for cname, a_col, b_col in [
+            ("R1_8PC_GatedLF_vs_Tab0", "r1_8pc_gated_lf", "tab_fixed70_30"),
+            ("FullD_GatedLF_vs_Tab0", "fulld_gated_lf", "tab_fixed70_30"),
+            ("FullD_GatedLF_vs_R1_8PC_GatedLF", "fulld_gated_lf", "r1_8pc_gated_lf"),
+            ("FullD_GatedLF_vs_Naive_Fixed64", "fulld_gated_lf", "naive_fixed64"),
+            ("R3a_BlockRegLR_vs_IsoLR64", "r3a_blockreg_lr_8cfg", "naive_iso_lr64"),
+            ("R3a_BlockRegLR_vs_ForcedC001", "r3a_blockreg_lr_8cfg", "r3a_forced_heavy_c001"),
+        ]:
+            da = sub[f"{a_col}_auc"] - sub[f"{b_col}_auc"]
+            dl_v = sub[f"{a_col}_ll"] - sub[f"{b_col}_ll"]
+            assert abs(float(da.mean()) - ref_b[cname]["delta_auc_mean"]) < 2e-5, f"PosCtrl 10-split dAUC mismatch: {enc} {cname}"
+            assert abs(float(dl_v.mean()) - ref_b[cname]["delta_ll_mean"]) < 2e-5, f"PosCtrl 10-split dLL mismatch: {enc} {cname}"
+            assert abs(float((da > 0).mean()) - ref_b[cname]["auc_win_rate"]) < 1e-4
+    print(f"  [PASS C1] Live-recomputed LVEF <= 40% cardiac positive-control 10-split stability & 4-encoder locked metrics (n=2,930)")
+    print("[ALL V14.2 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
 
 
 if __name__ == "__main__":
