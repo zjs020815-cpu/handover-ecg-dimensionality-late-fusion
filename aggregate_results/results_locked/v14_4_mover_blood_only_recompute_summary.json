@@ -1,0 +1,39 @@
+{
+  "e5_clean_blood_master_info": {
+    "n_orig_wave_patients": 6987,
+    "n_newly_eligible_wave_added": 15,
+    "n_final_clean_blood_e5": 7002,
+    "new_added_primary_events": 3,
+    "new_added_severe_events": 0,
+    "new_added_paired_7d_scr": 11,
+    "new_added_known_base_cr": 14,
+    "final_primary_events": 435,
+    "final_primary_rate_pct": 6.21,
+    "final_aki_s13_events": 426,
+    "final_in_hosp_death": 21,
+    "final_severe_events": 70,
+    "final_severe_rate_pct": 1.0,
+    "final_primary_events_serum2160_only": 423,
+    "final_severe_events_serum2160_only": 67,
+    "final_known_base_cr_n": 2486,
+    "final_paired_7d_scr_n": 1918,
+    "final_paired_7d_scr_pct": 27.39,
+    "final_has_art_line_pct": 18.15,
+    "final_pre_cr_min_max": [
+      0.2,
+      3.9
+    ],
+    "lead_time_sec_min": 1.02,
+    "lead_time_min_p25": 0.034,
+    "lead_time_min_median": 2.545,
+    "lead_time_min_p75": 7.328,
+    "pct_ge_10s": 61.83,
+    "pct_ge_60s": 57.57,
+    "shard_counts": {
+      "1": 2333,
+      "2": 9,
+      "3": 4660
+    }
+  },
+  "elapsed_s": 2651.6
+}

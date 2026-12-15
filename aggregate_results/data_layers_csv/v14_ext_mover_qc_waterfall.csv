@@ -1,6 +1,6 @@
 stage,n_patients,note
-1_Eligible_Adult_GA_ASA1to4_Unique_Patients,32657,Excluded 1421 ESRD/baseline Cr>=4.0
-2_Matched_Part1_Clean_QRS_Unique_Patients,2328,epic_wave_1_v2.tar.gz clean pre-OUT_OR GE_ECG
-3_Matched_Part2_Clean_QRS_Unique_Patients,9,epic_wave_2_v2.tar.gz clean pre-OUT_OR GE_ECG
-4_Matched_Part3_Clean_QRS_Unique_Patients,4650,epic_wave_3_v2.tar.gz clean pre-OUT_OR GE_ECG
-5_Final_Clean_QRS_Handover_Cohort_E5,6987,445 primary events (6.37%); median ECG lead 2.54 min; 27.29% paired 7d SCr; 18.15% GE_ART
+Adult GA ASA I-IV unique MRN,34078,Earliest eligible surgery per patient
+After blood-only ESRD / Cr>=4.0 exclusion,32729,"Excl 1,349 (1,069 blood Cr>=4.0 + 280 undated hist); +72 recovered vs old urine fallback"
+Clean pre-exit 10s ECG & GE_ART QC,7002,21.4% of eligible; 15 newly matched from 72 recovered
+Verified baseline blood SCr < 4.0,2486,KnownBaseCr sensitivity subcohort
+Paired baseline + 7-day post-op blood SCr,1918,Paired7dSCr sensitivity subcohort

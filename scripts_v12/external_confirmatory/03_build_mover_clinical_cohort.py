@@ -44,31 +44,28 @@ COMORB_PATTERNS = {
 }
 ESRD_PREFIXES = ("5856", "V4511", "N186", "Z992")
 
+# Strict blood/serum/plasma LOINC allowlist (zero urine/body-fluid/blood-gas mmHg fallback!)
 LAB_LOINC_MAP = {
-    "2160-0":  "creatinine",
-    "3094-0":  "bun",
-    "718-7":   "hemoglobin",
-    "2951-2":  "sodium",
-    "2823-3":  "potassium",
-    "2345-7":  "glucose",
-    "2028-9":  "bicarb",
-    "2075-0":  "chloride",
-    "33037-3": "anion_gap",
-    "17861-6": "calcium",
-    "1975-2":  "bilirubin",
-}
-LAB_NAME_FALLBACK = {
-    "creatinine": "creatinine",
-    "urea nitrogen": "bun",
-    "hemoglobin": "hemoglobin",
-    "sodium": "sodium",
-    "potassium": "potassium",
-    "glucose": "glucose",
-    "carbon dioxide": "bicarb",
-    "chloride": "chloride",
-    "anion gap": "anion_gap",
-    "calcium": "calcium",
-    "bilirubin": "bilirubin",
+    "2160-0":  "creatinine",   # Serum/Plasma Creatinine (mg/dL)
+    "38483-4": "creatinine",   # Whole Blood POC Creatinine (mg/dL, ref 0.6-1.3)
+    "3094-0":  "bun",          # Serum/Plasma Urea Nitrogen
+    "12962-7": "bun",          # Whole Blood Urea Nitrogen
+    "718-7":   "hemoglobin",   # Blood Hemoglobin (g/dL)
+    "30350-3": "hemoglobin",   # Venous Blood Hemoglobin (g/dL)
+    "14775-1": "hemoglobin",   # Arterial Blood Hemoglobin (g/dL)
+    "2951-2":  "sodium",       # Serum/Plasma Sodium (mmol/L)
+    "2947-0":  "sodium",       # Whole Blood Sodium (mmol/L)
+    "2823-3":  "potassium",    # Serum/Plasma Potassium (mmol/L)
+    "6298-4":  "potassium",    # Whole Blood Potassium (mmol/L)
+    "2345-7":  "glucose",      # Serum/Plasma Glucose (mg/dL)
+    "2339-0":  "glucose",      # Whole Blood Glucose (mg/dL)
+    "2028-9":  "bicarb",       # Serum/Plasma CO2/Bicarb (mmol/L)
+    "20565-8": "bicarb",       # Whole Blood CO2/Bicarb (mmol/L)
+    "2075-0":  "chloride",     # Serum/Plasma Chloride (mmol/L)
+    "2069-3":  "chloride",     # Whole Blood Chloride (mmol/L)
+    "33037-3": "anion_gap",    # Serum/Plasma Anion Gap
+    "17861-6": "calcium",      # Serum/Plasma Calcium (mg/dL)
+    "1975-2":  "bilirubin",    # Serum/Plasma Total Bilirubin (mg/dL)
 }
 
 
@@ -162,32 +159,32 @@ def main() -> None:
                 print("  Reading patient_history.csv...", flush=True)
                 hist = pd.read_csv(tf.extractfile(m), low_memory=False)
             elif bn == "patient_labs.csv":
-                print("  Streaming patient_labs.csv (3.57 GB uncompressed)...", flush=True)
+                print("  Streaming patient_labs.csv (3.57 GB uncompressed; strict blood LOINCs only)...", flush=True)
                 assert pi is not None, "Expected patient_information.csv before patient_labs.csv!"
                 elig_mrns = set(pi["MRN"].astype(str))
-                target_loincs = set(LAB_LOINC_MAP.keys())
-                target_names = set(LAB_NAME_FALLBACK.keys())
+                row_offset = 0
                 n_ch = 0
                 for ch in pd.read_csv(
                     tf.extractfile(m),
-                    usecols=["MRN", "Lab Code", "Lab Name", "Observation Value", "Collection Datetime"],
+                    usecols=["MRN", "Lab Code", "Observation Value", "Collection Datetime"],
                     dtype=str,
                     chunksize=1_000_000,
                     low_memory=False,
                 ):
                     n_ch += 1
+                    ch["orig_row_idx"] = np.arange(row_offset, row_offset + len(ch), dtype=np.int64)
+                    row_offset += len(ch)
                     ch = ch[ch["MRN"].isin(elig_mrns)]
                     if not len(ch):
                         continue
                     lc = ch["Lab Code"].fillna("").str.strip()
-                    ln = ch["Lab Name"].fillna("").str.strip().str.lower()
-                    var = lc.map(LAB_LOINC_MAP).combine_first(ln.map(LAB_NAME_FALLBACK))
+                    var = lc.map(LAB_LOINC_MAP)
                     keep = var.notna()
                     if keep.any():
-                        sub = ch.loc[keep, ["MRN", "Observation Value", "Collection Datetime"]].copy()
+                        sub = ch.loc[keep, ["orig_row_idx", "MRN", "Observation Value", "Collection Datetime"]].copy()
                         sub["var"] = var.loc[keep].to_numpy()
                         sub["val"] = pd.to_numeric(sub["Observation Value"], errors="coerce")
-                        sub = sub[sub["val"].notna()][["MRN", "var", "val", "Collection Datetime"]]
+                        sub = sub[sub["val"].notna()][["orig_row_idx", "MRN", "var", "val", "Collection Datetime"]]
                         if len(sub):
                             lab_chunks.append(sub)
                     if n_ch % 10 == 0:
@@ -223,8 +220,12 @@ def main() -> None:
     labs["dt"] = pd.to_datetime(labs["Collection Datetime"], errors="coerce")
     labs = labs[labs["dt"].notna()].merge(pi[["MRN", "in_or", "out_or"]], on="MRN", how="inner")
 
-    # Pre-op baseline labs strictly <= out_or (nearest within 30 days)
-    pre30 = labs[(labs["dt"] <= labs["out_or"]) & (labs["dt"] >= labs["out_or"] - pd.Timedelta(days=30))].sort_values("dt")
+    # Apply unified physiological blood creatinine filter [0.1, 25.0] BEFORE pre_creatinine & KDIGO
+    is_cr = labs["var"] == "creatinine"
+    labs = labs[(~is_cr) | ((labs["val"] >= 0.1) & (labs["val"] <= 25.0))].copy()
+
+    # Pre-op baseline labs strictly <= out_or (nearest within 30 days, stable row-order tie-break)
+    pre30 = labs[(labs["dt"] <= labs["out_or"]) & (labs["dt"] >= labs["out_or"] - pd.Timedelta(days=30))].sort_values(["dt", "orig_row_idx"], kind="mergesort")
     for vname in sorted(set(LAB_LOINC_MAP.values())):
         sub = pre30[pre30["var"] == vname]
         s_last = sub.groupby("MRN")["val"].last().rename(f"pre_{vname}")
@@ -232,7 +233,6 @@ def main() -> None:
 
     # Baseline SCr: nearest pre-op within 30d, else min in [-365d, out_or]
     cr = labs[labs["var"] == "creatinine"].copy()
-    cr = cr[(cr["val"] >= 0.1) & (cr["val"] <= 25.0)]
     cr_pre365 = cr[(cr["dt"] <= cr["out_or"]) & (cr["dt"] >= cr["out_or"] - pd.Timedelta(days=365))].groupby("MRN")["val"].min().rename("pre_cr_365_min")
     pi = pi.merge(cr_pre365, on="MRN", how="left")
     pi["pre_t0_base_cr"] = pi["pre_creatinine"].combine_first(pi["pre_cr_365_min"])

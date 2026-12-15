@@ -2,7 +2,7 @@
 """
 v14_00_verify_all_aggregate_tables.py
 
-Portable, zero-credential stranger verification script for Study43 V14 (v4.1.0).
+Portable, zero-credential stranger verification script for Study43 V14.4 (v4.4.0).
 Automatically locates aggregate tables across ALL package layouts (including
 03_Locked_Aggregate_Tables, Source_Data_Locked_Aggregates, aggregate_results,
 and 05_LOCKED_TABLES_AND_RESULTS), and strictly separates:
@@ -123,10 +123,10 @@ def main() -> None:
 
     # === PART B: LIVE RECOMPUTATION CHECKS FROM PER-COHORT CONTRAST CSVS ===
     coh = pd.read_csv(dl / "v14_ext_cohort_characteristics.csv")
-    assert len(coh) == 5 and int(coh["n_total"].sum()) == 19886 and int(coh["events_total"].sum()) == 3272
+    assert len(coh) == 5 and int(coh["n_total"].sum()) == 19901 and int(coh["events_total"].sum()) == 3262
     e5_2x2 = pd.read_csv(dl / "v14_ext_e5_scr_2x2_ascertainment.csv")
-    assert int(e5_2x2["n_all"].sum()) == 6987 and int(e5_2x2["primary_events_all"].sum()) == 445
-    print(f"  [PASS B1] Cohort totals (N=19,886, 3,272 events) & E5 2x2 SCr sum (N=6,987, 445 events) verified")
+    assert int(e5_2x2["n_all"].sum()) == 7002 and int(e5_2x2["primary_events_all"].sum()) == 435
+    print(f"  [PASS B1] Cohort totals (N=19,901, 3,262 events) & Clean Blood-Only E5 2x2 SCr sum (N=7,002, 435 events) verified")
 
     e14_c = pd.read_csv(dl / "v14_ext_e14_locked_test_contrasts.csv")
     e5_c = pd.read_csv(dl / "v14_ext_e5_6variants_contrasts.csv")
@@ -242,8 +242,14 @@ def main() -> None:
     assert float(v3_305["delta_auroc_clean_minus_old"].abs().max()) < 0.0005
     assert p1_j["timing_and_source_audit"]["echo_before_ecg_n"] == 2887
     assert p3_j["mover_65_and_281_audit"]["final_e5_6987_scr_integrity"]["n_pre_creatinine_gt_25"] == 0
-    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.3 unrounded-SE meta rows (with SE=0 flagging), 8/8 paired DiD rows, 50-split Full-D LF, single-factor scaling & 18-model 30500 audit")
-    print("[ALL V14.3 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
+    v4_j = json.loads((rl / "v14_4_mover_blood_only_recompute_summary.json").read_text(encoding="utf-8"))
+    info = v4_j["e5_clean_blood_master_info"]
+    assert info["n_final_clean_blood_e5"] == 7002 and info["n_newly_eligible_wave_added"] == 15
+    assert info["final_primary_events"] == 435 and info["final_severe_events"] == 70
+    assert info["final_primary_events_serum2160_only"] == 423 and info["final_severe_events_serum2160_only"] == 67
+    assert info["final_pre_cr_min_max"] == [0.2, 3.9]
+    print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.4 unrounded-SE meta rows (with SE=0 flagging), 8/8 paired DiD rows, 50-split Full-D LF, single-factor scaling, 18-model 30500 audit & blood-only E5 (N=7,002) receipt")
+    print("[ALL V14.4 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
 
 
 if __name__ == "__main__":

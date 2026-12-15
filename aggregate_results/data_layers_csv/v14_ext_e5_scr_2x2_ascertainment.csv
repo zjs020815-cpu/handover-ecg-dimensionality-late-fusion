@@ -1,5 +1,5 @@
 baseline_scr_present,post7d_scr_present,n_all,pct_all,primary_events_all,aki_s13_all,death_all,severe_all,n_locked_test,primary_events_test
-True,True,1907,27.29,294,288,17,73,381,61
-True,False,565,8.09,0,0,0,0,111,0
-False,True,2176,31.14,150,148,3,11,439,28
-False,False,2339,33.48,1,0,1,1,467,0
+True,True,1918,27.39,292,286,17,63,387,57
+True,False,568,8.11,0,0,0,0,125,0
+False,True,2176,31.08,142,140,3,6,409,30
+False,False,2340,33.42,1,0,1,1,480,0

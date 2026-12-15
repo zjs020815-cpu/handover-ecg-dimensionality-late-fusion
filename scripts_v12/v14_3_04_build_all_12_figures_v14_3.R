@@ -200,8 +200,8 @@ rec_ll_e <- v12_rec %>% filter(contrast == "InterceptRecal_vs_UncalECG")
 ga_left <- ggplot() +
   xlim(0, 10) + ylim(0, 10) +
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 7.75, ymax = 9.75, fill = "#F1F5F9", color = C_NAVY, linewidth = 0.5) +
-  annotate("text", x = 5, y = 9.20, label = "3 Independent Hospital Systems (N = 30,652)", fontface = "bold", size = 2.15, color = C_NAVY, family = FONT_FAM) +
-  annotate("text", x = 5, y = 8.35, label = "Discovery: VitalDB (5,149) + MIMIC-IV CVICU (5,617)\nExternal (5 Cohorts, N=19,886): MIMIC (12,899) + UCI MOVER (6,987)", size = 1.50, color = C_SLATE, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 9.20, label = "3 Independent Hospital Systems (N = 30,667)", fontface = "bold", size = 2.15, color = C_NAVY, family = FONT_FAM) +
+  annotate("text", x = 5, y = 8.35, label = "Discovery: VitalDB (5,149) + MIMIC-IV CVICU (5,617)\nExternal (5 Cohorts, N=19,901): MIMIC (12,899) + Blood-Only MOVER (7,002)", size = 1.46, color = C_SLATE, lineheight = 1.15, family = FONT_FAM) +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 5.15, ymax = 7.25, fill = "#FDF2EE", color = C_CRIM, linewidth = 0.5) +
   annotate("text", x = 5, y = 6.72, label = "4 Frozen Pretrained ECG Encoders x 3 Families", fontface = "bold", size = 2.05, color = C_CRIM, family = FONT_FAM) +
@@ -213,7 +213,7 @@ ga_left <- ggplot() +
 
   annotate("rect", xmin = 0.15, xmax = 9.85, ymin = 0.25, ymax = 2.10, fill = "#FFF7ED", color = C_AMBER, linewidth = 0.5) +
   annotate("text", x = 5, y = 1.62, label = "Unified Post-PCA Cross-Cohort Rules & Recalibration", fontface = "bold", size = 2.05, color = C_AMBER, family = FONT_FAM) +
-  annotate("text", x = 5, y = 0.85, label = sprintf("5-Cohort KH Meta: 8-PC LF +0.013 (KH P=0.019); BlockReg +0.009 (P=0.023)\nRecal cuts log-loss (P=%.3f vs unad.; P=%.3f vs uncal ECG)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.58, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5, y = 0.85, label = sprintf("5-Cohort KH: Full-D LF +0.011 (P=0.026); 8-PC LF +0.013 (P=0.017); BlkReg +0.008 (P=0.031)\nRecal cuts log-loss (P=%.3f vs unad.; P=%.3f vs uncal ECG)", rec_ll_u$delta_ll_p[1], rec_ll_e$delta_ll_p[1]), size = 1.36, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
   labs(title = "1. Multi-Encoder & Governance Scope") +
   theme_void(base_family = FONT_FAM) +
   theme(plot.title = element_text(size = 7.7, face = "bold", color = C_INK, margin = margin(b = 3), family = FONT_FAM),
@@ -283,7 +283,7 @@ ga_right <- ggplot(ga_enc, aes(y = enc)) +
 
 p_ga <- (ga_left | ga_mid | ga_right) + plot_layout(widths = c(1.08, 1.05, 1.04)) +
   plot_annotation(
-    title = "Dimensionality Control for Frozen ECG Embeddings: Discovery (N = 10,766) & Five-Cohort External Modeling-Rule Validation (N = 19,886)",
+    title = "Dimensionality Control for Frozen ECG Embeddings: Discovery (N = 10,766) & Five-Cohort External Modeling-Rule Validation (N = 19,901)",
     theme = theme(plot.title = element_text(size = 7.8, face = "bold", color = C_INK, hjust = 0.5, margin = margin(t = 2, b = 3), family = FONT_FAM))
   )
 save_pub_figure(p_ga, "Graphical_Abstract", 242, 120)
@@ -1190,7 +1190,7 @@ coh_map <- c(
   "E2_Mixed_MedSurg_ICU"       = "E2: MIMIC Med-Surg ICU (n=559)",
   "E3_Medical_ICU"             = "E3: MIMIC Medical ICU (n=702)",
   "E4_Coronary_Care_Unit"      = "E4: MIMIC CCU (n=661)",
-  "E5_Clean_NoUndatedHist"     = "E5: Clean UCI MOVER (n=1,398)",
+  "E5_Clean_NoUndatedHist"     = "E5: Clean Blood MOVER (n=1,401)",
   "Pooled_5Cohort_RE_KH"       = "Pooled RE Meta (Modified KH, df=4)"
 )
 coh_levels <- rev(unname(coh_map))
@@ -1272,7 +1272,7 @@ build_forest_v14 <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims
 p5a <- build_forest_v14(
   "delta_auroc",
   "a   5-Cohort Exploratory Synthesis: Delta-AUROC (Unified Post-PCA)",
-  "Clean E1-E4 (no 30500) + Clean E5 (no undated history); Modified KH (df=4)",
+  "Clean E1-E4 (no 30500) + Blood-Only E5 (no undated history); Modified KH (df=4)",
   "Delta-AUROC (Rule minus 64-PC; > 0 favors Rule)",
   c(-0.016, 0.068), flip_better_left = FALSE
 )
@@ -1359,7 +1359,7 @@ tk_long <- tk_main %>%
       "E2_Mixed_MedSurg_ICU"             = "E2 Med-Surg (PASS)",
       "E3_Medical_ICU"                   = "E3 MICU (PASS)",
       "E4_Coronary_Care_Unit"            = "E4 CCU (FAIL -0.024)",
-      "E5_UCI_MOVER_Clean_NoUndatedHist" = "E5 Clean MOVER (FAIL -0.049)"
+      "E5_UCI_MOVER_Clean_NoUndatedHist" = "E5 Blood MOVER (FAIL -0.046)"
     ),
     is_mover = cohort == "E5_UCI_MOVER_Clean_NoUndatedHist"
   )
@@ -1368,7 +1368,7 @@ p5d_fd0 <- v3_ext_m %>% filter(pool == "5Cohort_Primary_EF", mode == "singlefact
 p5d_t0  <- v3_ext_m %>% filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "R1_8PC_GatedLF_vs_Tab0", metric == "delta_auroc")
 p5d_br0 <- v3_ext_m %>% filter(pool == "5Cohort_Primary_EF", mode == "singlefactor_postpca_ON", contrast == "R3a_BlockReg_LR8_vs_Tab_IsoLR0", metric == "delta_auroc")
 p5d_box_lbl <- sprintf(
-  "5-Cohort Baseline Parity (Unrounded SE, KH df=4):\nFull-D LF vs Tab k=0: %+.4f (P=%.3f)\n8-PC LF vs Tab k=0: %+.4f (P=%.3f) | BlkLR vs LR0: %+.4f (P=%.3f)",
+  "5-Cohort vs Tabular Baseline (Unrounded SE, KH df=4):\nFull-D LF vs Tab k=0: %+.4f (P=%.3f)\n8-PC LF vs Tab k=0: %+.4f (P=%.3f) | BlkLR vs LR0: %+.4f (P=%.3f)",
   p5d_fd0$pooled_est[1], p5d_fd0$kh_p[1],
   p5d_t0$pooled_est[1], p5d_t0$kh_p[1],
   p5d_br0$pooled_est[1], p5d_br0$kh_p[1]
@@ -1386,7 +1386,7 @@ p5d <- ggplot(tk_long, aes(x = k_lbl, y = auroc, group = coh_short, color = coh_
     "E2 Med-Surg (PASS)" = C_SKY,
     "E3 MICU (PASS)" = C_BLUE,
     "E4 CCU (FAIL -0.024)" = C_VIOLET,
-    "E5 Clean MOVER (FAIL -0.049)" = C_CRIM
+    "E5 Blood MOVER (FAIL -0.046)" = C_CRIM
   ), name = NULL) +
   scale_linewidth_manual(values = c("FALSE" = 0.65, "TRUE" = 1.15), guide = "none") +
   scale_y_continuous(limits = c(0.694, 0.848), breaks = seq(0.72, 0.84, 0.03)) +
@@ -1422,13 +1422,13 @@ enc4_map <- c(
 did_dir <- did_df %>% filter(arm == "Fixed_70_30_Direct_8_vs_64")
 p6a_df <- bind_rows(
   did_dir %>% transmute(enc = factor(enc4_map[encoder], levels = rev(unname(enc4_map))),
-                        task = "Prospective 30d AKI/MAKE (37 test ev)",
+                        task = "Prospective 30d kidney composite (37 test ev)",
                         delta = task1_delta_auroc),
   did_dir %>% transmute(enc = factor(enc4_map[encoder], levels = rev(unname(enc4_map))),
-                        task = "Previously Documented LVEF ≤ 40% (79 test ev)",
+                        task = "Previously documented LVEF ≤ 40% (79 test ev)",
                         delta = task2_delta_auroc)
 ) %>% mutate(
-  task = factor(task, levels = c("Prospective 30d AKI/MAKE (37 test ev)", "Previously Documented LVEF ≤ 40% (79 test ev)")),
+  task = factor(task, levels = c("Prospective 30d kidney composite (37 test ev)", "Previously documented LVEF ≤ 40% (79 test ev)")),
   lbl_x = ifelse(delta >= 0, delta + 0.004, delta - 0.004),
   hj = ifelse(delta >= 0, 0, 1)
 )
@@ -1439,12 +1439,12 @@ p6a <- ggplot(p6a_df, aes(x = delta, y = enc, fill = task)) +
   geom_text(aes(x = lbl_x, hjust = hj, label = sprintf("%+.3f", delta)),
             position = position_dodge(width = 0.66), size = 1.72, fontface = "bold", color = C_INK, family = FONT_FAM) +
   scale_fill_manual(values = c(
-    "Prospective 30d AKI/MAKE (37 test ev)" = C_TEAL,
-    "Previously Documented LVEF ≤ 40% (79 test ev)" = C_CRIM
+    "Prospective 30d kidney composite (37 test ev)" = C_TEAL,
+    "Previously documented LVEF ≤ 40% (79 test ev)" = C_CRIM
   ), name = NULL) +
   scale_x_continuous(limits = c(-0.098, 0.106), breaks = seq(-0.08, 0.08, 0.04)) +
   labs(title = "a   Same-Cohort (n = 2,930) Fixed 70/30 Direct 8 vs 64 Reversal",
-       subtitle = "Identical 622 test patients & 72 features; 4/4 encoders invert sign (LVEF 10-split: 20/20 favor 64)",
+       subtitle = "Locked test (n=622, 72 tab feats); 4/4 reverse (LVEF 20/20 = 10 splits × 2 enc favor 64)",
        x = "Held-Out Test Delta-AUROC (Direct 8-PC minus Direct 64-PC)", y = NULL) +
   theme_v12(6.4) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4)) +
@@ -1471,7 +1471,7 @@ p6b <- ggplot(p6b_df, aes(x = did_auroc, y = enc, color = arm_lbl, shape = arm_l
             hjust = 0, size = 1.62, fontface = "bold", show.legend = FALSE, family = FONT_FAM) +
   annotate("rect", xmin = -0.005, xmax = 0.262, ymin = 0.08, ymax = 0.56, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.35) +
   annotate("text", x = 0.128, y = 0.32,
-           label = "Paired Log-Loss DiD (all 4/4 significant):\nDirect −0.017 to −0.033 (P ≤ 0.016) | Gated LF −0.015 to −0.033 (P ≤ 0.026)",
+           label = "Paired Log-Loss DiD (all 4/4 significant, locked test n=622):\nDirect −0.017 to −0.033 (P ≤ 0.016) | Gated LF −0.020 to −0.041 (P ≤ 0.026)",
            size = 1.44, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
   scale_color_manual(values = c("Direct 8-PC vs 64-PC" = C_NAVY, "8-PC Gated LF vs Fix64" = C_VIOLET), name = NULL) +
   scale_shape_manual(values = c("Direct 8-PC vs 64-PC" = 16, "8-PC Gated LF vs Fix64" = 18), name = NULL) +
@@ -1552,10 +1552,10 @@ p6d <- ggplot(p6d_df, aes(x = est, y = row_lbl, color = ctr, shape = ctr)) +
   geom_errorbar(aes(xmin = pmax(lo, -0.014), xmax = pmin(hi, 0.056)), width = 0.24, linewidth = 0.54,
                 position = position_dodge(width = 0.54), orientation = "y") +
   geom_point(size = 2.05, position = position_dodge(width = 0.54), fill = "white", stroke = 0.70) +
-  annotate("rect", xmin = 0.021, xmax = 0.061, ymin = 0.55, ymax = 2.48, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.38) +
-  annotate("text", x = 0.041, y = 1.52,
-           label = "External Full-D LF (N=19,886):\nvs Fix64: +0.0092 (KH P=0.036)\nΔLL -0.0062 (KH P=0.022)\n50-split: 40/50 Nat | 47/50 175ev\nvs Tab0: +0.0006 (KH P=0.222)\nSingle-factor z-PCA: floor 60→17%",
-           size = 1.42, fontface = "bold", color = C_NAVY, lineheight = 1.14, family = FONT_FAM) +
+  annotate("rect", xmin = 0.026, xmax = 0.0635, ymin = 0.55, ymax = 2.48, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.38) +
+  annotate("text", x = 0.0448, y = 1.52,
+           label = "External Full-D LF (N=19,901):\nvs Fix64: +0.0105 (KH P=0.026)\nΔLL -0.0072 (KH P=0.012)\n50-split: 40/50 Nat | 47/50 175ev\nvs Tab0: +0.0012 (KH P=0.066)\nSingle-factor z-PCA±8: 58.5→18.5%",
+           size = 1.36, fontface = "bold", color = C_NAVY, lineheight = 1.14, family = FONT_FAM) +
   scale_color_manual(values = c(
     "Full-D Ridge Gated LF vs Fixed 64-PC" = C_TEAL,
     "Full-D Ridge Gated LF vs Tabular k=0" = C_NAVY
@@ -1564,9 +1564,9 @@ p6d <- ggplot(p6d_df, aes(x = est, y = row_lbl, color = ctr, shape = ctr)) +
     "Full-D Ridge Gated LF vs Fixed 64-PC" = 16,
     "Full-D Ridge Gated LF vs Tabular k=0" = 21
   ), name = NULL) +
-  scale_x_continuous(limits = c(-0.015, 0.062), breaks = seq(-0.01, 0.06, 0.01)) +
+  scale_x_continuous(limits = c(-0.015, 0.0645), breaks = seq(-0.01, 0.06, 0.01)) +
   labs(title = "d   External 5-Cohort Full-D Ridge Gated LF Validation (E1–E5)",
-       subtitle = "Beats Fixed 64-PC in 5/5 primary (13/13 total) external cohorts & holds Tab0 parity",
+       subtitle = "Beats Fixed 64-PC in 5/5 primary (13/13 pairs) & avoids tabular baseline loss",
        x = "Held-Out Test Delta-AUROC (95% Boot CI / Pooled KH df=4)", y = NULL) +
   theme_v12(6.3) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
@@ -1591,16 +1591,16 @@ ps4a_df <- v3_ext_m %>%
       "4Cohort_E14_code"   = "E1-E4: CODE 12L ResNet1d",
       "4Cohort_E14_hubert" = "E1-E4: HuBERT-ECG*"
     ), levels = rev(c("5-Cohort Primary EF (E1-E5)", "E1-E4: 12L ECGFounder", "E1-E4: CODE 12L ResNet1d", "E1-E4: HuBERT-ECG*"))),
-    s_lbl = ifelse(mode == "singlefactor_postpca_ON", "Post-PCA z-Score ON (16.9% floor)", "Post-PCA z-Score OFF (60.0% floor)")
+    s_lbl = ifelse(mode == "singlefactor_postpca_ON", "Post-PCA z-Score ±8 ON (18.5% floor)", "Post-PCA z-Score ±8 OFF (58.5% floor)")
   )
 
 ps4a <- ggplot(ps4a_df, aes(x = pooled_est, y = pool_lbl, color = s_lbl, shape = s_lbl)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
   geom_errorbar(aes(xmin = kh_ci_lo, xmax = kh_ci_hi), width = 0.24, linewidth = 0.54, position = position_dodge(width = 0.54), orientation = "y") +
   geom_point(size = 2.05, position = position_dodge(width = 0.54)) +
-  scale_color_manual(values = c("Post-PCA z-Score ON (16.9% floor)" = C_TEAL, "Post-PCA z-Score OFF (60.0% floor)" = C_AMBER), name = NULL) +
-  scale_shape_manual(values = c("Post-PCA z-Score ON (16.9% floor)" = 16, "Post-PCA z-Score OFF (60.0% floor)" = 17), name = NULL) +
-  labs(title = "a   Pure Single-Factor Post-PCA z-Score Audit (65 Folds)",
+  scale_color_manual(values = c("Post-PCA z-Score ±8 ON (18.5% floor)" = C_TEAL, "Post-PCA z-Score ±8 OFF (58.5% floor)" = C_AMBER), name = NULL) +
+  scale_shape_manual(values = c("Post-PCA z-Score ±8 ON (18.5% floor)" = 16, "Post-PCA z-Score ±8 OFF (58.5% floor)" = 17), name = NULL) +
+  labs(title = "a   Pure Single-Factor Post-PCA z-Score ±8 Audit (65 Folds)",
        subtitle = "Identical ±8 tabular clip, 9-pt grid & 4-fold CV; CODE triples (+0.0022→+0.0071)",
        x = "Block-Reg LR vs IsoLR64 Pooled Delta-AUROC (KH 95% CI)", y = NULL) +
   theme_v12(6.3) +
@@ -1638,37 +1638,38 @@ ps4b <- ggplot(ps4b_df, aes(x = est, y = sc_lbl, color = c_lbl, shape = c_lbl)) 
   scale_color_manual(values = c("8-PC LF vs TunOpt64" = C_CRIM, "Direct 8-PC vs 64-PC" = C_TEAL, "Block-Reg LR vs IsoLR64" = C_VIOLET), name = NULL) +
   scale_shape_manual(values = c("8-PC LF vs TunOpt64" = 16, "Direct 8-PC vs 64-PC" = 15, "Block-Reg LR vs IsoLR64" = 18), name = NULL) +
   labs(title = "b   5-Cohort Leave-One-Out Sensitivity (Modified KH CIs)",
-       subtitle = "All point estimates positive; df=3 CIs cross 0 in 5/5 (Direct), 1/5 (LF), 2/5 (BlkLR)",
+       subtitle = "All point estimates positive; df=3 CIs cross 0 in 5/5 (Direct), 1/5 (LF), 4/5 (BlkLR)",
        x = "Leave-One-Out Pooled Delta-AUROC (KH 95% CI)", y = NULL) +
   theme_v12(6.3) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
 
-# Panel c: Clean UCI MOVER (E5) Original-Model Test Subsets AND Retrained Variants
+# Panel c: Clean Blood-Only UCI MOVER (E5) Original-Model Test Subsets AND Retrained Variants
 ps4c_raw <- v14_e5var %>%
   filter(scaling_mode == "post_pca_zscore_clip8",
          contrast %in% c("Direct_8PC_Concat_vs_64PC_Concat", "R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64", "R3a_BlockReg_LR8_vs_Naive_IsoLR64")) %>%
   mutate(
     v_key = paste0(cohort, "|", subset_tag),
     v_lbl = recode(v_key,
-      "E5_Clean_NoUndatedHist|Full_LockedTest"        = "Clean Primary (n=6,987)",
-      "E5_Clean_NoUndatedHist|KnownBaseCr_TestSubset" = "Orig Model: Known BaseCr (492)",
-      "E5_Clean_NoUndatedHist|Paired7dSCr_TestSubset" = "Orig Model: Paired 7d SCr (381)",
-      "E5_Clean_NoHist_NoECGHR|Full_LockedTest"       = "Retrain: No ECG-HR (6,987)",
-      "E5_Clean_NoHist_PreInORLabs|Full_LockedTest"   = "Retrain: Pre-IN_OR Labs (6,987)",
-      "E5_Clean_NoHist_KnownBaseCr|Full_LockedTest"   = "Retrain: Known BaseCr (2,472)",
-      "E5_Clean_NoHist_Paired7dSCr|Full_LockedTest"   = "Retrain: Paired 7d SCr (1,907)",
-      "E5_Clean_NoHist_SevereOutcome|Full_LockedTest" = "Severe S2-3/Death (γ=0 fallback)"
+      "E5_Clean_NoUndatedHist|Full_LockedTest"        = "Blood-Only Primary (n=7,002)",
+      "E5_Clean_NoUndatedHist|KnownBaseCr_TestSubset" = "Orig Model: Known BaseCr (512)",
+      "E5_Clean_NoUndatedHist|Paired7dSCr_TestSubset" = "Orig Model: Paired 7d SCr (387)",
+      "E5_Clean_NoHist_NoECGHR|Full_LockedTest"       = "Retrain: No ECG-HR (7,002)",
+      "E5_Clean_NoHist_PreInORLabs|Full_LockedTest"   = "Retrain: Pre-IN_OR Labs (7,002)",
+      "E5_Clean_NoHist_Serum2160Only|Full_LockedTest" = "Retrain: Serum 2160-0 Only (7,002)",
+      "E5_Clean_NoHist_KnownBaseCr|Full_LockedTest"   = "Retrain: Known BaseCr (2,486)",
+      "E5_Clean_NoHist_Paired7dSCr|Full_LockedTest"   = "Retrain: Paired 7d SCr (1,918)",
+      "E5_Clean_NoHist_SevereOutcome|Full_LockedTest" = "Severe S2-3/Death (70 ev, γ=0)"
     )
   ) %>%
   filter(v_lbl %in% c(
-    "Clean Primary (n=6,987)", "Orig Model: Known BaseCr (492)", "Orig Model: Paired 7d SCr (381)",
-    "Retrain: No ECG-HR (6,987)", "Retrain: Pre-IN_OR Labs (6,987)",
-    "Retrain: Known BaseCr (2,472)", "Retrain: Paired 7d SCr (1,907)", "Severe S2-3/Death (γ=0 fallback)"
+    "Blood-Only Primary (n=7,002)", "Orig Model: Known BaseCr (512)", "Orig Model: Paired 7d SCr (387)",
+    "Retrain: No ECG-HR (7,002)", "Retrain: Pre-IN_OR Labs (7,002)", "Retrain: Serum 2160-0 Only (7,002)",
+    "Retrain: Known BaseCr (2,486)", "Retrain: Paired 7d SCr (1,918)", "Severe S2-3/Death (70 ev, γ=0)"
   )) %>%
   mutate(
     v_lbl = factor(v_lbl, levels = rev(c(
-      "Clean Primary (n=6,987)", "Orig Model: Known BaseCr (492)", "Orig Model: Paired 7d SCr (381)",
-      "Retrain: No ECG-HR (6,987)", "Retrain: Pre-IN_OR Labs (6,987)",
-      "Retrain: Known BaseCr (2,472)", "Retrain: Paired 7d SCr (1,907)", "Severe S2-3/Death (γ=0 fallback)"
+      "Blood-Only Primary (n=7,002)", "Orig Model: Known BaseCr (512)", "Orig Model: Paired 7d SCr (387)",
+      "Retrain: No ECG-HR (7,002)", "Retrain: Pre-IN_OR Labs (7,002)", "Retrain: Serum 2160-0 Only (7,002)",
+      "Retrain: Known BaseCr (2,486)", "Retrain: Paired 7d SCr (1,918)", "Severe S2-3/Death (70 ev, γ=0)"
     ))),
     c_lbl = recode(contrast,
       "Direct_8PC_Concat_vs_64PC_Concat"         = "Direct 8-PC vs 64-PC",
@@ -1680,24 +1681,24 @@ ps4c_raw <- v14_e5var %>%
 ps4c <- ggplot(ps4c_raw, aes(x = d_auroc, y = v_lbl, color = c_lbl, shape = c_lbl)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = C_SLATE, linewidth = 0.42) +
   geom_errorbar(aes(xmin = pmax(d_auroc_lo, -0.045), xmax = pmin(d_auroc_hi, 0.095)), width = 0.24, linewidth = 0.48, position = position_dodge(width = 0.56), orientation = "y") +
-  geom_point(size = 1.85, position = position_dodge(width = 0.56)) +
+  geom_point(size = 1.80, position = position_dodge(width = 0.56)) +
   scale_color_manual(values = c("Direct 8-PC vs 64-PC" = C_TEAL, "8-PC LF vs TunOpt64" = C_CRIM, "Block-Reg LR vs IsoLR64" = C_VIOLET), name = NULL) +
   scale_shape_manual(values = c("Direct 8-PC vs 64-PC" = 15, "8-PC LF vs TunOpt64" = 16, "Block-Reg LR vs IsoLR64" = 18), name = NULL) +
   scale_x_continuous(limits = c(-0.046, 0.096)) +
-  labs(title = "c   Clean UCI MOVER: Original-Model Subsets vs Retrained Variants",
-       subtitle = "Original-model subsets trend positive (NS); retrained smaller subsets amplify 64-PC loss",
+  labs(title = "c   Blood-Only UCI MOVER: Subsets & Retrained Sensitivities",
+       subtitle = "Full-cohort, pre-IN_OR & serum 2160-0-only positive; small retrained subsets noisier",
        x = "Held-Out Test Delta-AUROC (95% Paired Bootstrap CI)", y = NULL) +
-  theme_v12(6.2) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
+  theme_v12(6.0) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
 
-# Panel d: UCI MOVER Pre-Handover ECG Packet Lead-Time Distribution & Exact Accounting
+# Panel d: UCI MOVER Pre-Handover ECG Packet Lead-Time Distribution & Blood-Only Accounting
 v14_m_lt$lead_time_bin <- factor(v14_m_lt$lead_time_bin, levels = v14_m_lt$lead_time_bin)
 ps4d <- ggplot(v14_m_lt, aes(x = lead_time_bin, y = n_patients)) +
   geom_col(fill = C_SAND, color = C_CRIM, linewidth = 0.35, width = 0.78) +
   geom_text(aes(label = sprintf("%d", n_patients)), vjust = -0.35, size = 1.78, color = C_INK, fontface = "bold", family = FONT_FAM) +
-  annotate("rect", xmin = 4.05, xmax = 9.52, ymin = 1320, ymax = 3180, fill = "#F8FAFC", color = C_NAVY, linewidth = 0.4) +
-  annotate("text", x = 6.78, y = 2250,
-           label = "UCI MOVER Cohort & Packet QC Audit\nEligible GA ASA I-IV unique MRN: 34,078\nExcl. audit: 1,075 SCr 4-25 + 281 hist-only\n+ 68 pre-filter Cr>25 (61 urine 2161-8; 2 hist)\n0 out-of-range Cr in final E5 (0.2-3.9 mg/dL)\nPacket QC: 10 clean pkts (gap≤2.5s,\n≥1,750 pts, last pkt ≤OUT_OR-1s; min 1.02s)\nClean QRS handovers: N = 6,987 (21.4%)\nMedian final-pkt lead: 2.54 min pre-OUT_OR",
-           size = 1.46, color = C_INK, lineheight = 1.11, family = FONT_FAM) +
+  annotate("rect", xmin = 3.95, xmax = 9.52, ymin = 1220, ymax = 3260, fill = "#F8FAFC", color = C_NAVY, linewidth = 0.4) +
+  annotate("text", x = 6.74, y = 2240,
+           label = "Blood-Only UCI MOVER & Packet QC Audit\nEligible GA ASA I-IV unique MRN: 34,078\nExcl. blood-only: 1,069 Cr 4-25 + 280 hist\nRemoved 13 prim & 15 sev non-blood FPs\n+15 matched waveforms from 72 recovered\n0 out-of-range Cr in final E5 (0.2-3.9 mg/dL)\nPacket QC: 10 clean pkts (gap≤2.5s,\n≥1,750 pts, last pkt ≤OUT_OR-1s; min 1.02s)\nClean QRS handovers: N = 7,002 (21.4%)\nMedian final-pkt lead: 2.54 min pre-OUT_OR",
+           size = 1.40, color = C_INK, lineheight = 1.09, family = FONT_FAM) +
   scale_y_continuous(limits = c(0, 3320), expand = expansion(mult = c(0, 0.04))) +
   labs(title = "d   UCI MOVER Final-Packet Lead Time & Exclusion Reconciliation",
        subtitle = "61.8% ≥10s & 57.6% ≥60s pre-OUT_OR (packet-level QC, collection-time labs)",
@@ -1905,4 +1906,4 @@ ps5d <- ggplot(ps5d_df, aes(x = auroc, y = s_lbl, color = arm, shape = arm)) +
 p_s5 <- (ps5a | ps5b) / (ps5c | ps5d) + plot_layout(heights = c(1.02, 1.0))
 save_pub_figure(p_s5, "Supplementary_Figure_S5_Cardiac_Positive_Control_LVEF", 224, 188)
 
-cat("ALL 12 V14.3 PUBLICATION FIGURES GENERATED SUCCESSFULLY!\n")
+cat("ALL 12 V14.4 PUBLICATION FIGURES GENERATED SUCCESSFULLY!\n")

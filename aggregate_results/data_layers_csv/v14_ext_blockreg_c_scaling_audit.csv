@@ -1,9 +1,9 @@
 scaling_mode,encoder,n_folds,med_c_tab,med_c_iso64,med_c_ecg_block,pct_c_ecg_lt_c_tab,pct_c_ecg_at_floor_1e4
 post_pca_zscore_clip8,code,20,0.01,0.003,0.001,100.0,25.0
 post_pca_zscore_clip8,ef12,20,0.01,0.01,0.003,100.0,0.0
-post_pca_zscore_clip8,ef1l,30,0.03,0.01,0.001,93.3,23.3
+post_pca_zscore_clip8,ef1l,30,0.1,0.01,0.00019999999999999998,100.0,50.0
 post_pca_zscore_clip8,hubert,20,0.01,0.006500000000000001,0.001,100.0,25.0
 raw_pca_scores,code,20,0.01,0.01,0.00019999999999999998,100.0,50.0
 raw_pca_scores,ef12,20,0.01,0.003,0.00019999999999999998,100.0,50.0
-raw_pca_scores,ef1l,30,0.03,0.003,0.0001,100.0,73.3
+raw_pca_scores,ef1l,30,0.1,0.003,0.0001,100.0,83.3
 raw_pca_scores,hubert,20,0.01,0.003,0.0001,100.0,65.0
