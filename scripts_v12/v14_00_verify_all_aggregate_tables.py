@@ -2,7 +2,7 @@
 """
 v14_00_verify_all_aggregate_tables.py
 
-Portable, zero-credential stranger verification script for Study43 V14.4.2 (v4.4.2).
+Portable, zero-credential stranger verification script for Study43 V15.0 (v5.0.0).
 Automatically locates aggregate tables across ALL package layouts (including
 03_Locked_Aggregate_Tables, Source_Data_Locked_Aggregates, aggregate_results,
 and 05_LOCKED_TABLES_AND_RESULTS), and strictly separates:
@@ -269,7 +269,33 @@ def main() -> None:
     assert abs(g1_rec["kh_p"] - g1_ref["kh_p"]) < 2e-4
     assert abs(g1_rec["kh_ci_lo"] - g1_ref["kh_ci_lo"]) < 1e-5 and abs(g1_rec["kh_ci_hi"] - g1_ref["kh_ci_hi"]) < 1e-5
     print(f"  [PASS D1] Independently recomputed ALL {checked_v3_meta} V14.4.2 unrounded-SE meta rows (with SE=0 flagging), exact unrounded g=1 dLL meta, 11-lab raw MOVER unit audit (6,893,638 rows, 0 mixing), per-LOINC attribution (7+6 / 13+2), 8/8 paired DiD, 50-split Full-D LF, 18-model 30500 audit & blood-only E5 (N=7,002)")
-    print("[ALL V14.4.2 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
+
+    # === PART E (V15.0): STAGE-0 EMPIRICAL CLOSURES LIVE VERIFICATION ===
+    v5_mv = pd.read_csv(dl / "v15_0_mover_included_vs_excluded_baseline.csv")
+    assert len(v5_mv) >= 16 and float(v5_mv["abs_smd"].max()) <= 0.12
+    v5_mul = pd.read_csv(dl / "v15_0_external_table5_multiplicity.csv")
+    assert len(v5_mul) == 7
+    # Live recompute BH-FDR & Holm directly from raw KH P values
+    p_auc = v5_mul["delta_auroc_kh_p"].to_numpy(dtype=float)
+    order = np.argsort(p_auc)
+    bh_rec = np.empty(len(p_auc), dtype=float)
+    prev = 1.0
+    for rk in range(len(p_auc) - 1, -1, -1):
+        idx = order[rk]
+        prev = min(prev, (len(p_auc) / float(rk + 1)) * p_auc[idx])
+        bh_rec[idx] = prev
+    assert np.allclose(bh_rec, v5_mul["auroc_kh_p_bh7"].to_numpy(dtype=float), atol=2e-4)
+    assert np.allclose(holm_adjust(p_auc.tolist()), v5_mul["auroc_kh_p_holm7"].to_numpy(dtype=float), atol=2e-4)
+    v5_disc = pd.read_csv(dl / "v15_0_discovery_nonwhitened_pca_control.csv")
+    v5_sw = pd.read_csv(dl / "v15_0_lvef_whitening_vs_rawpca_sweep.csv")
+    v5_lvef94 = pd.read_csv(dl / "v15_0_lvef_94event_downsampling_summary.csv")
+    v5_lvef94_seed = pd.read_csv(dl / "v15_0_lvef_94event_downsampling_per_seed.csv")
+    assert len(v5_disc) == 9 and (v5_disc["delta_8_vs_64"] > 0).all()
+    assert len(v5_sw) == 20
+    assert len(v5_lvef94) == 8 and len(v5_lvef94_seed) == 80
+    assert (v5_lvef94["wins_did_gt_0"] == 10).all() and (v5_lvef94["ens_did_p_holm4"] <= 0.005).all()
+    print(f"  [PASS E1] V15.0 Stage-0 closures live-verified: MOVER 7,002 vs 25,727 (max |SMD|={v5_mv['abs_smd'].max():.3f}), Table 5 BH/Holm recomputed (7/7 BH q=0.0437), 9/9 discovery non-whitened/block-var rows, 20 LVEF sweep rows & 80/80 matched 94-event LVEF seeds (all 8/8 Holm P<=0.004)")
+    print("[ALL V15.0 STATIC & LIVE-RECOMPUTATION VERIFICATION CHECKS PASSED]")
 
 
 if __name__ == "__main__":

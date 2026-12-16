@@ -1,6 +1,6 @@
-# Reproducibility Guide — Release `v4.4.2`
+# Reproducibility Guide — Release `v5.0.0`
 
-This repository distributes **zero patient-level rows** (`max_csv_rows <= 400` across all 91 aggregate CSVs; maximum 364 rows). Every published aggregate table, meta-analysis estimate, and multi-panel publication figure can be verified or rebuilt locally without clinical database credentials.
+This repository distributes **zero patient-level rows** (`max_csv_rows <= 400` across all 97 aggregate CSVs; maximum 364 rows). Every published aggregate table, meta-analysis estimate, and multi-panel publication figure can be verified or rebuilt locally without clinical database credentials.
 
 ## 1. Environment Setup (Python 3.11+ & R 4.4+)
 
@@ -39,4 +39,4 @@ Rscript scripts_v12/v14_3_04_build_all_12_figures_v14_3.R
     - All 7 clean blood-only E5 modeling branches (including `E5_Clean_NoHist_PreInORLabs` and `E5_Clean_NoHist_Serum2160Only`) and downstream 5-cohort synthesis: `scripts_v12/external_confirmatory/v14_4_02_recompute_clean_e5_and_meta.py`.
     - Strictly non-patient `Measurement Units` audit (`6,893,638` all-MOVER / `820,685` E5 rows, 100.0% uniform units), per-LOINC event attribution (`7` urine `2161-8` + `6` body-fluid `12190-5` primary; `13` + `2` severe), S18B provenance, and exact unrounded `g = 1` Δlog-loss inputs archived in `results_locked/v14_4_1_mover_specimen_unit_and_event_attribution_audit.json`.
   - External Full-D Ridge calibration-gated late fusion (including 50-split Regimes A/B stability) and pure single-factor post-PCA z-standardization (`±8` clipping) isolation (identical `±8` tabular clip, 9-point grid, 4-fold inner CV): `scripts_v12/v14_3_02_external_fulld_and_singlefactor_scaling.py`.
-- **Same-cohort paired two-task reversal & unified LVEF <= 40% cardiac positive control** (`n = 2,930`, `419` LVEF events, `157` AKI/MAKE events): Upstream MIMIC-IV-Echo v1.0.1 extraction (`scripts_v12/r2_00_feasibility_probe.py`) and unified 9-point Ridge probe / paired within-patient DiD evaluation (`scripts_v12/v14_3_01_same_cohort_paired_and_unified_lvef.py`).
+- **Same-cohort paired two-task reversal, matched 94-event LVEF downsampling, discovery non-whitened PCA & block-variance scaling controls, MOVER attrition audit, and Table 5 multiplicity audit** (`n = 2,930`, `419` LVEF events, `157` AKI/MAKE events): Upstream MIMIC-IV-Echo v1.0.1 extraction (`scripts_v12/r2_00_feasibility_probe.py`), unified 9-point Ridge probe / paired within-patient DiD evaluation (`scripts_v12/v14_3_01_same_cohort_paired_and_unified_lvef.py`), discovery 3-arm scaling & MOVER `7,002 vs 25,727` attrition & BH/Holm audit (`scripts_v12/v15_0_01_stage0_empirical_closures.py`), and 4-core parallel matched 94-event LVEF downsampling across all 4 frozen encoders (`scripts_v12/v15_0_01b_lvef_94event_downsampling_fast.py`).

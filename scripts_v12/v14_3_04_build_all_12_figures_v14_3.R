@@ -283,7 +283,7 @@ ga_right <- ggplot(ga_enc, aes(y = enc)) +
 
 p_ga <- (ga_left | ga_mid | ga_right) + plot_layout(widths = c(1.08, 1.05, 1.04)) +
   plot_annotation(
-    title = "Dimensionality Control for Frozen ECG Embeddings: Discovery (N = 10,766) & Five-Cohort External Modeling-Rule Validation (N = 19,901)",
+    title = "Adaptive Fusion & Block Regularization for Frozen ECG Embeddings: Discovery (N = 10,766) & External Validation (N = 19,901)",
     theme = theme(plot.title = element_text(size = 7.8, face = "bold", color = C_INK, hjust = 0.5, margin = margin(t = 2, b = 3), family = FONT_FAM))
   )
 save_pub_figure(p_ga, "Graphical_Abstract", 242, 120)
@@ -312,7 +312,7 @@ p1a <- ggplot() +
 
   annotate("rect", xmin = 3.92, xmax = 6.95, ymin = 0.55, ymax = 4.65, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.5) +
   annotate("text", x = 5.43, y = 4.15, label = "Low-Dim / PLS / Ridge Probe", fontface = "bold", size = 1.66, color = C_TEAL, family = FONT_FAM) +
-  annotate("text", x = 5.43, y = 2.22, label = "Outer 5-fold L2 probe\n(inner 4-fold C tuning)\n8-PC / PLS / Full-D\n-> scalar s_waveform\n(0.0 if ECG fails QC)", size = 1.66, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
+  annotate("text", x = 5.43, y = 2.22, label = "Outer 5-fold L2 probe\n(inner 4-fold C tuning)\n8-PC / PLS / Full-D\n→ scalar s_waveform\n(0.0 if ECG fails QC)", size = 1.66, color = C_INK, lineheight = 1.15, family = FONT_FAM) +
 
   annotate("segment", x = 6.95, xend = 7.42, y = 7.5, yend = 7.5, arrow = arrow(length = unit(1.3, "mm"), type = "closed"), linewidth = 0.45) +
   annotate("segment", x = 6.95, xend = 7.42, y = 2.6, yend = 4.4, arrow = arrow(length = unit(1.3, "mm"), type = "closed"), linewidth = 0.45) +
@@ -333,12 +333,12 @@ p1b <- ggplot() +
   annotate("segment", x = 2.48, xend = 2.48, y = 7.9, yend = 7.35, arrow = arrow(length = unit(1.3, "mm"), type = "closed"), linewidth = 0.4) +
   annotate("rect", xmin = 0.12, xmax = 4.85, ymin = 5.15, ymax = 7.30, fill = "white", color = C_NAVY, linewidth = 0.45) +
   annotate("text", x = 2.48, y = 6.82, label = "Excl: 175 ESRD / dialysis / KT", size = 1.75, color = C_INK, family = FONT_FAM) +
-  annotate("text", x = 2.48, y = 6.22, label = "1 surgery/patient -> 5,167 all-comers", size = 1.72, color = C_INK, family = FONT_FAM) +
-  annotate("text", x = 2.48, y = 5.62, label = "18 QC-fail (fallback) -> 5,149 ECG", size = 1.75, fontface = "bold", color = C_NAVY, family = FONT_FAM) +
+  annotate("text", x = 2.48, y = 6.22, label = "1 surgery/patient → 5,167 all-comers", size = 1.72, color = C_INK, family = FONT_FAM) +
+  annotate("text", x = 2.48, y = 5.62, label = "18 QC-fail (fallback) → 5,149 ECG", size = 1.75, fontface = "bold", color = C_NAVY, family = FONT_FAM) +
   annotate("segment", x = 2.48, xend = 2.48, y = 5.15, yend = 4.60, arrow = arrow(length = unit(1.3, "mm"), type = "closed"), linewidth = 0.4) +
   annotate("rect", xmin = 0.12, xmax = 4.85, ymin = 0.65, ymax = 4.55, fill = "#EDF5FA", color = C_NAVY, linewidth = 0.55) +
   annotate("text", x = 2.48, y = 4.08, label = "VitalDB Primary (N = 5,149)", fontface = "bold", size = 2.0, color = C_NAVY, family = FONT_FAM) +
-  annotate("text", x = 2.48, y = 2.35, label = "Train 3,088 | Cal 1,031 | Test 1,030\nDev vs Test max |SMD| = 0.090\nEvents: 317 (6.2%; Test 63)\n7-d SCr tested: 71.1% (IPOW audit)\nOOT Normotensive: 1,595 (80 ev)", size = 1.74, color = C_INK, lineheight = 1.22, family = FONT_FAM) +
+  annotate("text", x = 2.48, y = 2.35, label = "Train 3,088 | Cal 1,031 | Test 1,030\nDev vs Test max |SMD| = 0.090\nKidney/death comp.: 317 (6.2%; Test 63)\n7-d SCr tested: 71.1% (IPOW audit)\nVal+Test Normotensive: 1,595 (80 ev)", size = 1.68, color = C_INK, lineheight = 1.22, family = FONT_FAM) +
 
   annotate("rect", xmin = 5.15, xmax = 9.88, ymin = 7.9, ymax = 9.55, fill = "#FDF2EE", color = C_CRIM, linewidth = 0.5) +
   annotate("text", x = 7.51, y = 9.02, label = "MIMIC-IV Alive 24h: 7,822", fontface = "bold", size = 2.0, color = C_CRIM, family = FONT_FAM) +
@@ -347,11 +347,11 @@ p1b <- ggplot() +
   annotate("rect", xmin = 5.15, xmax = 9.88, ymin = 5.15, ymax = 7.30, fill = "white", color = C_CRIM, linewidth = 0.45) +
   annotate("text", x = 7.51, y = 6.82, label = "Excl: 380 invalid/non-ICU ECG", size = 1.75, color = C_INK, family = FONT_FAM) +
   annotate("text", x = 7.51, y = 6.22, label = "Excl: 126 pre-T0 RRT / Cr ≥ 4.0", size = 1.75, color = C_INK, family = FONT_FAM) +
-  annotate("text", x = 7.51, y = 5.62, label = "1 stay/patient -> 5,617 (100% WFDB)", size = 1.70, fontface = "bold", color = C_CRIM, family = FONT_FAM) +
+  annotate("text", x = 7.51, y = 5.62, label = "1 stay/patient → 5,617 (100% WFDB)", size = 1.70, fontface = "bold", color = C_CRIM, family = FONT_FAM) +
   annotate("segment", x = 7.51, xend = 7.51, y = 5.15, yend = 4.60, arrow = arrow(length = unit(1.3, "mm"), type = "closed"), linewidth = 0.4) +
   annotate("rect", xmin = 5.15, xmax = 9.88, ymin = 0.65, ymax = 4.55, fill = "#FDF2EE", color = C_CRIM, linewidth = 0.55) +
   annotate("text", x = 7.51, y = 4.08, label = "MIMIC-IV Primary (N = 5,617)", fontface = "bold", size = 2.0, color = C_CRIM, family = FONT_FAM) +
-  annotate("text", x = 7.51, y = 2.35, label = "Train 3,369 | Cal 1,124 | Test 1,124\nPrimary SCr: 291 (5.2%) | +UO: 689\nMachine ECG: 97.3% | ECHO: 52.2%\nPrior adm: 26.8% | 2017-19: 906\nOOT Normotensive: 1,186 (47 ev)", size = 1.72, color = C_INK, lineheight = 1.22, family = FONT_FAM) +
+  annotate("text", x = 7.51, y = 2.35, label = "Train 3,369 | Cal 1,124 | Test 1,124\nMAKE-30 comp.: 291 (5.2%) | +UO: 689\nMachine ECG: 97.3% | ECHO: 52.2%\nPrior adm: 26.8% | 2017–19: 906\nVal+Test Normotensive: 1,186 (47 ev)", size = 1.66, color = C_INK, lineheight = 1.22, family = FONT_FAM) +
   labs(title = "b   Discovery Benchmark Inclusion, Auxiliary Linkages & Splits (N = 10,766)") +
   theme_void(base_family = FONT_FAM) +
   theme(plot.title = element_text(size = 7.8, face = "bold", color = C_INK, margin = margin(b = 3), family = FONT_FAM),
@@ -943,7 +943,7 @@ p5c <- ggplot(fair_dt, aes(y = lbl)) +
   scale_color_manual(values = c("MIMIC-IV" = C_CRIM, "VitalDB" = C_NAVY), name = NULL) +
   scale_shape_manual(values = c("MIMIC-IV" = 16, "VitalDB" = 15), name = NULL) +
   scale_x_continuous(limits = c(0.45, 2.02), breaks = seq(0.6, 1.6, 0.2)) +
-  labs(title = "c   TRIPOD+AI 2024 Subgroup Calibration Audit (OOT Stage 3)",
+  labs(title = "c   TRIPOD+AI Subgroup Calibration (Pooled Cal + Test, Descriptive)",
        subtitle = "Exact 95% Poisson CIs; VitalDB Female 0.80 & MIMIC age drift",
        x = "Observed / Expected event ratio (95% CI; ideal = 1.0)", y = NULL) +
   theme_v12(6.8) +
@@ -961,10 +961,10 @@ vi_t <- master$v9_secondary_benchmarks_reference$vitaldb_postop_7d_aki_ipow$stag
 sec_v12 <- bind_rows(
   tibble::tribble(
     ~bench, ~m, ~auroc,
-    "MIMIC Primary SCr (291 ev)",         "Stage 2 (Tabular)",  mm_t$M2$auroc,
-    "MIMIC Primary SCr (291 ev)",         "Stage 3 (8-PC LF)",  mm_t$M3$auroc,
-    "MIMIC Primary SCr (291 ev)",         "Tuned OptBlend k=64",(v12_eq %>% filter(benchmark == "MIMIC_1Lead_ECGFounder", arm == "Tuned_OptBlend", k_pca == 64))$test_auroc[1],
-    "MIMIC Primary SCr (291 ev)",         "Fixed 64-PC Concat", mm_t$M_naive64$auroc,
+    "MIMIC MAKE-30 Comp. (291 ev)",         "Stage 2 (Tabular)",  mm_t$M2$auroc,
+    "MIMIC MAKE-30 Comp. (291 ev)",         "Stage 3 (8-PC LF)",  mm_t$M3$auroc,
+    "MIMIC MAKE-30 Comp. (291 ev)",         "Tuned OptBlend k=64",(v12_eq %>% filter(benchmark == "MIMIC_1Lead_ECGFounder", arm == "Tuned_OptBlend", k_pca == 64))$test_auroc[1],
+    "MIMIC MAKE-30 Comp. (291 ev)",         "Fixed 64-PC Concat", mm_t$M_naive64$auroc,
     "MIMIC Full-KDIGO Strict (384 ev, Transfer)", "Stage 2 (Tabular)",  kd_st$Locked_Stage2$auroc,
     "MIMIC Full-KDIGO Strict (384 ev, Transfer)", "Stage 3 (8-PC LF)",  kd_st$Locked_Stage3_8PC$auroc,
     "MIMIC Full-KDIGO Strict (384 ev, Transfer)", "Fixed 64-PC Concat", kd_st$Locked_Fixed64PC$auroc,
@@ -976,10 +976,10 @@ sec_v12 <- bind_rows(
     "MIMIC Full-KDIGO Std (689 ev, Retrained)",   "BlockReg LR k=64",   fk_bl,
     "MIMIC Full-KDIGO Std (689 ev, Retrained)",   "Tuned OptBlend k=64",fk_opt,
     "MIMIC Full-KDIGO Std (689 ev, Retrained)",   "Fixed 64-PC Concat", kd_re$Fixed64PC_Concat_Retrained$auroc,
-    "VitalDB Primary SCr (317 ev)",               "Stage 2 (Tabular)",  vv_t$M2$auroc,
-    "VitalDB Primary SCr (317 ev)",               "Stage 3 (8-PC LF)",  vv_t$M3$auroc,
-    "VitalDB Primary SCr (317 ev)",               "Tuned OptBlend k=64",(v12_eq %>% filter(benchmark == "VitalDB_1Lead_ECGFounder", arm == "Tuned_OptBlend", k_pca == 64))$test_auroc[1],
-    "VitalDB Primary SCr (317 ev)",               "Fixed 64-PC Concat", vv_t$M_naive64$auroc,
+    "VitalDB Kidney/Death Comp. (317 ev)",        "Stage 2 (Tabular)",  vv_t$M2$auroc,
+    "VitalDB Kidney/Death Comp. (317 ev)",        "Stage 3 (8-PC LF)",  vv_t$M3$auroc,
+    "VitalDB Kidney/Death Comp. (317 ev)",        "Tuned OptBlend k=64",(v12_eq %>% filter(benchmark == "VitalDB_1Lead_ECGFounder", arm == "Tuned_OptBlend", k_pca == 64))$test_auroc[1],
+    "VitalDB Kidney/Death Comp. (317 ev)",        "Fixed 64-PC Concat", vv_t$M_naive64$auroc,
     "VitalDB IPOW 7-d AKI (285 ev)",              "Stage 2 (Tabular)",  vi_t$M2$auroc,
     "VitalDB IPOW 7-d AKI (285 ev)",              "Stage 3 (8-PC LF)",  vi_t$M3$auroc,
     "VitalDB IPOW 7-d AKI (285 ev)",              "Fixed 64-PC Concat", vi_t$M_naive64$auroc
@@ -1241,7 +1241,7 @@ build_forest_v14 <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims
       wt = 42,
       grp = "Pooled RE (KH 95% CI)",
       est_txt = ifelse(pooled_est >= 0, paste0("+", fmt_halfup(pooled_est, 4)), fmt_halfup(pooled_est, 4)),
-      lbl_meta = sprintf("%s (KH P=%.3f, I2=%.0f%%)", est_txt, kh_p, I2_pct)
+      lbl_meta = sprintf("%s (KH P=%.3f, I²=%.0f%%)", est_txt, kh_p, I2_pct)
     )
   df_all <- bind_rows(pts, pld %>% select(-lbl_meta, -est_txt))
 
@@ -1272,17 +1272,17 @@ build_forest_v14 <- function(metric_key, panel_title, panel_sub, xlab_txt, xlims
 
 p5a <- build_forest_v14(
   "delta_auroc",
-  "a   5-Cohort Exploratory Synthesis: Delta-AUROC (Unified Post-PCA)",
-  "Clean E1-E4 (no 30500) + Blood-Only E5 (no undated history); Modified KH (df=4)",
-  "Delta-AUROC (Rule minus 64-PC; > 0 favors Rule)",
+  "a   5-Cohort Exploratory Synthesis: ΔAUROC (Unified Post-PCA)",
+  "4 BIDMC ICUs + 1 independent hospital (UCI MOVER); KH df=4 (all BH q=0.044)",
+  "ΔAUROC (Rule minus 64-PC; > 0 favors Rule)",
   c(-0.016, 0.068), flip_better_left = FALSE
 )
 
 p5b <- build_forest_v14(
   "delta_logloss",
-  "b   5-Cohort Exploratory Synthesis: Delta-Log-Loss (Unified Post-PCA)",
-  "Error reduction across 2 external hospital systems (5 services; KH df=4)",
-  "Delta-Log-Loss (Rule minus 64-PC; < 0 favors Rule)",
+  "b   5-Cohort Exploratory Synthesis: ΔLog-Loss (Unified Post-PCA)",
+  "Error reduction across 2 external hospital systems (5 services; BH q≤0.034)",
+  "ΔLog-Loss (Rule minus 64-PC; < 0 favors Rule)",
   c(-0.032, 0.022), flip_better_left = TRUE
 )
 
@@ -1446,7 +1446,7 @@ p6a <- ggplot(p6a_df, aes(x = delta, y = enc, fill = task)) +
   scale_x_continuous(limits = c(-0.098, 0.106), breaks = seq(-0.08, 0.08, 0.04)) +
   labs(title = "a   Same-Cohort (n = 2,930) Fixed 70/30 Direct 8 vs 64 Reversal",
        subtitle = "Locked test (n=622, 72 tab feats); 4/4 reverse (LVEF 20/20 = 10 splits × 2 enc favor 64)",
-       x = "Held-Out Test Delta-AUROC (Direct 8-PC minus Direct 64-PC)", y = NULL) +
+       x = "Held-Out Test ΔAUROC (Direct 8-PC minus Direct 64-PC)", y = NULL) +
   theme_v12(6.4) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4)) +
   guides(fill = guide_legend(nrow = 2))
@@ -1472,15 +1472,15 @@ p6b <- ggplot(p6b_df, aes(x = did_auroc, y = enc, color = arm_lbl, shape = arm_l
             hjust = 0, size = 1.62, fontface = "bold", show.legend = FALSE, family = FONT_FAM) +
   annotate("rect", xmin = -0.005, xmax = 0.262, ymin = 0.08, ymax = 0.56, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.35) +
   annotate("text", x = 0.128, y = 0.32,
-           label = "Paired Log-Loss DiD (all 4/4 significant, locked test n=622):\nDirect −0.017 to −0.033 (P ≤ 0.016) | Gated LF −0.020 to −0.041 (P ≤ 0.026)",
-           size = 1.44, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
+           label = "Paired Log-Loss DiD: Direct −0.017 to −0.033 (P ≤ 0.016) | LF −0.020 to −0.041\nMatched 94-ev LVEF downsample (40 seeds): 4/4 reverse (DiD +0.066 to +0.138, Holm P ≤ 0.003)",
+           size = 1.32, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
   scale_color_manual(values = c("Direct 8-PC vs 64-PC" = C_NAVY, "8-PC Gated LF vs Fix64" = C_VIOLET), name = NULL) +
   scale_shape_manual(values = c("Direct 8-PC vs 64-PC" = 16, "8-PC Gated LF vs Fix64" = 18), name = NULL) +
   scale_x_continuous(limits = c(-0.020, 0.275), breaks = seq(0.00, 0.20, 0.05)) +
   scale_y_discrete(expand = expansion(add = c(1.05, 0.45))) +
-  labs(title = "b   Same-Patient Paired Difference-in-Differences (AKI − LVEF)",
+  labs(title = "b   Same-Patient Paired Difference-in-Differences (Kidney Comp. − LVEF)",
        subtitle = "2,000 paired patient bootstraps; 8/8 encoder-arm pairs significant (AUROC & Log-Loss)",
-       x = "Paired DiD Delta-AUROC: [AKI(8−64)] − [LVEF(8−64)] (95% CI)", y = NULL) +
+       x = "Paired DiD ΔAUROC: [Kidney Comp.(8−64)] − [LVEF(8−64)] (95% CI)", y = NULL) +
   theme_v12(6.4) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
 
@@ -1568,7 +1568,7 @@ p6d <- ggplot(p6d_df, aes(x = est, y = row_lbl, color = ctr, shape = ctr)) +
   scale_x_continuous(limits = c(-0.015, 0.0645), breaks = seq(-0.01, 0.06, 0.01)) +
   labs(title = "d   External 5-Cohort Full-D Ridge Gated LF Validation (E1–E5)",
        subtitle = "Beats Fixed 64-PC in 5/5 primary (13/13 pairs) & avoids tabular baseline loss",
-       x = "Held-Out Test Delta-AUROC (95% Boot CI / Pooled KH df=4)", y = NULL) +
+       x = "Held-Out Test ΔAUROC (95% Boot CI / Pooled KH df=4)", y = NULL) +
   theme_v12(6.3) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
   guides(color = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
@@ -1603,7 +1603,7 @@ ps4a <- ggplot(ps4a_df, aes(x = pooled_est, y = pool_lbl, color = s_lbl, shape =
   scale_shape_manual(values = c("Post-PCA z-Score ±8 ON (18.5% floor)" = 16, "Post-PCA z-Score ±8 OFF (58.5% floor)" = 17), name = NULL) +
   labs(title = "a   Pure Single-Factor Post-PCA z-Score ±8 Audit (65 Folds)",
        subtitle = "Identical ±8 tabular clip, 9-pt grid & 4-fold CV; CODE triples (+0.0022→+0.0071)",
-       x = "Block-Reg LR vs IsoLR64 Pooled Delta-AUROC (KH 95% CI)", y = NULL) +
+       x = "Block-Reg LR vs IsoLR64 Pooled ΔAUROC (KH 95% CI)", y = NULL) +
   theme_v12(6.3) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3)) +
   guides(color = guide_legend(nrow = 2), shape = guide_legend(nrow = 2))
@@ -1640,7 +1640,7 @@ ps4b <- ggplot(ps4b_df, aes(x = est, y = sc_lbl, color = c_lbl, shape = c_lbl)) 
   scale_shape_manual(values = c("8-PC LF vs TunOpt64" = 16, "Direct 8-PC vs 64-PC" = 15, "Block-Reg LR vs IsoLR64" = 18), name = NULL) +
   labs(title = "b   5-Cohort Leave-One-Out Sensitivity (Modified KH CIs)",
        subtitle = "All point estimates positive; df=3 CIs cross 0 in 5/5 (Direct), 1/5 (LF), 4/5 (BlkLR)",
-       x = "Leave-One-Out Pooled Delta-AUROC (KH 95% CI)", y = NULL) +
+       x = "Leave-One-Out Pooled ΔAUROC (KH 95% CI)", y = NULL) +
   theme_v12(6.3) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
 
 # Panel c: Clean Blood-Only UCI MOVER (E5) Original-Model Test Subsets AND Retrained Variants
@@ -1688,7 +1688,7 @@ ps4c <- ggplot(ps4c_raw, aes(x = d_auroc, y = v_lbl, color = c_lbl, shape = c_lb
   scale_x_continuous(limits = c(-0.046, 0.096)) +
   labs(title = "c   Blood-Only UCI MOVER: Subsets & Retrained Sensitivities",
        subtitle = "Full-cohort, pre-IN_OR & serum 2160-0-only positive; small retrained subsets noisier",
-       x = "Held-Out Test Delta-AUROC (95% Paired Bootstrap CI)", y = NULL) +
+       x = "Held-Out Test ΔAUROC (95% Paired Bootstrap CI)", y = NULL) +
   theme_v12(6.0) + theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.3))
 
 # Panel d: UCI MOVER Pre-Handover ECG Packet Lead-Time Distribution & Blood-Only Accounting
@@ -1840,7 +1840,7 @@ ps5c <- ggplot(ps5c_df, aes(x = mean_d, y = ctr_lbl, color = enc_lbl, shape = en
   scale_x_continuous(limits = c(-0.145, 0.185), breaks = c(-0.10, -0.05, 0.00, 0.05, 0.10, 0.15)) +
   labs(title = "c   Unified 10-Split Stability (Seeds 101–110)",
        subtitle = "Direct 8-PC loses 20/20 (100%) to 64-PC; Forced C=.001 loses 20/20 to Block-Reg",
-       x = "10-Split Mean Delta-AUROC (+/- SD)", y = NULL) +
+       x = "10-Split Mean ΔAUROC (± SD)", y = NULL) +
   theme_v12(6.3) +
   theme(legend.position = "bottom", legend.margin = margin(t = -3), legend.text = element_text(size = 5.4))
 
@@ -1880,7 +1880,7 @@ ps5d <- ggplot(ps5d_df, aes(x = auroc, y = s_lbl, color = arm, shape = arm)) +
   geom_point(size = 2.1, position = position_dodge(width = 0.62), fill = "white", stroke = 0.70) +
   annotate("rect", xmin = 0.698, xmax = 0.808, ymin = 0.54, ymax = 1.46, fill = "#F0FDFA", color = C_TEAL, linewidth = 0.38) +
   annotate("text", x = 0.753, y = 1.00,
-           label = "Adaptive Block-Reg Flip:\n12L EF AKI: med C_ecg=0.003\nPooled AKI: med C_ecg=0.001\nLVEF ≤ 40%: C_ecg=0.030 (5/5)\n(10x same-enc / 30x pooled)",
+           label = "Adaptive Block-Reg Flip:\n12L EF MAKE-30: med C_ecg=0.003\nPooled Kidney: med C_ecg=0.001\nLVEF ≤ 40%: C_ecg=0.030 (5/5)\n(10× same-enc / 30× pooled)",
            size = 1.38, fontface = "bold", color = C_NAVY, lineheight = 1.12, family = FONT_FAM) +
   scale_color_manual(values = c(
     "Tabular Baseline (k=0)" = C_SLATE,

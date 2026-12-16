@@ -1,0 +1,18 @@
+characteristic,included_7002,excluded_25727,included_nonmissing_n,excluded_nonmissing_n,abs_smd
+"Age, yr, median (IQR)",56.0 (40.0–68.0),56.0 (40.0–68.0),7002,25727,0.017
+"Male sex, n (%)","3,601 (51.4%)","12,587 (48.9%)",7002,25727,0.05
+"Body mass index, kg/m2, median (IQR)",26.7 (23.4–31.0),26.7 (23.3–31.1),5342,20059,0.009
+"ASA class III–IV, n (%)","3,463 (49.5%)","14,046 (54.6%)",7002,25727,0.103
+"Operating-room duration, min, median (IQR)",191 (124–289),179 (115–279),7002,25727,0.081
+"Inpatient surgical admission, n (%)","4,393 (62.7%)","15,767 (61.3%)",7002,25727,0.03
+"Postoperative ICU admission, n (%)","2,445 (34.9%)","10,237 (39.8%)",7002,25727,0.101
+"Hospital length of stay, days, median (IQR)",2.0 (0.0–4.0),2.0 (0.0–5.0),7002,25725,0.108
+"Baseline blood SCr observed (pre-T0), n (%)","2,486 (35.5%)","10,427 (40.5%)",7002,25727,0.104
+"Baseline blood SCr, mg/dL, median (IQR)",0.80 (0.60–1.00),0.80 (0.60–1.00),2486,10427,0.04
+"Postoperative 7-day blood SCr observed, n (%)","4,094 (58.5%)","14,814 (57.6%)",7002,25727,0.018
+"Paired baseline + 7-day blood SCr observed, n (%)","1,918 (27.4%)","8,163 (31.7%)",7002,25727,0.095
+"Blood-only primary outcome (KDIGO stage 1–3 SCr AKI or death), n (%)",435 (6.2%),"1,969 (7.7%)",7002,25727,0.057
+"Blood-only severe outcome (KDIGO stage 2–3 SCr AKI or death), n (%)",70 (1.0%),433 (1.7%),7002,25727,0.059
+"In-hospital death, n (%)",21 (0.3%),166 (0.6%),7002,25727,0.05
+"Patient class: Inpatient, n (%)","4,393 (62.7%)","15,767 (61.3%)",7002,25727,0.03
+"Patient class: Outpatient, n (%)","2,609 (37.3%)","9,960 (38.7%)",7002,25727,0.03

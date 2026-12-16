@@ -1,0 +1,8 @@
+rule_contrast,source_contrast,delta_auroc_est,delta_auroc_kh_p,delta_auroc_dl_p,delta_logloss_est,delta_logloss_kh_p,delta_logloss_dl_p,auroc_kh_p_bh7,auroc_kh_p_holm7,logloss_kh_p_bh7,logloss_kh_p_holm7
+Direct 8-PC concat vs 64-PC concat,Direct_8PC_Concat_vs_64PC_Concat,0.00892,0.043615,0.003598,-0.0056,0.029236,0.000884,0.0437,0.1545,0.0341,0.0819
+Full-D Ridge gated LF vs fixed 64-PC,FullD_GatedLF_vs_Naive_Fixed64,0.01046,0.025748,0.000534,-0.00721,0.011737,1.1e-05,0.0437,0.1545,0.0289,0.0704
+8-PC gated LF vs tuned optimal 64-PC,R1_8PC_Gated_LF_vs_Naive_TunedOptBlend64,0.01307,0.01711,8.5e-05,-0.00792,0.009402,3e-06,0.0437,0.1198,0.0289,0.0658
+8-PC gated LF vs fixed 64-PC concat,R1_8PC_GatedLF_vs_Naive_Fixed64,0.00952,0.043652,0.003607,-0.00648,0.020619,0.000206,0.0437,0.1545,0.0289,0.0819
+Adaptive k* gated LF vs fixed 64-PC,R2a_Adapt_Gated_LF_vs_Naive_Fixed64,0.01032,0.031995,0.001241,-0.00689,0.01573,5.6e-05,0.0437,0.1545,0.0289,0.0786
+Block regularized LR vs isotropic LR 64-PC,R3a_BlockReg_LR8_vs_Naive_IsoLR64,0.00813,0.030508,0.001039,-0.00478,0.020465,0.000199,0.0437,0.1545,0.0289,0.0819
+Block weighted XGBoost vs tuned XGB 64-PC,R3b_BlockWeight_XGB_vs_Naive_TunedXGB64,0.00296,0.027062,0.000653,-0.0018,0.053017,0.006539,0.0437,0.1545,0.053,0.0819

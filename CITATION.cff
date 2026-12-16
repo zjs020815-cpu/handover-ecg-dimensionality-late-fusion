@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this code, locked benchmark protocols, or the handover_dim_audit five-gate toolkit, please cite the accompanying study."
-title: "Dimensionality control mitigates performance loss when fusing frozen electrocardiographic embeddings with clinical models"
+title: "Adaptive fusion and block regularization mitigate degradation from frozen electrocardiographic embeddings in clinical models"
 type: software
-version: 4.4.2
-date-released: 2026-12-15
+version: 5.0.0
+date-released: 2026-12-16
 license: MIT
 repository-code: "https://github.com/zjs020815-cpu/handover-ecg-dimensionality-late-fusion"
 authors:
