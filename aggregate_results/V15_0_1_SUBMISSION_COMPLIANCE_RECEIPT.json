@@ -1,7 +1,15 @@
 {
-  "release_version": "v5.0.0 (V15.0)",
+  "release_version": "v5.0.1 (V15.0.1)",
   "primary_journal": "npj Digital Medicine",
   "backup_journal": "Computer Methods and Programs in Biomedicine (CMPB)",
+  "authors": [
+    "Zhijie Shan (co-first)",
+    "Xiaoyu Hu (co-first)",
+    "Jiabei Wu",
+    "Jiuxiu Hu",
+    "Ruijinlin Hao (co-corresponding #2)",
+    "Leilei Chen (primary corresponding #1)"
+  ],
   "npj_title": "Adaptive fusion and block regularization mitigate degradation from frozen electrocardiographic embeddings in clinical models",
   "npj_title_words": 14,
   "npj_abstract_words": 144,
@@ -17,7 +25,7 @@
   "layer3_prose_layout_exit": 0,
   "layer3_numeric_invariance_exit": 0,
   "max_aggregate_csv_rows": 364,
-  "pytest_status": "..........                                                               [100%]\n10 passed in 20.67s",
+  "pytest_status": "..........                                                               [100%]\n10 passed in 17.80s",
   "live_aggregate_verifier_exit": 0,
   "all_6_forensic_gates_passed": true
 }

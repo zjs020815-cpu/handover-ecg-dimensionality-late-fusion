@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this code, locked benchmark protocols, or the handover_dim_audit five-gate toolkit, please cite the accompanying study."
 title: "Adaptive fusion and block regularization mitigate degradation from frozen electrocardiographic embeddings in clinical models"
 type: software
-version: 5.0.0
-date-released: 2026-12-16
+version: 5.0.1
+date-released: 2026-12-17
 license: MIT
 repository-code: "https://github.com/zjs020815-cpu/handover-ecg-dimensionality-late-fusion"
 authors:
@@ -20,6 +20,9 @@ authors:
   - family-names: Hu
     given-names: Jiuxiu
     affiliation: "Department of Cardiology, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
+  - family-names: Hao
+    given-names: Ruijinlin
+    affiliation: "Department of Anesthesiology and Perioperative Medicine, The First Affiliated Hospital of Nanjing Medical University (Jiangsu Province Hospital)"
   - family-names: Chen
     given-names: Leilei
     orcid: "https://orcid.org/0009-0002-7196-7895"
